@@ -8,9 +8,11 @@ import { UserRole } from "../generated/prisma";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { config } from "../config/config";
+import { validateRegisterData } from "../validations/user.validation";
+import { handleZodError } from "../utils/handleZodError";
 
 const registerUser = asyncHandler(async (req:Request, res: Response): Promise<any> => {
-     const { email, name, password } = req.body;
+     const { email, name, password } = handleZodError(validateRegisterData(req.body));
     
       try {
         const existingUser = await db.user.findUnique({
