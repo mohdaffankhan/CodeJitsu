@@ -121,4 +121,13 @@ const loginUser = asyncHandler(
   }
 );
 
-export { registerUser, loginUser };
+const logoutUser = asyncHandler(async (req, res) => {
+  res
+    .status(StatusCodes.OK)
+    .clearCookie("accessToken")
+    .json(
+      new ApiResponse(StatusCodes.OK, "Logged out successfully"),
+    );
+});
+
+export { registerUser, loginUser, logoutUser };
