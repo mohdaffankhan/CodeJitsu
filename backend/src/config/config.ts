@@ -1,0 +1,12 @@
+import {config as conf} from "dotenv";
+conf();
+
+const _config = {
+    port: process.env.PORT,
+    database_url: process.env.DATABASE_URL,
+    direct_url: process.env.DIRECT_URL,
+    env: process.env.NODE_ENV,
+    jwt_secret: process.env.JWT_SECRET
+}
+
+export const config = Object.freeze(_config);

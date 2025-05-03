@@ -1,5 +1,20 @@
 import express from "express";
+import cookieparser from "cookie-parser";
 
 const app = express();
+
+app.use(express.json());
+app.use(cookieparser());
+
+app.get("/", (req, res) => {
+    res.send("Welcome to CodeJistu");
+})
+
+import authRoutes from "./routes/auth.route";
+app.use("/api/v1/auth", authRoutes);
+
+// global error handler
+import globalErrorHandler from "./middlewares/globalErrorHandler";
+app.use(globalErrorHandler);
 
 export default app;
