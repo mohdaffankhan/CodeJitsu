@@ -1,4 +1,4 @@
-import { Request, Response } from "express";
+import { NextFunction, Request, Response } from "express";
 import { ApiError } from "../utils/apiError";
 import { config } from "../config/config";
 import { StatusCodes } from "http-status-codes";
@@ -6,7 +6,8 @@ import { StatusCodes } from "http-status-codes";
 const globalErrorHandler = (
   error: ApiError | Error,
   req: Request,
-  res: Response
+  res: Response,
+  next: NextFunction
 ) => {
   // If it’s not an ApiError, wrap it
   const err = error instanceof ApiError

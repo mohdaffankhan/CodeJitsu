@@ -8,7 +8,10 @@ import { UserRole } from "../generated/prisma";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { config } from "../config/config";
-import { validateLoginData, validateRegisterData } from "../validations/user.validation";
+import {
+  validateLoginData,
+  validateRegisterData,
+} from "../validations/user.validation";
 import { handleZodError } from "../utils/handleZodError";
 
 const registerUser = asyncHandler(
@@ -61,8 +64,6 @@ const registerUser = asyncHandler(
           new ApiResponse(StatusCodes.CREATED, "User created", { accessToken })
         );
     } catch (error) {
-      console.error(error);
-      // return next(createHttpError(StatusCodes.BAD_REQUEST, "Something went wrong"));
       throw new ApiError(
         StatusCodes.BAD_REQUEST,
         "User registration failed",
@@ -125,9 +126,7 @@ const logoutUser = asyncHandler(async (req, res) => {
   res
     .status(StatusCodes.OK)
     .clearCookie("accessToken")
-    .json(
-      new ApiResponse(StatusCodes.OK, "Logged out successfully"),
-    );
+    .json(new ApiResponse(StatusCodes.OK, "Logged out successfully"));
 });
 
 export { registerUser, loginUser, logoutUser };
