@@ -13,6 +13,9 @@ app.get("/", (req, res) => {
 import authRoutes from "./routes/auth.route";
 app.use("/api/v1/auth", authRoutes);
 
+import problemRoutes from "./routes/problem.route";
+app.use("/api/v1/problems", problemRoutes);
+
 // global error handler
 import globalErrorHandler from "./middlewares/globalErrorHandler";
 app.use(globalErrorHandler);

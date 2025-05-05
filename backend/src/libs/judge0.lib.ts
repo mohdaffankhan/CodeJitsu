@@ -1,0 +1,45 @@
+import axios from "axios";
+import { Judge0Result, Judge0Submission } from "../types/judge0.types";
+
+export function getJudge0LanguageId(language: string): number | undefined {
+  const languageMap = {
+    PYTHON: 71,
+    JAVASCRIPT: 63,
+    JAVA: 62,
+    CPP: 54,
+    GO: 60,
+  } as const;
+
+  const upper = language.toUpperCase();
+  return languageMap[upper as keyof typeof languageMap];
+}
+
+export async function submitBatch( submissions: Judge0Submission[] ): Promise<{ token: string }[]> {
+  const { data } = await axios.post(
+    `${process.env.JUDGE0_API_URL}/submissions/batch?base64_encoded=false`,
+    { submissions }
+  );
+  console.log("Batch submission response:", data);
+  return data; // should return an array of { token }
+}
+
+export const sleep = (ms: number) =>
+  new Promise((resolve) => setTimeout(resolve, ms));
+
+export async function pollBatchResults(tokens: string[]): Promise<any[]> {
+  const { data } = await axios.get(
+    `${process.env.JUDGE0_API_URL}/submissions/batch?tokens=${tokens.join(
+      ","
+    )}&base64_encoded=false`
+  );
+  console.log("Batch result response:", data);
+  const results = data.submissions;
+
+  const isAllDone = results.every(
+    (r: Judge0Result) => r.status.id !== 1 && r.status.id !== 2
+  );
+  if (isAllDone) return results;
+
+  await sleep(1000); // Wait before polling again
+  return pollBatchResults(tokens); // Recursively poll until all results are done
+}
