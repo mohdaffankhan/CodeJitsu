@@ -14,7 +14,6 @@ import {
 import { Judge0Submission } from "../types/judge0.types";
 import { ApiResponse } from "../utils/apiResponse";
 
-
 type TestCase = {
   input: string;
   output: string;
@@ -108,5 +107,40 @@ const createProblem = asyncHandler(
   }
 );
 
+const getProblemById = asyncHandler(
+  async (req: authRequest, res: Response): Promise<any> => {
+    const { id } = req.params;
+    if (!id) {
+      throw new ApiError(StatusCodes.BAD_REQUEST, "Problem ID is required");
+    }
+    try {
+      const problem = await db.problem.findUnique({
+        where: { id },
+      });
 
-export { createProblem };
+      if (!problem) {
+        return res
+          .status(StatusCodes.NOT_FOUND)
+          .json(new ApiResponse(StatusCodes.NOT_FOUND, "Problem not found"));
+      }
+
+      return res
+        .status(StatusCodes.OK)
+        .json(
+          new ApiResponse(
+            StatusCodes.OK,
+            "Problem fetched successfully",
+            problem
+          )
+        );
+    } catch (error) {
+      throw new ApiError(
+        StatusCodes.INTERNAL_SERVER_ERROR,
+        "Error fetching problem",
+        error
+      );
+    }
+  }
+);
+
+export { createProblem, getProblemById };
