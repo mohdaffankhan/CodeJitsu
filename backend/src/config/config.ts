@@ -6,7 +6,8 @@ const _config = {
     database_url: process.env.DATABASE_URL,
     direct_url: process.env.DIRECT_URL,
     env: process.env.NODE_ENV,
-    jwt_secret: process.env.JWT_SECRET
+    jwt_secret: process.env.JWT_SECRET,
+    judge0url: process.env.JUDGE0_API_URL
 }
 
 export const config = Object.freeze(_config);

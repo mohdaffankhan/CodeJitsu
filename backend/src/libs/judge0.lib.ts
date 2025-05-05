@@ -1,5 +1,6 @@
 import axios from "axios";
 import { Judge0Result, Judge0Submission } from "../types/judge0.types";
+import { config } from "../config/config";
 
 export function getJudge0LanguageId(language: string): number | undefined {
   const languageMap = {
@@ -16,7 +17,7 @@ export function getJudge0LanguageId(language: string): number | undefined {
 
 export async function submitBatch( submissions: Judge0Submission[] ): Promise<{ token: string }[]> {
   const { data } = await axios.post(
-    `${process.env.JUDGE0_API_URL}/submissions/batch?base64_encoded=false`,
+    `${config.judge0url}/submissions/batch?base64_encoded=false`,
     { submissions }
   );
   console.log("Batch submission response:", data);
@@ -28,7 +29,7 @@ export const sleep = (ms: number) =>
 
 export async function pollBatchResults(tokens: string[]): Promise<any[]> {
   const { data } = await axios.get(
-    `${process.env.JUDGE0_API_URL}/submissions/batch?tokens=${tokens.join(
+    `${config.judge0url}/submissions/batch?tokens=${tokens.join(
       ","
     )}&base64_encoded=false`
   );

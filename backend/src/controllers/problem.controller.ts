@@ -13,8 +13,6 @@ import {
 } from "../libs/judge0.lib";
 import { Judge0Submission } from "../types/judge0.types";
 import { ApiResponse } from "../utils/apiResponse";
-import dotenv from "dotenv";
-dotenv.config();
 
 
 type TestCase = {
