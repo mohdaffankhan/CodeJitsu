@@ -36,8 +36,10 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  // relations
-  problems Problem[]
+  // relationships
+  problems Problem[] // problems created by this user
+
+  @@index([role])
 }
 
 model Problem {
@@ -48,7 +50,7 @@ model Problem {
   tags        String[]
   userId      String
   examples    Json
-  constraints String
+  constraints String[]
   Hints       String?
   Editorial   String?
 
@@ -61,4 +63,6 @@ model Problem {
 
   // relations
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([difficulty])
 }

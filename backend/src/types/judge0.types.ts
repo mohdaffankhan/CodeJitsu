@@ -5,11 +5,11 @@ export type Judge0Submission = {
   expected_output: string;
 };
 
-
-
 export type Judge0Result = {
-  token: string;
   stdout?: string;
+  time?: string;
+  memory?: number;
+  token: string;
   stderr?: string;
   compile_output?: string;
   message?: string;
@@ -17,6 +17,5 @@ export type Judge0Result = {
     id: number;
     description: string;
   };
-  time?: string;
-  memory?: number;
+  [key: string]: any;
 };

@@ -2145,7 +2145,6 @@ export namespace Prisma {
     description: string | null
     difficulty: $Enums.Difficulty | null
     userId: string | null
-    constraints: string | null
     Hints: string | null
     Editorial: string | null
     createdAt: Date | null
@@ -2158,7 +2157,6 @@ export namespace Prisma {
     description: string | null
     difficulty: $Enums.Difficulty | null
     userId: string | null
-    constraints: string | null
     Hints: string | null
     Editorial: string | null
     createdAt: Date | null
@@ -2191,7 +2189,6 @@ export namespace Prisma {
     description?: true
     difficulty?: true
     userId?: true
-    constraints?: true
     Hints?: true
     Editorial?: true
     createdAt?: true
@@ -2204,7 +2201,6 @@ export namespace Prisma {
     description?: true
     difficulty?: true
     userId?: true
-    constraints?: true
     Hints?: true
     Editorial?: true
     createdAt?: true
@@ -2310,7 +2306,7 @@ export namespace Prisma {
     tags: string[]
     userId: string
     examples: JsonValue
-    constraints: string
+    constraints: string[]
     Hints: string | null
     Editorial: string | null
     testcases: JsonValue
@@ -2436,7 +2432,7 @@ export namespace Prisma {
       tags: string[]
       userId: string
       examples: Prisma.JsonValue
-      constraints: string
+      constraints: string[]
       Hints: string | null
       Editorial: string | null
       testcases: Prisma.JsonValue
@@ -2875,7 +2871,7 @@ export namespace Prisma {
     readonly tags: FieldRef<"Problem", 'String[]'>
     readonly userId: FieldRef<"Problem", 'String'>
     readonly examples: FieldRef<"Problem", 'Json'>
-    readonly constraints: FieldRef<"Problem", 'String'>
+    readonly constraints: FieldRef<"Problem", 'String[]'>
     readonly Hints: FieldRef<"Problem", 'String'>
     readonly Editorial: FieldRef<"Problem", 'String'>
     readonly testcases: FieldRef<"Problem", 'Json'>
@@ -3559,7 +3555,7 @@ export namespace Prisma {
     tags?: StringNullableListFilter<"Problem">
     userId?: StringFilter<"Problem"> | string
     examples?: JsonFilter<"Problem">
-    constraints?: StringFilter<"Problem"> | string
+    constraints?: StringNullableListFilter<"Problem">
     Hints?: StringNullableFilter<"Problem"> | string | null
     Editorial?: StringNullableFilter<"Problem"> | string | null
     testcases?: JsonFilter<"Problem">
@@ -3600,7 +3596,7 @@ export namespace Prisma {
     tags?: StringNullableListFilter<"Problem">
     userId?: StringFilter<"Problem"> | string
     examples?: JsonFilter<"Problem">
-    constraints?: StringFilter<"Problem"> | string
+    constraints?: StringNullableListFilter<"Problem">
     Hints?: StringNullableFilter<"Problem"> | string | null
     Editorial?: StringNullableFilter<"Problem"> | string | null
     testcases?: JsonFilter<"Problem">
@@ -3643,7 +3639,7 @@ export namespace Prisma {
     tags?: StringNullableListFilter<"Problem">
     userId?: StringWithAggregatesFilter<"Problem"> | string
     examples?: JsonWithAggregatesFilter<"Problem">
-    constraints?: StringWithAggregatesFilter<"Problem"> | string
+    constraints?: StringNullableListFilter<"Problem">
     Hints?: StringNullableWithAggregatesFilter<"Problem"> | string | null
     Editorial?: StringNullableWithAggregatesFilter<"Problem"> | string | null
     testcases?: JsonWithAggregatesFilter<"Problem">
@@ -3741,7 +3737,7 @@ export namespace Prisma {
     difficulty: $Enums.Difficulty
     tags?: ProblemCreatetagsInput | string[]
     examples: JsonNullValueInput | InputJsonValue
-    constraints: string
+    constraints?: ProblemCreateconstraintsInput | string[]
     Hints?: string | null
     Editorial?: string | null
     testcases: JsonNullValueInput | InputJsonValue
@@ -3760,7 +3756,7 @@ export namespace Prisma {
     tags?: ProblemCreatetagsInput | string[]
     userId: string
     examples: JsonNullValueInput | InputJsonValue
-    constraints: string
+    constraints?: ProblemCreateconstraintsInput | string[]
     Hints?: string | null
     Editorial?: string | null
     testcases: JsonNullValueInput | InputJsonValue
@@ -3777,7 +3773,7 @@ export namespace Prisma {
     difficulty?: EnumDifficultyFieldUpdateOperationsInput | $Enums.Difficulty
     tags?: ProblemUpdatetagsInput | string[]
     examples?: JsonNullValueInput | InputJsonValue
-    constraints?: StringFieldUpdateOperationsInput | string
+    constraints?: ProblemUpdateconstraintsInput | string[]
     Hints?: NullableStringFieldUpdateOperationsInput | string | null
     Editorial?: NullableStringFieldUpdateOperationsInput | string | null
     testcases?: JsonNullValueInput | InputJsonValue
@@ -3796,7 +3792,7 @@ export namespace Prisma {
     tags?: ProblemUpdatetagsInput | string[]
     userId?: StringFieldUpdateOperationsInput | string
     examples?: JsonNullValueInput | InputJsonValue
-    constraints?: StringFieldUpdateOperationsInput | string
+    constraints?: ProblemUpdateconstraintsInput | string[]
     Hints?: NullableStringFieldUpdateOperationsInput | string | null
     Editorial?: NullableStringFieldUpdateOperationsInput | string | null
     testcases?: JsonNullValueInput | InputJsonValue
@@ -3814,7 +3810,7 @@ export namespace Prisma {
     tags?: ProblemCreatetagsInput | string[]
     userId: string
     examples: JsonNullValueInput | InputJsonValue
-    constraints: string
+    constraints?: ProblemCreateconstraintsInput | string[]
     Hints?: string | null
     Editorial?: string | null
     testcases: JsonNullValueInput | InputJsonValue
@@ -3831,7 +3827,7 @@ export namespace Prisma {
     difficulty?: EnumDifficultyFieldUpdateOperationsInput | $Enums.Difficulty
     tags?: ProblemUpdatetagsInput | string[]
     examples?: JsonNullValueInput | InputJsonValue
-    constraints?: StringFieldUpdateOperationsInput | string
+    constraints?: ProblemUpdateconstraintsInput | string[]
     Hints?: NullableStringFieldUpdateOperationsInput | string | null
     Editorial?: NullableStringFieldUpdateOperationsInput | string | null
     testcases?: JsonNullValueInput | InputJsonValue
@@ -3849,7 +3845,7 @@ export namespace Prisma {
     tags?: ProblemUpdatetagsInput | string[]
     userId?: StringFieldUpdateOperationsInput | string
     examples?: JsonNullValueInput | InputJsonValue
-    constraints?: StringFieldUpdateOperationsInput | string
+    constraints?: ProblemUpdateconstraintsInput | string[]
     Hints?: NullableStringFieldUpdateOperationsInput | string | null
     Editorial?: NullableStringFieldUpdateOperationsInput | string | null
     testcases?: JsonNullValueInput | InputJsonValue
@@ -4082,7 +4078,6 @@ export namespace Prisma {
     description?: SortOrder
     difficulty?: SortOrder
     userId?: SortOrder
-    constraints?: SortOrder
     Hints?: SortOrder
     Editorial?: SortOrder
     createdAt?: SortOrder
@@ -4095,7 +4090,6 @@ export namespace Prisma {
     description?: SortOrder
     difficulty?: SortOrder
     userId?: SortOrder
-    constraints?: SortOrder
     Hints?: SortOrder
     Editorial?: SortOrder
     createdAt?: SortOrder
@@ -4200,6 +4194,10 @@ export namespace Prisma {
     set: string[]
   }
 
+  export type ProblemCreateconstraintsInput = {
+    set: string[]
+  }
+
   export type UserCreateNestedOneWithoutProblemsInput = {
     create?: XOR<UserCreateWithoutProblemsInput, UserUncheckedCreateWithoutProblemsInput>
     connectOrCreate?: UserCreateOrConnectWithoutProblemsInput
@@ -4211,6 +4209,11 @@ export namespace Prisma {
   }
 
   export type ProblemUpdatetagsInput = {
+    set?: string[]
+    push?: string | string[]
+  }
+
+  export type ProblemUpdateconstraintsInput = {
     set?: string[]
     push?: string | string[]
   }
@@ -4396,7 +4399,7 @@ export namespace Prisma {
     difficulty: $Enums.Difficulty
     tags?: ProblemCreatetagsInput | string[]
     examples: JsonNullValueInput | InputJsonValue
-    constraints: string
+    constraints?: ProblemCreateconstraintsInput | string[]
     Hints?: string | null
     Editorial?: string | null
     testcases: JsonNullValueInput | InputJsonValue
@@ -4413,7 +4416,7 @@ export namespace Prisma {
     difficulty: $Enums.Difficulty
     tags?: ProblemCreatetagsInput | string[]
     examples: JsonNullValueInput | InputJsonValue
-    constraints: string
+    constraints?: ProblemCreateconstraintsInput | string[]
     Hints?: string | null
     Editorial?: string | null
     testcases: JsonNullValueInput | InputJsonValue
@@ -4460,7 +4463,7 @@ export namespace Prisma {
     tags?: StringNullableListFilter<"Problem">
     userId?: StringFilter<"Problem"> | string
     examples?: JsonFilter<"Problem">
-    constraints?: StringFilter<"Problem"> | string
+    constraints?: StringNullableListFilter<"Problem">
     Hints?: StringNullableFilter<"Problem"> | string | null
     Editorial?: StringNullableFilter<"Problem"> | string | null
     testcases?: JsonFilter<"Problem">
@@ -4537,7 +4540,7 @@ export namespace Prisma {
     difficulty: $Enums.Difficulty
     tags?: ProblemCreatetagsInput | string[]
     examples: JsonNullValueInput | InputJsonValue
-    constraints: string
+    constraints?: ProblemCreateconstraintsInput | string[]
     Hints?: string | null
     Editorial?: string | null
     testcases: JsonNullValueInput | InputJsonValue
@@ -4554,7 +4557,7 @@ export namespace Prisma {
     difficulty?: EnumDifficultyFieldUpdateOperationsInput | $Enums.Difficulty
     tags?: ProblemUpdatetagsInput | string[]
     examples?: JsonNullValueInput | InputJsonValue
-    constraints?: StringFieldUpdateOperationsInput | string
+    constraints?: ProblemUpdateconstraintsInput | string[]
     Hints?: NullableStringFieldUpdateOperationsInput | string | null
     Editorial?: NullableStringFieldUpdateOperationsInput | string | null
     testcases?: JsonNullValueInput | InputJsonValue
@@ -4571,7 +4574,7 @@ export namespace Prisma {
     difficulty?: EnumDifficultyFieldUpdateOperationsInput | $Enums.Difficulty
     tags?: ProblemUpdatetagsInput | string[]
     examples?: JsonNullValueInput | InputJsonValue
-    constraints?: StringFieldUpdateOperationsInput | string
+    constraints?: ProblemUpdateconstraintsInput | string[]
     Hints?: NullableStringFieldUpdateOperationsInput | string | null
     Editorial?: NullableStringFieldUpdateOperationsInput | string | null
     testcases?: JsonNullValueInput | InputJsonValue
@@ -4588,7 +4591,7 @@ export namespace Prisma {
     difficulty?: EnumDifficultyFieldUpdateOperationsInput | $Enums.Difficulty
     tags?: ProblemUpdatetagsInput | string[]
     examples?: JsonNullValueInput | InputJsonValue
-    constraints?: StringFieldUpdateOperationsInput | string
+    constraints?: ProblemUpdateconstraintsInput | string[]
     Hints?: NullableStringFieldUpdateOperationsInput | string | null
     Editorial?: NullableStringFieldUpdateOperationsInput | string | null
     testcases?: JsonNullValueInput | InputJsonValue
