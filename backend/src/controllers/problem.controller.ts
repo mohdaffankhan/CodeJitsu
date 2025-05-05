@@ -111,9 +111,6 @@ const updateProblem = asyncHandler(
     }
 
     const { id } = req.params;
-    if (!id) {
-      throw new ApiError(StatusCodes.BAD_REQUEST, "Problem ID is required");
-    }
 
     const existingProblem = await db.problem.findUnique({
       where: { id },
@@ -182,4 +179,32 @@ const updateProblem = asyncHandler(
   }
 );
 
-export { createProblem, getProblemById, updateProblem };
+const deleteProblem = asyncHandler(async (req: authRequest, res:Response): Promise<any> => {
+  if (req.user?.role !== "ADMIN") {
+    throw new ApiError(StatusCodes.FORBIDDEN, "Forbidden");
+  }
+  try {
+    const { id } = req.params;
+
+    const existingProblem = await db.problem.findUnique({
+      where: { id },
+    })
+    if (!existingProblem) {
+      return res
+        .status(StatusCodes.NOT_FOUND)
+        .json(new ApiResponse(StatusCodes.NOT_FOUND, "Problem not found"));
+    }
+
+    await db.problem.delete({
+      where: { id },
+    });
+    return res
+      .status(StatusCodes.OK)
+      .json(new ApiResponse(StatusCodes.OK, "Problem deleted successfully"));
+
+  } catch (error) {
+    throw new ApiError(StatusCodes.INTERNAL_SERVER_ERROR, "Error deleting problem", error);
+  }
+});
+
+export { createProblem, getProblemById, updateProblem, deleteProblem };
