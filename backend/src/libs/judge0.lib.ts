@@ -3,6 +3,7 @@ import { Judge0Result, Judge0Submission } from "../types/judge0.types";
 import { config } from "../config/config";
 import { ApiError } from "../utils/apiError";
 import { StatusCodes } from "http-status-codes";
+import { TestCase } from "../generated/prisma";
 
 export function getJudge0LanguageId(language: string): number | undefined {
   const languageMap = {
@@ -17,7 +18,9 @@ export function getJudge0LanguageId(language: string): number | undefined {
   return languageMap[upper as keyof typeof languageMap];
 }
 
-export async function submitBatch( submissions: Judge0Submission[] ): Promise<{ token: string }[]> {
+export async function submitBatch(
+  submissions: Judge0Submission[]
+): Promise<{ token: string }[]> {
   const { data } = await axios.post(
     `${config.judge0url}/submissions/batch?base64_encoded=false`,
     { submissions }
@@ -47,15 +50,11 @@ export async function pollBatchResults(tokens: string[]): Promise<any[]> {
   return pollBatchResults(tokens); // Recursively poll until all results are done
 }
 
-type TestCase = {
-  input: string;
-  output: string;
-};
-
-export async function verifyRefSolutions(referenceSolutions:{key: string, value: string}, testcases: object[]) {
-  for (const [language, solutionCode] of Object.entries(
-    referenceSolutions
-  )) {
+export async function verifyRefSolutions(
+  referenceSolutions: { key: string; value: string },
+  testcases: object[]
+) {
+  for (const [language, solutionCode] of Object.entries(referenceSolutions)) {
     const languageId = getJudge0LanguageId(language);
     if (!languageId) {
       throw new ApiError(
@@ -66,17 +65,22 @@ export async function verifyRefSolutions(referenceSolutions:{key: string, value:
 
     const submissions: Judge0Submission[] = (testcases as TestCase[]).map(
       ({ input, output }) => ({
-        source_code: solutionCode as string,
+        source_code: solutionCode,
         language_id: languageId,
-        stdin: input,
-        expected_output: output,
+        stdin: typeof input === "string" ? input : JSON.stringify(input),
+        expected_output:
+          typeof output === "string" ? output : JSON.stringify(output),
       })
     );
 
+    // console.log("Submissions:", submissions);
     const submissionResults = await submitBatch(submissions);
+    // console.log("Submission results:", submissionResults);
     const tokens = submissionResults.map((res) => res.token);
+    // console.log("Tokens:", tokens);
 
     const results = await pollBatchResults(tokens);
+    console.log("Results:", results);
     for (let i = 0; i < results.length; i++) {
       const result = results[i];
       if (result.status.id !== 3) {

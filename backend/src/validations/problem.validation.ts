@@ -1,6 +1,24 @@
 import { z } from "zod";
 import { Difficulty } from "../generated/prisma";
 
+// Allow anything that can be JSON-serialized
+export const JsonValue: z.ZodType<any> = z.lazy(() =>
+  z.union([
+    z.string(),
+    z.number(),
+    z.boolean(),
+    z.null(),
+    z.array(JsonValue),
+    z.record(JsonValue),
+  ])
+);
+
+export const TestCaseSchema = z.object({
+  input:       JsonValue,
+  output:      JsonValue,
+  explanation: z.string().optional(),
+});
+
 const createProblemSchema = z.object({
   title: z.string().min(1, { message: "Title is required" }),
   description: z.string().min(1, { message: "Description is required" }),
@@ -8,8 +26,8 @@ const createProblemSchema = z.object({
   tags: z.array(z.string()).min(1, { message: "At least one tag is required" }),
   examples: z.array(
     z.object({
-      input: z.string(),
-      output: z.string(),
+      input: JsonValue,
+      output: JsonValue,
       explanation: z.string().optional(),
     })
   ),
@@ -17,13 +35,7 @@ const createProblemSchema = z.object({
   hints: z.string().optional(),
   editorial: z.string().optional(),
 
-  testcases: z.array(
-    z.object({
-      input: z.string().min(1, { message: "Input is required" }),
-      output: z.string().min(1, { message: "Output is required" }),
-      explanation: z.string().optional(),
-    })
-  ),
+  testCases: z.array(TestCaseSchema),
   codeSnippets: z.record(z.string(), z.string()),
   referenceSolutions: z.record(z.string(), z.string()),
 });

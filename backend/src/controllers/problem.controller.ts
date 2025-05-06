@@ -11,6 +11,7 @@ import {
 import { handleZodError } from "../utils/handleZodError";
 import { verifyRefSolutions } from "../libs/judge0.lib";
 import { ApiResponse } from "../utils/apiResponse";
+import { TestCase } from "../generated/prisma";
 
 const createProblem = asyncHandler(
   async (req: authRequest, res: Response): Promise<any> => {
@@ -21,7 +22,7 @@ const createProblem = asyncHandler(
       tags,
       examples,
       constraints,
-      testcases,
+      testCases,
       codeSnippets,
       referenceSolutions,
     } = handleZodError(validateProblemData(req.body));
@@ -30,9 +31,19 @@ const createProblem = asyncHandler(
       throw new ApiError(StatusCodes.FORBIDDEN, "Forbidden");
     }
 
+    const existingProblem = await db.problem.findFirst({
+      where: {
+        title,
+      },
+    });
+
+    if (existingProblem) {
+      throw new ApiError(StatusCodes.CONFLICT, "Problem already exists");
+    }
+
     try {
-      if (testcases && referenceSolutions)
-        await verifyRefSolutions(referenceSolutions, testcases);
+      if (testCases && referenceSolutions)
+        await verifyRefSolutions(referenceSolutions, testCases);
 
       const newProblem = await db.problem.create({
         data: {
@@ -42,10 +53,18 @@ const createProblem = asyncHandler(
           tags,
           examples,
           constraints,
-          testcases,
           codeSnippets,
           referenceSolutions,
           userId: req.user.id,
+          testCases: {
+            create: testCases.map(({ input, output }: TestCase) => ({
+              input,
+              output,
+            })),
+          },
+        },
+        include: {
+          testCases: true,
         },
       });
 
@@ -128,12 +147,15 @@ const updateProblem = asyncHandler(
       tags,
       examples,
       constraints,
-      testcases,
+      testCases,
       codeSnippets,
       referenceSolutions,
     } = handleZodError(validateUpdatedData(req.body));
 
-    if ((testcases && !referenceSolutions) || (!testcases && referenceSolutions)) {
+    if (
+      (testCases && !referenceSolutions) ||
+      (!testCases && referenceSolutions)
+    ) {
       throw new ApiError(
         StatusCodes.BAD_REQUEST,
         "Both testcases and referenceSolutions must be provided together"
@@ -141,8 +163,8 @@ const updateProblem = asyncHandler(
     }
 
     try {
-      if (testcases && referenceSolutions)
-        await verifyRefSolutions(referenceSolutions, testcases);
+      if (testCases && referenceSolutions)
+        await verifyRefSolutions(referenceSolutions, testCases);
 
       const newProblem = await db.problem.update({
         where: { id },
@@ -153,7 +175,7 @@ const updateProblem = asyncHandler(
           tags,
           examples,
           constraints,
-          testcases,
+          testCases,
           codeSnippets,
           referenceSolutions,
           userId: req.user.id,
@@ -179,32 +201,37 @@ const updateProblem = asyncHandler(
   }
 );
 
-const deleteProblem = asyncHandler(async (req: authRequest, res:Response): Promise<any> => {
-  if (req.user?.role !== "ADMIN") {
-    throw new ApiError(StatusCodes.FORBIDDEN, "Forbidden");
-  }
-  try {
-    const { id } = req.params;
-
-    const existingProblem = await db.problem.findUnique({
-      where: { id },
-    })
-    if (!existingProblem) {
-      return res
-        .status(StatusCodes.NOT_FOUND)
-        .json(new ApiResponse(StatusCodes.NOT_FOUND, "Problem not found"));
+const deleteProblem = asyncHandler(
+  async (req: authRequest, res: Response): Promise<any> => {
+    if (req.user?.role !== "ADMIN") {
+      throw new ApiError(StatusCodes.FORBIDDEN, "Forbidden");
     }
+    try {
+      const { id } = req.params;
 
-    await db.problem.delete({
-      where: { id },
-    });
-    return res
-      .status(StatusCodes.OK)
-      .json(new ApiResponse(StatusCodes.OK, "Problem deleted successfully"));
+      const existingProblem = await db.problem.findUnique({
+        where: { id },
+      });
+      if (!existingProblem) {
+        return res
+          .status(StatusCodes.NOT_FOUND)
+          .json(new ApiResponse(StatusCodes.NOT_FOUND, "Problem not found"));
+      }
 
-  } catch (error) {
-    throw new ApiError(StatusCodes.INTERNAL_SERVER_ERROR, "Error deleting problem", error);
+      await db.problem.delete({
+        where: { id },
+      });
+      return res
+        .status(StatusCodes.OK)
+        .json(new ApiResponse(StatusCodes.OK, "Problem deleted successfully"));
+    } catch (error) {
+      throw new ApiError(
+        StatusCodes.INTERNAL_SERVER_ERROR,
+        "Error deleting problem",
+        error
+      );
+    }
   }
-});
+);
 
 export { createProblem, getProblemById, updateProblem, deleteProblem };
