@@ -26,43 +26,91 @@ enum Difficulty {
   HARD
 }
 
-model User {
-  id        String   @id @default(uuid())
-  name      String?
-  email     String   @unique
-  avatar    String?
-  role      UserRole @default(USER)
-  password  String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+enum SubmissionStatus {
+  ACCEPTED
+  WRONG_ANSWER
+  RUNTIME_ERROR
+  COMPILE_ERROR
+  TIME_LIMIT_EXCEEDED
+}
 
-  // relationships
-  problems Problem[] // problems created by this user
+model User {
+  id             String          @id @default(uuid())
+  name           String?
+  email          String          @unique
+  avatar         String?
+  role           UserRole        @default(USER)
+  password       String
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  problems       Problem[] // problems created by this user
+  solvedProblems ProblemSolved[] // problems solved by this user
+  submissions    Submission[] // submissions made by this user
 
   @@index([role])
 }
 
 model Problem {
-  id          String     @id @default(uuid())
-  title       String
-  description String
-  difficulty  Difficulty
-  tags        String[]
-  userId      String
-  examples    Json
-  constraints String[]
-  Hints       String?
-  Editorial   String?
-
-  testcases          Json
+  id                 String          @id @default(uuid())
+  title              String          @unique
+  description        String          @db.Text
+  difficulty         Difficulty      @default(EASY)
+  tags               String[]
+  userId             String
+  examples           Json
+  constraints        String[]
+  hints              String?
+  editorial          String?
+  submissions        Submission[] // submissions for this problem
+  testCases          TestCase[] // test cases for this problem
   codeSnippets       Json
   referenceSolutions Json
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  // relations
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  solvedBy           ProblemSolved[] // Users who have solved this problem
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+  user               User            @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([difficulty])
+}
+
+model TestCase {
+  id        String   @id @default(uuid())
+  problemId String
+  input     Json     @db.JsonB
+  output    Json     @db.JsonB
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  problem   Problem  @relation(fields: [problemId], references: [id], onDelete: Cascade)
+}
+
+model Submission {
+  id           String           @id @default(uuid())
+  problemId    String
+  problem      Problem          @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  languageId   Int
+  languageName String
+  sourceCode   String           @db.Text
+  status       SubmissionStatus
+  results      Json?            @db.JsonB
+  runtimeMs    Int?
+  memoryKb     Int?
+  submittedAt  DateTime         @default(now())
+
+  @@index([problemId, userId])
+  @@index([status])
+}
+
+model ProblemSolved {
+  id        String   @id @default(uuid())
+  userId    String
+  problemId String
+  solvedAt  DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  problem Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, problemId]) // Ensure a user cannot solve the same problem multiple times
+  @@index([userId])
 }

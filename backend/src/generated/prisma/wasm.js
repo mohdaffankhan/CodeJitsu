@@ -140,13 +140,42 @@ exports.Prisma.ProblemScalarFieldEnum = {
   userId: 'userId',
   examples: 'examples',
   constraints: 'constraints',
-  Hints: 'Hints',
-  Editorial: 'Editorial',
-  testcases: 'testcases',
+  hints: 'hints',
+  editorial: 'editorial',
   codeSnippets: 'codeSnippets',
   referenceSolutions: 'referenceSolutions',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
+};
+
+exports.Prisma.TestCaseScalarFieldEnum = {
+  id: 'id',
+  problemId: 'problemId',
+  input: 'input',
+  output: 'output',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.SubmissionScalarFieldEnum = {
+  id: 'id',
+  problemId: 'problemId',
+  userId: 'userId',
+  languageId: 'languageId',
+  languageName: 'languageName',
+  sourceCode: 'sourceCode',
+  status: 'status',
+  results: 'results',
+  runtimeMs: 'runtimeMs',
+  memoryKb: 'memoryKb',
+  submittedAt: 'submittedAt'
+};
+
+exports.Prisma.ProblemSolvedScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  problemId: 'problemId',
+  solvedAt: 'solvedAt'
 };
 
 exports.Prisma.SortOrder = {
@@ -155,6 +184,11 @@ exports.Prisma.SortOrder = {
 };
 
 exports.Prisma.JsonNullValueInput = {
+  JsonNull: Prisma.JsonNull
+};
+
+exports.Prisma.NullableJsonNullValueInput = {
+  DbNull: Prisma.DbNull,
   JsonNull: Prisma.JsonNull
 };
 
@@ -184,9 +218,20 @@ exports.Difficulty = exports.$Enums.Difficulty = {
   HARD: 'HARD'
 };
 
+exports.SubmissionStatus = exports.$Enums.SubmissionStatus = {
+  ACCEPTED: 'ACCEPTED',
+  WRONG_ANSWER: 'WRONG_ANSWER',
+  RUNTIME_ERROR: 'RUNTIME_ERROR',
+  COMPILE_ERROR: 'COMPILE_ERROR',
+  TIME_LIMIT_EXCEEDED: 'TIME_LIMIT_EXCEEDED'
+};
+
 exports.Prisma.ModelName = {
   User: 'User',
-  Problem: 'Problem'
+  Problem: 'Problem',
+  TestCase: 'TestCase',
+  Submission: 'Submission',
+  ProblemSolved: 'ProblemSolved'
 };
 
 /**
