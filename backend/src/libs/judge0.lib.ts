@@ -6,7 +6,7 @@ import { StatusCodes } from "http-status-codes";
 import { TestCase } from "../generated/prisma";
 import { db } from "./db";
 
-export function getJudge0LanguageId(language: string): number | undefined {
+export function getJudge0LanguageId(language: string): number {
   const languageMap = {
     PYTHON: 71,
     JAVASCRIPT: 63,
@@ -17,6 +17,16 @@ export function getJudge0LanguageId(language: string): number | undefined {
 
   const upper = language.toUpperCase();
   return languageMap[upper as keyof typeof languageMap];
+}
+
+export function getLanguageName(languageId: number):string {
+  const LANGUAGE_NAMES = {
+    74: "TypeScript",
+    63: "JavaScript",
+    71: "Python",
+    62: "Java",
+  };
+  return LANGUAGE_NAMES[languageId as keyof typeof LANGUAGE_NAMES] || "Unknown";
 }
 
 export async function submitBatch(
@@ -54,7 +64,7 @@ export async function pollBatchResults(tokens: string[]): Promise<any[]> {
 export async function verifyRefSolutions(
   referenceSolutions: Record<string, string>,
   testcases: object[]
-) {
+):Promise<any> {
   for (const [language, solutionCode] of Object.entries(referenceSolutions)) {
     const languageId = getJudge0LanguageId(language);
     if (!languageId) {
@@ -92,6 +102,7 @@ export async function verifyRefSolutions(
         );
       }
     }
+    return results
   }
 }
 

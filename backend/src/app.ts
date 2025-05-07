@@ -18,6 +18,9 @@ app.use("/api/v1/problems", problemRoutes);
 
 import executeRoutes from "./routes/execute.route";
 app.use("/api/v1/execute", executeRoutes);
+
+import submissionRoutes from "./routes/submission.route";
+app.use("/api/v1/submissions", submissionRoutes);
 // global error handler
 import globalErrorHandler from "./middlewares/globalErrorHandler";
 app.use(globalErrorHandler);
