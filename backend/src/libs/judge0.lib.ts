@@ -4,6 +4,7 @@ import { config } from "../config/config";
 import { ApiError } from "../utils/apiError";
 import { StatusCodes } from "http-status-codes";
 import { TestCase } from "../generated/prisma";
+import { db } from "./db";
 
 export function getJudge0LanguageId(language: string): number | undefined {
   const languageMap = {
@@ -51,7 +52,7 @@ export async function pollBatchResults(tokens: string[]): Promise<any[]> {
 }
 
 export async function verifyRefSolutions(
-  referenceSolutions: { key: string; value: string },
+  referenceSolutions: Record<string, string>,
   testcases: object[]
 ) {
   for (const [language, solutionCode] of Object.entries(referenceSolutions)) {
@@ -92,4 +93,13 @@ export async function verifyRefSolutions(
       }
     }
   }
+}
+
+export const getTestCasesByProblemId = async (problemId: string) => {
+  const testCases = await db.testCase.findMany({
+    where:{
+      problemId
+    }
+  })
+  return testCases
 }
