@@ -148,4 +148,66 @@ const getAllSubmissions = asyncHandler(
   }
 );
 
-export { submitCode, getAllSubmissions };
+const getSubmissionForProblem = asyncHandler(
+  async (req: authRequest, res: Response, next: NextFunction): Promise<any> => {
+  try {
+    const { problemId } = req.params;
+    const userId = req.user?.id;
+
+    if (!problemId || !userId) {
+      throw new ApiError(
+        StatusCodes.BAD_REQUEST,
+        "Missing required fields: problemId or userId."
+      );
+    }
+
+    const submission = await db.submission.findMany({
+      where:{
+        problemId,
+        userId
+      }
+    });
+
+    return res.status(StatusCodes.OK).json({
+      status: StatusCodes.OK,
+      message: `Submissions for problem:${problemId} fetched successfully`,
+      data: {
+        submission
+      }
+    })
+  } catch (error) {
+    throw new ApiError(
+      StatusCodes.INTERNAL_SERVER_ERROR,
+      "Error getting submissions",
+      error
+    )
+  }
+})
+
+const getAllSubmissionForProblem = asyncHandler(
+  async (req: authRequest, res: Response, next: NextFunction): Promise<any> => {
+  try {
+    const { problemId } = req.params;
+    const submissions = await db.submission.count({
+      where: {
+        problemId
+      }
+    });
+
+    return res.status(StatusCodes.OK).json({
+      status: StatusCodes.OK,
+      message: `Submissions for problem:${problemId} fetched successfully`,
+      data: {
+        submissions
+      }
+    })
+  } catch (error) {
+    throw new ApiError(
+      StatusCodes.INTERNAL_SERVER_ERROR,
+      "Error getting submissions",
+      error
+    )
+  }
+}) 
+
+export { submitCode, getAllSubmissions, getSubmissionForProblem, getAllSubmissionForProblem };
