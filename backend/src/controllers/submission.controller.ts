@@ -1,4 +1,4 @@
-import { Response } from "express";
+import { NextFunction, Response } from "express";
 import { authRequest } from "../middlewares/authMiddleware";
 import { asyncHandler } from "../utils/asyncHandler";
 import { ApiError } from "../utils/apiError";
@@ -119,4 +119,33 @@ const submitCode = asyncHandler(
   }
 );
 
-export { submitCode };
+const getAllSubmissions = asyncHandler(
+  async (req: authRequest, res: Response, next: NextFunction): Promise<any> => {
+    try {
+      const userId = req.user?.id;
+      const submissions = await db.submission.findMany({
+        where: {
+          userId,
+        },
+      });
+
+      return res
+        .status(StatusCodes.OK)
+        .json(
+          new ApiResponse(
+            StatusCodes.OK,
+            "Submissions fetched successfully",
+            submissions
+          )
+        );
+    } catch (error) {
+      throw new ApiError(
+        StatusCodes.INTERNAL_SERVER_ERROR,
+        "Error getting submissions",
+        error
+      );
+    }
+  }
+);
+
+export { submitCode, getAllSubmissions };
