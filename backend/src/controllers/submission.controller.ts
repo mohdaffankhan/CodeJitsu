@@ -5,7 +5,6 @@ import { ApiError } from "../utils/apiError";
 import { StatusCodes } from "http-status-codes";
 import {
   getJudge0LanguageId,
-  getLanguageName,
   getTestCasesByProblemId,
   verifyRefSolutions,
 } from "../libs/judge0.lib";
@@ -14,38 +13,66 @@ import { JsonValue } from "@prisma/client/runtime/library";
 import { Judge0Result } from "../types/judge0.types";
 import { SubmissionStatus } from "../generated/prisma";
 import { db } from "../libs/db";
+import { handleZodError } from "../utils/handleZodError";
+import {
+  validateSubmission,
+  validateSubmissionQuery,
+} from "../validations/submission.validation";
+import { z } from "zod";
+
+const assertAuthenticated = (req: authRequest) => {
+  const userId = req.user?.id;
+  if (!userId)
+    throw new ApiError(StatusCodes.UNAUTHORIZED, "User not authenticated");
+  return userId;
+};
+
+function validateOrThrow<T>(result: z.SafeParseReturnType<any, T>): T {
+  if (!result.success) return handleZodError(result);
+  return result.data;
+}
+
+type TestCase = {
+  input: JsonValue;
+  output: JsonValue;
+};
+const buildTestCases = async (
+  stdin: any,
+  expectedOutput: any,
+  problemId: string
+): Promise<TestCase[]> => {
+  if (stdin && expectedOutput) {
+    return [{ input: stdin, output: expectedOutput }];
+  }
+  const cases = await getTestCasesByProblemId(problemId);
+  if (!cases || cases.length === 0) {
+    throw new ApiError(StatusCodes.NOT_FOUND, "Test cases related to this problem not found");
+  }
+  return cases;
+};
 
 const submitCode = asyncHandler(
   async (req: authRequest, res: Response): Promise<any> => {
-    const { problemId } = req.params;
-    const { sourceCode, language, stdin, expectedOutput } = req.body;
-    const userId = req.user?.id;
+    const userId = assertAuthenticated(req);
+    const { sourceCode, language, problemId } = validateOrThrow(
+      validateSubmission({
+        sourceCode: req.body.sourceCode,
+        language: req.body.language,
+        problemId: req.params.problemId,
+        userId,
+      })
+    );
+    const problem = await db.problem.findUnique({
+      where: { id: problemId },
+    });
 
-    if (!problemId || !sourceCode || !language || !userId) {
-      throw new ApiError(
-        StatusCodes.BAD_REQUEST,
-        "Missing required fields: problemId, sourceCode, language, or userId."
-      );
+    if (!problem) {
+      throw new ApiError(StatusCodes.NOT_FOUND, "Problem does not exist");
     }
 
-    type TestCase = {
-      input: JsonValue;
-      output: JsonValue;
-    };
-    let testCase: TestCase[] = [];
+    const { stdin, expectedOutput } = req.body;
 
-    if (stdin && expectedOutput) {
-      testCase = [{ input: stdin, output: expectedOutput }];
-    } else {
-      testCase = await getTestCasesByProblemId(problemId);
-      if (!testCase || testCase.length === 0) {
-        return res
-          .status(404)
-          .json(
-            new ApiResponse(404, "Test cases related to this problem not found")
-          );
-      }
-    }
+    const testCase = await buildTestCases(stdin, expectedOutput, problemId);
 
     try {
       const referenceSolutions: Record<string, string> = {
@@ -53,8 +80,8 @@ const submitCode = asyncHandler(
       };
 
       let results: Judge0Result[];
-      results = await verifyRefSolutions(referenceSolutions, testCase);
       try {
+        results = await verifyRefSolutions(referenceSolutions, testCase);
       } catch (err: any) {
         throw new ApiError(
           StatusCodes.INTERNAL_SERVER_ERROR,
@@ -107,8 +134,10 @@ const submitCode = asyncHandler(
       });
 
       return res
-        .status(200)
-        .json(new ApiResponse(200, "Submission recorded successfully"));
+        .status(StatusCodes.OK)
+        .json(
+          new ApiResponse(StatusCodes.OK, "Submission recorded successfully")
+        );
     } catch (error) {
       throw new ApiError(
         StatusCodes.INTERNAL_SERVER_ERROR,
@@ -120,9 +149,9 @@ const submitCode = asyncHandler(
 );
 
 const getAllSubmissions = asyncHandler(
-  async (req: authRequest, res: Response, next: NextFunction): Promise<any> => {
+  async (req: authRequest, res: Response): Promise<any> => {
     try {
-      const userId = req.user?.id;
+      const userId = assertAuthenticated(req);
       const submissions = await db.submission.findMany({
         where: {
           userId,
@@ -149,65 +178,88 @@ const getAllSubmissions = asyncHandler(
 );
 
 const getSubmissionForProblem = asyncHandler(
-  async (req: authRequest, res: Response, next: NextFunction): Promise<any> => {
-  try {
-    const { problemId } = req.params;
-    const userId = req.user?.id;
+  async (req: authRequest, res: Response): Promise<any> => {
+    try {
+      const { problemId } = req.params;
+      const userId = assertAuthenticated(req);
 
-    if (!problemId || !userId) {
+      handleZodError(validateSubmissionQuery({ problemId }));
+      const problem = await db.problem.findUnique({
+        where: { id: problemId },
+      });
+
+      if (!problem) {
+        throw new ApiError(StatusCodes.NOT_FOUND, "Problem does not exist");
+      }
+
+      const submissions = await db.submission.findMany({
+        where: {
+          problemId,
+          userId,
+        },
+      });
+
+      return res
+        .status(StatusCodes.OK)
+        .json(
+          new ApiResponse(
+            StatusCodes.OK,
+            `Submissions for problem:${problemId} fetched successfully`,
+            submissions
+          )
+        );
+    } catch (error) {
       throw new ApiError(
-        StatusCodes.BAD_REQUEST,
-        "Missing required fields: problemId or userId."
+        StatusCodes.INTERNAL_SERVER_ERROR,
+        "Error getting submissions",
+        error
       );
     }
-
-    const submission = await db.submission.findMany({
-      where:{
-        problemId,
-        userId
-      }
-    });
-
-    return res.status(StatusCodes.OK).json({
-      status: StatusCodes.OK,
-      message: `Submissions for problem:${problemId} fetched successfully`,
-      data: {
-        submission
-      }
-    })
-  } catch (error) {
-    throw new ApiError(
-      StatusCodes.INTERNAL_SERVER_ERROR,
-      "Error getting submissions",
-      error
-    )
   }
-})
+);
 
 const getAllSubmissionForProblem = asyncHandler(
-  async (req: authRequest, res: Response, next: NextFunction): Promise<any> => {
-  try {
-    const { problemId } = req.params;
-    const submissions = await db.submission.count({
-      where: {
-        problemId
-      }
-    });
+  async (req: authRequest, res: Response): Promise<any> => {
+    try {
+      const { problemId } = req.params;
+      assertAuthenticated(req);
+      handleZodError(validateSubmissionQuery({ problemId }));
+      const problem = await db.problem.findUnique({
+        where: { id: problemId },
+      });
 
-    return res.status(StatusCodes.OK).json({
-      status: StatusCodes.OK,
-      message: `Submissions for problem:${problemId} fetched successfully`,
-      data: {
-        submissions
+      if (!problem) {
+        throw new ApiError(StatusCodes.NOT_FOUND, "Problem does not exist");
       }
-    })
-  } catch (error) {
-    throw new ApiError(
-      StatusCodes.INTERNAL_SERVER_ERROR,
-      "Error getting submissions",
-      error
-    )
+
+      const submissions = await db.submission.count({
+        where: {
+          problemId,
+        },
+      });
+
+      return res
+        .status(StatusCodes.OK)
+        .json(
+          new ApiResponse(
+            StatusCodes.OK,
+            `Submissions for problem:${problemId} fetched successfully`,
+            { submissions }
+          )
+        );
+    } catch (error) {
+      throw new ApiError(
+        StatusCodes.INTERNAL_SERVER_ERROR,
+        "Error getting submissions",
+        error
+      );
+    }
   }
-}) 
+);
 
-export { submitCode, getAllSubmissions, getSubmissionForProblem, getAllSubmissionForProblem };
+export {
+  submitCode,
+  getAllSubmissions,
+  getSubmissionForProblem,
+  getAllSubmissionForProblem,
+};
