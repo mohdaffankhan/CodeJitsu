@@ -5,11 +5,31 @@ import { asyncHandler } from "../utils/asyncHandler";
 import { ApiError } from "../utils/apiError";
 import { StatusCodes } from "http-status-codes";
 import { ApiResponse } from "../utils/apiResponse";
+import { handleZodError } from "../utils/handleZodError";
+import {
+  validateCreatePlaylist,
+  validatePlaylistProblem,
+} from "../validations/playlist.validation";
+import { z } from "zod";
+
+const assertAuthenticated = (req: authRequest) => {
+  const userId = req.user?.id;
+  if (!userId)
+    throw new ApiError(StatusCodes.UNAUTHORIZED, "User not authenticated");
+  return userId;
+};
+
+function validateOrThrow<T>(result: z.SafeParseReturnType<any, T>): T {
+  if (!result.success) return handleZodError(result);
+  return result.data;
+}
 
 const createPlaylist = asyncHandler(async (req: authRequest, res: Response) => {
-  const { title, description } = req.body;
-  const userId = req.user?.id;
-  if (!userId) throw new Error("User must be logged in");
+  const { title, description } = handleZodError(
+    validateCreatePlaylist(req.body)
+  );
+  const userId = assertAuthenticated(req);
+
   try {
     const playlist = await db.playlist.create({
       data: {
@@ -39,9 +59,7 @@ const createPlaylist = asyncHandler(async (req: authRequest, res: Response) => {
 
 const getAllPlaylists = asyncHandler(
   async (req: authRequest, res: Response) => {
-    const userId = req.user?.id;
-    if (!userId)
-      throw new ApiError(StatusCodes.UNAUTHORIZED, "User must be logged in");
+    const userId = assertAuthenticated(req);
 
     try {
       const playlists = await db.playlist.findMany({
@@ -89,9 +107,7 @@ const getPlaylistById = asyncHandler(
     if (!playlistId)
       throw new ApiError(StatusCodes.BAD_REQUEST, "Playlist ID is required");
 
-    const userId = req.user?.id;
-    if (!userId)
-      throw new ApiError(StatusCodes.UNAUTHORIZED, "User must be logged in");
+    const userId = assertAuthenticated(req);
 
     try {
       const playlist = await db.playlist.findUnique({
@@ -131,54 +147,46 @@ const getPlaylistById = asyncHandler(
 
 const addProblemToPlaylist = asyncHandler(
   async (req: authRequest, res: Response) => {
-    const { playlistId } = req.params;
-    const { problemIds } = req.body;
+    const { playlistId, problemIds } = validateOrThrow(
+      validatePlaylistProblem({
+        playlistId: req.params.playlistId,
+        problemIds: req.body.problemIds,
+      })
+    );
 
-    const userId = req.user?.id;
-    if (!userId)
-      throw new ApiError(StatusCodes.UNAUTHORIZED, "User must be logged in");
+    const userId = assertAuthenticated(req);
 
     try {
-      // Ensure problemIds is an array
-      if (!Array.isArray(problemIds) || problemIds.length === 0) {
-        res
-          .status(StatusCodes.BAD_REQUEST)
-          .json(
-            new ApiResponse(
-              StatusCodes.BAD_REQUEST,
-              "Invalid or missing problemIds"
-            )
-          );
-        return;
-      }
+      const result = await db.$transaction(async (tx) => {
+        const inserted = await tx.problemInPlaylist.createMany({
+          data: problemIds.map((problemId) => ({
+            playlistId,
+            problemId,
+          })),
+          skipDuplicates: true,
+        });
 
-      const problemInPlaylist = await db.problemInPlaylist.createMany({
-        data: problemIds.map((problemId) => ({
-          playlistId,
-          problemId,
-        })),
+        await tx.playlist.update({
+          where: { id: playlistId },
+          data: { updatedAt: new Date() },
+        });
+
+        return inserted;
       });
-
-      if (!problemInPlaylist) {
-        res
-          .status(StatusCodes.NOT_FOUND)
-          .json(new ApiResponse(StatusCodes.NOT_FOUND, "Playlist not found"));
-        return;
-      }
 
       res
         .status(StatusCodes.OK)
         .json(
           new ApiResponse(
             StatusCodes.OK,
-            "Problem added to playlist successfully",
-            problemInPlaylist
+            "Problem(s) added to playlist successfully",
+            result
           )
         );
     } catch (error) {
       throw new ApiError(
         StatusCodes.INTERNAL_SERVER_ERROR,
-        "Error adding problem to playlist",
+        "Error adding problem(s) to playlist",
         error
       );
     }
@@ -187,12 +195,10 @@ const addProblemToPlaylist = asyncHandler(
 
 const deletePlaylist = asyncHandler(async (req: authRequest, res: Response) => {
   const { playlistId } = req.params;
-  const userId = req.user?.id;
-  if (!userId)
-    throw new ApiError(StatusCodes.UNAUTHORIZED, "User must be logged in");
+  const userId = assertAuthenticated(req);
 
   try {
-    const playlist = await db.playlist.findUnique({
+    const playlist = await db.playlist.findFirst({
       where: { id: playlistId, userId },
     });
     if (!playlist) {
@@ -205,9 +211,8 @@ const deletePlaylist = asyncHandler(async (req: authRequest, res: Response) => {
     await db.playlist.delete({
       where: { id: playlistId },
     });
-    res
-      .status(StatusCodes.OK)
-      .json(new ApiResponse(StatusCodes.OK, "Playlist deleted successfully"));
+
+    res.status(StatusCodes.NO_CONTENT).send();
   } catch (error) {
     throw new ApiError(
       StatusCodes.INTERNAL_SERVER_ERROR,
@@ -219,51 +224,40 @@ const deletePlaylist = asyncHandler(async (req: authRequest, res: Response) => {
 
 const removeProblemFromPlaylist = asyncHandler(
   async (req: authRequest, res: Response) => {
-    const { playlistId } = req.params;
-    const { problemIds } = req.body;
-    const userId = req.user?.id;
+    const { playlistId, problemIds } = validateOrThrow(
+      validatePlaylistProblem({
+        playlistId: req.params.playlistId,
+        problemIds: req.body.problemIds,
+      })
+    );
+    const userId = assertAuthenticated(req);
 
-    if (!userId)
-      throw new ApiError(StatusCodes.UNAUTHORIZED, "User must be logged in");
-
-    if (!Array.isArray(problemIds) || problemIds.length === 0) {
-      res
-        .status(StatusCodes.BAD_REQUEST)
-        .json(
-          new ApiResponse(
-            StatusCodes.BAD_REQUEST,
-            "Invalid or missing problemIds"
-          )
-        );
-      return;
-    }
     // Only delete given problemIds not all
 
     try {
-      const removeProblem = await db.problemInPlaylist.deleteMany({
-        where: {
-          playlistId,
-          problemId: {
-            in: problemIds,
+      await db.$transaction(async (tx) => {
+        await tx.problemInPlaylist.deleteMany({
+          where: {
+            playlistId,
+            problemId: {
+              in: problemIds,
+            },
           },
-        },
+        });
+
+        await tx.playlist.update({
+          where: { id: playlistId },
+          data: { updatedAt: new Date() },
+        });
       });
 
-      res
-        .status(StatusCodes.OK)
-        .json(
-          new ApiResponse(
-            StatusCodes.OK,
-            "Problem removed from playlist successfully",
-            removeProblem
-          )
-        );
+      res.status(StatusCodes.NO_CONTENT).send();
     } catch (error) {
-        throw new ApiError(
-          StatusCodes.INTERNAL_SERVER_ERROR,
-          "Error removing problem from playlist",
-          error
-        );
+      throw new ApiError(
+        StatusCodes.INTERNAL_SERVER_ERROR,
+        "Error removing problem from playlist",
+        error
+      );
     }
   }
 );
@@ -274,5 +268,5 @@ export {
   getPlaylistById,
   addProblemToPlaylist,
   deletePlaylist,
-  removeProblemFromPlaylist
+  removeProblemFromPlaylist,
 };
