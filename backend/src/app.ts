@@ -21,6 +21,9 @@ app.use("/api/v1/execute", executeRoutes);
 
 import submissionRoutes from "./routes/submission.route";
 app.use("/api/v1/submissions", submissionRoutes);
+
+import playlistRoutes from "./routes/playlist.route"
+app.use("/api/v1/playlist", playlistRoutes)
 // global error handler
 import globalErrorHandler from "./middlewares/globalErrorHandler";
 app.use(globalErrorHandler);
