@@ -10,19 +10,8 @@ import {
   validateCreatePlaylist,
   validatePlaylistProblem,
 } from "../validations/playlist.validation";
-import { z } from "zod";
-
-const assertAuthenticated = (req: authRequest) => {
-  const userId = req.user?.id;
-  if (!userId)
-    throw new ApiError(StatusCodes.UNAUTHORIZED, "User not authenticated");
-  return userId;
-};
-
-function validateOrThrow<T>(result: z.SafeParseReturnType<any, T>): T {
-  if (!result.success) return handleZodError(result);
-  return result.data;
-}
+import { assertAuthenticated } from "../utils/auth";
+import { validateOrThrow } from "../utils/validation";
 
 const createPlaylist = asyncHandler(async (req: authRequest, res: Response) => {
   const { title, description } = handleZodError(

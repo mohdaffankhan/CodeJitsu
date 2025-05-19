@@ -18,19 +18,8 @@ import {
   validateSubmission,
   validateSubmissionQuery,
 } from "../validations/submission.validation";
-import { z } from "zod";
-
-const assertAuthenticated = (req: authRequest) => {
-  const userId = req.user?.id;
-  if (!userId)
-    throw new ApiError(StatusCodes.UNAUTHORIZED, "User not authenticated");
-  return userId;
-};
-
-function validateOrThrow<T>(result: z.SafeParseReturnType<any, T>): T {
-  if (!result.success) return handleZodError(result);
-  return result.data;
-}
+import { assertAuthenticated } from "../utils/auth";
+import { validateOrThrow } from "../utils/validation";
 
 type TestCase = {
   input: JsonValue;
