@@ -46,7 +46,7 @@ const getAllPlaylists = asyncHandler(
     try {
       const playlists = await db.playlist.findMany({
         where: {
-            userId,
+          userId,
         },
         include: {
           problems: {
@@ -85,7 +85,6 @@ const getAllPlaylists = asyncHandler(
 
 const getPlaylistById = asyncHandler(
   async (req: authRequest, res: Response) => {
-
     const { playlistId } = req.params;
     if (!playlistId)
       throw new ApiError(StatusCodes.BAD_REQUEST, "Playlist ID is required");
@@ -130,5 +129,150 @@ const getPlaylistById = asyncHandler(
   }
 );
 
+const addProblemToPlaylist = asyncHandler(
+  async (req: authRequest, res: Response) => {
+    const { playlistId } = req.params;
+    const { problemIds } = req.body;
 
-export { createPlaylist, getAllPlaylists , getPlaylistById};
+    const userId = req.user?.id;
+    if (!userId)
+      throw new ApiError(StatusCodes.UNAUTHORIZED, "User must be logged in");
+
+    try {
+      // Ensure problemIds is an array
+      if (!Array.isArray(problemIds) || problemIds.length === 0) {
+        res
+          .status(StatusCodes.BAD_REQUEST)
+          .json(
+            new ApiResponse(
+              StatusCodes.BAD_REQUEST,
+              "Invalid or missing problemIds"
+            )
+          );
+        return;
+      }
+
+      const problemInPlaylist = await db.problemInPlaylist.createMany({
+        data: problemIds.map((problemId) => ({
+          playlistId,
+          problemId,
+        })),
+      });
+
+      if (!problemInPlaylist) {
+        res
+          .status(StatusCodes.NOT_FOUND)
+          .json(new ApiResponse(StatusCodes.NOT_FOUND, "Playlist not found"));
+        return;
+      }
+
+      res
+        .status(StatusCodes.OK)
+        .json(
+          new ApiResponse(
+            StatusCodes.OK,
+            "Problem added to playlist successfully",
+            problemInPlaylist
+          )
+        );
+    } catch (error) {
+      throw new ApiError(
+        StatusCodes.INTERNAL_SERVER_ERROR,
+        "Error adding problem to playlist",
+        error
+      );
+    }
+  }
+);
+
+const deletePlaylist = asyncHandler(async (req: authRequest, res: Response) => {
+  const { playlistId } = req.params;
+  const userId = req.user?.id;
+  if (!userId)
+    throw new ApiError(StatusCodes.UNAUTHORIZED, "User must be logged in");
+
+  try {
+    const playlist = await db.playlist.findUnique({
+      where: { id: playlistId, userId },
+    });
+    if (!playlist) {
+      res
+        .status(StatusCodes.NOT_FOUND)
+        .json(new ApiResponse(StatusCodes.NOT_FOUND, "Playlist not found"));
+      return;
+    }
+
+    await db.playlist.delete({
+      where: { id: playlistId },
+    });
+    res
+      .status(StatusCodes.OK)
+      .json(new ApiResponse(StatusCodes.OK, "Playlist deleted successfully"));
+  } catch (error) {
+    throw new ApiError(
+      StatusCodes.INTERNAL_SERVER_ERROR,
+      "Error deleting playlist",
+      error
+    );
+  }
+});
+
+const removeProblemFromPlaylist = asyncHandler(
+  async (req: authRequest, res: Response) => {
+    const { playlistId } = req.params;
+    const { problemIds } = req.body;
+    const userId = req.user?.id;
+
+    if (!userId)
+      throw new ApiError(StatusCodes.UNAUTHORIZED, "User must be logged in");
+
+    if (!Array.isArray(problemIds) || problemIds.length === 0) {
+      res
+        .status(StatusCodes.BAD_REQUEST)
+        .json(
+          new ApiResponse(
+            StatusCodes.BAD_REQUEST,
+            "Invalid or missing problemIds"
+          )
+        );
+      return;
+    }
+    // Only delete given problemIds not all
+
+    try {
+      const removeProblem = await db.problemInPlaylist.deleteMany({
+        where: {
+          playlistId,
+          problemId: {
+            in: problemIds,
+          },
+        },
+      });
+
+      res
+        .status(StatusCodes.OK)
+        .json(
+          new ApiResponse(
+            StatusCodes.OK,
+            "Problem removed from playlist successfully",
+            removeProblem
+          )
+        );
+    } catch (error) {
+        throw new ApiError(
+          StatusCodes.INTERNAL_SERVER_ERROR,
+          "Error removing problem from playlist",
+          error
+        );
+    }
+  }
+);
+
+export {
+  createPlaylist,
+  getAllPlaylists,
+  getPlaylistById,
+  addProblemToPlaylist,
+  deletePlaylist,
+  removeProblemFromPlaylist
+};
