@@ -46,15 +46,16 @@ model User {
   problems       Problem[] // problems created by this user
   solvedProblems ProblemSolved[] // problems solved by this user
   submissions    Submission[] // submissions made by this user
+  playlists      Playlist[] // playlists made by this user
 
   @@index([role])
 }
 
 model Problem {
-  id                 String          @id @default(uuid())
-  title              String          @unique
-  description        String          @db.Text
-  difficulty         Difficulty      @default(EASY)
+  id                 String              @id @default(uuid())
+  title              String              @unique
+  description        String              @db.Text
+  difficulty         Difficulty          @default(EASY)
   tags               String[]
   userId             String // user who created this problem
   examples           Json
@@ -66,9 +67,10 @@ model Problem {
   codeSnippets       Json
   referenceSolutions Json
   solvedBy           ProblemSolved[] // Users who have solved this problem
-  createdAt          DateTime        @default(now())
-  updatedAt          DateTime        @updatedAt
-  user               User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  user               User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ProblemInPlaylist  ProblemInPlaylist[]
 
   @@index([difficulty])
 }
@@ -113,4 +115,28 @@ model ProblemSolved {
 
   @@unique([userId, problemId]) // Ensure a user cannot solve the same problem multiple times
   @@index([userId])
+}
+
+model Playlist {
+  id          String              @id @default(uuid())
+  title       String
+  description String?
+  userId      String
+  user        User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  problems    ProblemInPlaylist[]
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  @@unique([title, userId]) // ensure unique playlist names per user
+}
+
+model ProblemInPlaylist {
+  id         String   @id @default(uuid())
+  playlistId String
+  playlist   Playlist @relation(fields: [playlistId], references: [id], onDelete: Cascade)
+  problemId  String
+  problem    Problem  @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@unique([playlistId, problemId]) // ensure unique problems per playlist
 }
