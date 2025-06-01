@@ -7,7 +7,8 @@ const _config = {
     direct_url: process.env.DIRECT_URL,
     env: process.env.NODE_ENV,
     jwt_secret: process.env.JWT_SECRET,
-    judge0url: process.env.JUDGE0_API_URL
+    judge0url: process.env.JUDGE0_API_URL,
+    cors_origin: process.env.CORS_ORIGIN
 }
 
 export const config = Object.freeze(_config);
