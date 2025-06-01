@@ -234,7 +234,7 @@ const config = {
       "value": "prisma-client-js"
     },
     "output": {
-      "value": "A:\\Code\\codee\\backend\\src\\generated\\prisma",
+      "value": "A:\\Code\\CodeJitsu\\backend\\src\\generated\\prisma",
       "fromEnvVar": null
     },
     "config": {
@@ -248,7 +248,7 @@ const config = {
       }
     ],
     "previewFeatures": [],
-    "sourceFilePath": "A:\\Code\\codee\\backend\\prisma\\schema.prisma",
+    "sourceFilePath": "A:\\Code\\CodeJitsu\\backend\\prisma\\schema.prisma",
     "isCustomOutput": true
   },
   "relativeEnvPaths": {
