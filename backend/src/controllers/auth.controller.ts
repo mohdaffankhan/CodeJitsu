@@ -13,6 +13,7 @@ import {
   validateRegisterData,
 } from "../validations/user.validation";
 import { handleZodError } from "../utils/handleZodError";
+import { authRequest } from "../middlewares/authMiddleware";
 
 const registerUser = asyncHandler(
   async (req: Request, res: Response): Promise<any> => {
@@ -129,4 +130,18 @@ const logoutUser = asyncHandler(async (req, res) => {
     .json(new ApiResponse(StatusCodes.OK, "Logged out successfully"));
 });
 
+export const checkAuth = async (req: authRequest, res: Response) => {
+  try {
+    res.status(200).json({
+      success: true,
+      message: "User authenticated successfully",
+      user: req.user,
+    });
+  } catch (error) {
+    console.error("Auth Check Error:", error);
+    res.status(500).json({ error: "Failed to check authentication" });
+  }
+};
+
 export { registerUser, loginUser, logoutUser };
+

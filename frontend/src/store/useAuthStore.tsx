@@ -10,29 +10,30 @@ type AuthState = {
 
   signup: (data: signUpData) => Promise<void>;
   login: (data: signInData) => Promise<void>;
-  logout: () => Promise<void>;
+  signout: () => Promise<void>;
+  checkAuth: () => Promise<void>;
 };
 
-export const useAuthStore = create<AuthState>((set) => ({
+export const useAuthStore = create<AuthState>((set, get) => ({
   authUser: null,
   isSigningUp: false,
   isLoggingIn: false,
   isCheckingAuth: false,
 
-  // checkAuth: async() => {
-  //     set({isCheckingAuth: true});
+  checkAuth: async() => {
+      set({isCheckingAuth: true});
 
-  //     try {
-  //         const res = await axiosInstance.get("/auth/check");
-  //       console.log("✅ checkAuth response:", res.data);
-  //       set({ authUser: res.data.user });
-  //     } catch (error) {
-  //         console.log("❌ Error checking auth:", error);
-  //       set({ authUser: null });
-  //     }finally{
-  //         set({isCheckingAuth: false});
-  //     }
-  // }
+      try {
+          const res = await axiosInstance.get("/auth/check");
+        console.log("✅ checkAuth response:", res.data);
+        set({ authUser: res.data.user });
+      } catch (error) {
+          console.log("❌ Error checking auth:", error);
+        set({ authUser: null });
+      }finally{
+          set({isCheckingAuth: false});
+      }
+  },
 
   signup: async (data : signUpData) => {
     set({ isSigningUp: true });
@@ -40,6 +41,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       const res = await axiosInstance.post("/auth/register", data);
       set({ authUser: res.data.user });
       console.log("✅ Signup successful", res.data);
+      await get().checkAuth();
       toast.success("Signup successful");
     } catch (error) {
       console.log("❌ Error signing up:", error);
@@ -55,6 +57,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       const res = await axiosInstance.post("/auth/login", data);
       set({ authUser: res.data.user });
       console.log("✅ Login successful", res.data);
+      await get().checkAuth();
       toast.success("Login successful");
     } catch (error) {
       console.log("❌ Error logging in", error);
@@ -64,7 +67,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     }
   },
 
-  logout:async()=>{
+  signout:async()=>{
         try {
             await axiosInstance.post("/auth/logout");
             set({authUser:null});
