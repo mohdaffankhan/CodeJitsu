@@ -201,6 +201,76 @@ const updateProblem = asyncHandler(
   }
 );
 
+const getAllProblems = asyncHandler(
+  async (req: authRequest, res: Response): Promise<any> => {
+    try {
+      // Get all the problem and also check that this is solved by current user or not
+      const problems = await db.problem.findMany({
+        include: {
+          solvedBy: {
+            where: {
+              userId: req.user?.id,
+            },
+          },
+        },
+      });
+      return res
+        .status(StatusCodes.OK)
+        .json(
+          new ApiResponse(
+            StatusCodes.OK,
+            "Problems fetched successfully",
+            problems
+          )
+        );
+    } catch (error) {
+      throw new ApiError(
+        StatusCodes.INTERNAL_SERVER_ERROR,
+        "Error fetching problems",
+        error
+      );
+    }
+  }
+);
+
+const getAllProblemsSolvedByUser = asyncHandler(
+  async (req: authRequest, res: Response): Promise<any> => {
+    try {
+      const problems = await db.problem.findMany({
+        where: {
+          solvedBy: {
+            some: {
+              userId: req.user?.id,
+            },
+          },
+        },
+        include: {
+          solvedBy: {
+            where: {
+              userId: req.user?.id,
+            },
+          },
+        },
+      });
+      return res
+        .status(StatusCodes.OK)
+        .json(
+          new ApiResponse(
+            StatusCodes.OK,
+            "Problems fetched successfully",
+            problems
+          )
+        );
+    } catch (error) {
+      throw new ApiError(
+        StatusCodes.INTERNAL_SERVER_ERROR,
+        "Error fetching problems",
+        error
+      );
+    }
+  }
+);
+
 const deleteProblem = asyncHandler(
   async (req: authRequest, res: Response): Promise<any> => {
     if (req.user?.role !== "ADMIN") {
@@ -234,4 +304,11 @@ const deleteProblem = asyncHandler(
   }
 );
 
-export { createProblem, getProblemById, updateProblem, deleteProblem };
+export {
+  createProblem,
+  getProblemById,
+  updateProblem,
+  getAllProblems,
+  getAllProblemsSolvedByUser,
+  deleteProblem,
+};
