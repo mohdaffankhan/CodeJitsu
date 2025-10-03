@@ -1,12 +1,13 @@
-import ThemeController from "./components/ThemeController";
+import { Navigate, Route, Routes } from "react-router-dom";
+import RegisterPage from "./pages/RegisterPage";
 
 function App() {
+  const authUser = null;
   return (
     <>
-      <button className="btn">
-        Button
-      </button>
-      < ThemeController />
+      <Routes>
+        <Route path="/register" element={!authUser ? <RegisterPage /> : <Navigate to="/" />} />
+      </Routes>
     </>
   );
 }
