@@ -32,7 +32,7 @@ function LoginPage() {
                 <Code className="w-6 h-6 text-primary" />
               </div>
               <h1 className="text-2xl font-bold mt-2">Welcome Back</h1>
-              <p className="text-base-content/60">Sign in to your account</p>
+              <p className="text-base-content/60">Login to your account</p>
             </div>
           </div>
 
@@ -99,7 +99,7 @@ function LoginPage() {
             <p className="text-base-content/60">
               Don't have an account?{" "}
               <Link to="/register" className="link link-primary">
-                Sign up
+                Register
               </Link>
             </p>
           </div>
