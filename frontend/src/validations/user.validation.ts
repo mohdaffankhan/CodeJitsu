@@ -25,4 +25,27 @@ export const registerSchema = z.object({
         .optional(),
 });
 
+export const loginSchema = z.object({
+    email: z.email({ message: "Invalid email address" }),
+
+    password: z
+        .string()
+        .min(6, { message: "Password must be at least 6 characters long" })
+        .max(16, { message: "Password must be at most 16 characters long" })        
+});
+
 export type RegisterData = z.infer<typeof registerSchema>;
+export type LoginData = z.infer<typeof loginSchema>;
+
+// const validateRegisterData = (data: RegisterData) => {
+//     return registerSchema.safeParse(data);
+// };
+
+// const validateLoginData = (data: LoginData) => {
+//     return loginSchema.safeParse(data);
+// };
+
+// export{
+//     validateRegisterData,
+//     validateLoginData
+// }
