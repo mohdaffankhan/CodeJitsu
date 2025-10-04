@@ -12,6 +12,7 @@ export default defineConfig([
     extends: [
       js.configs.recommended,
       tseslint.configs.recommended,
+      tseslint.configs({ rules: { "@typescript-eslint/no-explicit-any": "error" } }),
       reactHooks.configs['recommended-latest'],
       reactRefresh.configs.vite,
     ],
