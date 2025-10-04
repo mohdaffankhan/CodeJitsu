@@ -3,8 +3,9 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { registerSchema, type RegisterData } from "../validations/user.validation";
 import { Link } from "react-router-dom";
-import { Code, Eye, EyeOff, Lock, Mail } from "lucide-react";
+import { Code, Eye, EyeOff, Loader2, Lock, Mail } from "lucide-react";
 import CodeBackground from "../components/AuthImagePattern";
+import { useAuthStore } from "../store/useAuthStore";
 
 function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -16,8 +17,14 @@ function RegisterPage() {
     resolver: zodResolver(registerSchema),
   });
 
+  const { registerUser, isRegistering } = useAuthStore();
   const onSubmit = async (data: RegisterData) => {
-    console.log(data);
+    try {
+      await registerUser(data);
+      console.log("Registering user data", data);
+    } catch (error) {
+      console.log(error);
+    }
   };
 
   return (
@@ -107,8 +114,15 @@ function RegisterPage() {
             </div>
 
             {/* Submit Button */}
-            <button type="submit" className="btn btn-primary w-full">
-              Register Now
+            <button type="submit" className="btn btn-primary w-full" disabled={isRegistering}>
+              {isRegistering ? (
+                <>
+                  <Loader2 className="h-5 w-5 animate-spin" /> 
+                  Registering...
+                </>
+              ) : (
+                "Register Now"
+              )}
             </button>
           </form>
 

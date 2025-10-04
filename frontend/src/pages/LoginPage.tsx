@@ -1,10 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { registerSchema, type LoginData } from "../validations/user.validation";
+import { loginSchema, type LoginData } from "../validations/user.validation";
 import { Link } from "react-router-dom";
-import { Code, Eye, EyeOff, Lock, Mail } from "lucide-react";
+import { Code, Eye, EyeOff, Loader2, Lock, Mail } from "lucide-react";
 import CodeBackground from "../components/AuthImagePattern";
+import { useAuthStore } from "../store/useAuthStore";
 
 function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -13,11 +14,18 @@ function LoginPage() {
     handleSubmit,
     formState: { errors },
   } = useForm({
-    resolver: zodResolver(registerSchema),
+    resolver: zodResolver(loginSchema),
   });
 
+  const { login, isLoggingIn } = useAuthStore();
+
   const onSubmit = async (data: LoginData) => {
-    console.log(data);
+    try {
+      await login(data);
+      console.log("Logging in user data", data);
+    } catch (error) {
+      console.log(error);
+    }
   };
 
   return (
@@ -38,7 +46,6 @@ function LoginPage() {
 
           {/* Form */}
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-
             {/* Email */}
             <div className="form-control">
               <label className="label">
@@ -89,8 +96,15 @@ function LoginPage() {
             </div>
 
             {/* Submit Button */}
-            <button type="submit" className="btn btn-primary w-full">
-              Login
+            <button type="submit" className="btn btn-primary w-full" disabled={isLoggingIn}>
+              {isLoggingIn ? (
+                <>
+                  <Loader2 className="animate-spin w-5 h-5" />
+                  Logging in...
+                </>
+              ) : (
+                "Login"
+              )}
             </button>
           </form>
 
@@ -107,10 +121,7 @@ function LoginPage() {
       </div>
 
       {/* Right Side - Image/Pattern */}
-      <CodeBackground
-        title={"Welcome Back!"}
-        subtitle={"Time to get back to coding!"}
-      />
+      <CodeBackground title={"Welcome Back!"} subtitle={"Time to get back to coding!"} />
     </div>
   );
 }
