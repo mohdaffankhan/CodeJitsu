@@ -1,7 +1,7 @@
 
 function HomePage() {
   return (
-    <div>HomePage</div>
+    <div className="bg-red-500 flex justify-center align-middle text-8xl">HomePage</div>
   )
 }
 
