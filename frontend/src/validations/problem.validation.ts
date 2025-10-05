@@ -1,14 +1,8 @@
 import { z } from "zod";
+import type { SolvedByData } from "../lib/types";
 
 export const JsonValue: z.ZodType<any> = z.lazy(() =>
-  z.union([
-    z.string(),
-    z.number(),
-    z.boolean(),
-    z.null(),
-    z.array(JsonValue),
-    z.record(z.string(), JsonValue),
-  ])
+  z.union([z.string(), z.number(), z.boolean(), z.null(), z.array(JsonValue), z.record(z.string(), JsonValue)])
 );
 
 export const TestCaseSchema = z.object({
@@ -35,8 +29,11 @@ export const CreateProblemSchema = z.object({
   hints: z.string().optional(),
   editorial: z.string().optional(),
   testCases: z.array(TestCaseSchema),
-  codeSnippets: z.record(z.string(), z.string()),      
+  codeSnippets: z.record(z.string(), z.string()),
   referenceSolutions: z.record(z.string(), z.string()),
 });
 
 export type CreateProblemData = z.infer<typeof CreateProblemSchema>;
+
+
+export type ProblemData = CreateProblemData & { id: string; solvedBy: SolvedByData[] };

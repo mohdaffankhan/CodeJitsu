@@ -8,3 +8,25 @@ export interface authUser {
   createdAt: string;
   updatedAt: string;
 }
+
+export interface PlaylistFormData {
+  title: string;
+  description: string;
+}
+
+export interface PlaylistData {
+  id: string;
+  title: string;
+  description: string;
+  userId: string;
+  problems: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type SolvedByData = {
+  id: string;
+  userId: string;
+  problemId: string;
+  solvedAt: string;
+};
