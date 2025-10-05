@@ -30,3 +30,38 @@ export type SolvedByData = {
   problemId: string;
   solvedAt: string;
 };
+
+type Status = {
+  id: number;
+  description: string;
+};
+
+type Result = {
+  time: string;
+  token: string; 
+  memory: number;
+  status: Status;
+  stderr: string | null;
+  stdout: string | null;
+  message: string | null;
+  compile_output: string | null;
+};
+
+export type Submission = {
+  id: string;
+  problemId: string;
+  userId: string;
+  languageId: number;
+  languageName: string;
+  sourceCode: string;
+  status: string;
+  results: Result[];
+  runtimeMs: number;
+  memoryKb: number;
+  submittedAt: string;
+};
+
+export type SubmitCode = {
+  language: string;
+  sourceCode: string;
+}
