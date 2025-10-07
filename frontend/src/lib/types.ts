@@ -24,6 +24,30 @@ export interface PlaylistData {
   updatedAt: string;
 }
 
+export type PlaylistProblemItem = {
+  id: string;
+  playlistId?: string;
+  problemId?: string;
+  createdAt?: string;
+  problem?: {
+    id: string;
+    title: string;
+    difficulty?: string;
+    tags?: string[];
+  };
+};
+
+export type Playlist = {
+  id: string;
+  name?: string;
+  title?: string;
+  description?: string;
+  userId?: string;
+  problems?: PlaylistProblemItem[];
+  createdAt?: string;
+  updatedAt?: string;
+};
+
 export type SolvedByData = {
   id: string;
   userId: string;
@@ -31,15 +55,15 @@ export type SolvedByData = {
   solvedAt: string;
 };
 
-type Status = {
+export type Status = {
   id: number;
   description: string;
 };
 
-type Result = {
+export type SubmissionsResult = {
   time: string;
-  token: string; 
-  memory: number;
+  token: string;
+  memory: string;
   status: Status;
   stderr: string | null;
   stdout: string | null;
@@ -55,7 +79,7 @@ export type Submission = {
   languageName: string;
   sourceCode: string;
   status: string;
-  results: Result[];
+  results: SubmissionsResult[];
   runtimeMs: number;
   memoryKb: number;
   submittedAt: string;
@@ -64,4 +88,4 @@ export type Submission = {
 export type SubmitCode = {
   language: string;
   sourceCode: string;
-}
+};

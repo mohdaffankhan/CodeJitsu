@@ -52,7 +52,10 @@ export const useSubmissionStore = create<SubmissionStore>((set) => ({
     try {
       set({ isLoading: true });
       const res = await axiosInstance.get(`/submissions/get-submissions/${problemId}`);
-      set({ submission: res.data.submissions });
+      // API may return results under `data` or `submissions`.
+      const list = res.data.data ?? res.data.submissions ?? [];
+      // Store under both names for compatibility with existing code.
+      set({ submissions: list, submission: list });
     } catch (error) {
       console.log("Error getting submissions for problem", error);
       toast.error("Error getting submissions for problem");
