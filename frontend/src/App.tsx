@@ -9,6 +9,8 @@ import { Loader } from "lucide-react";
 import Layout from "./Layout";
 import AdminRoute from "./layouts/AdminRoute";
 import AddProblem from "./pages/AddProblem";
+import ProblemPage from "./pages/ProblemPage";
+import Profile from "./pages/Profile";
 
 function App() {
   const { authUser, checkAuth, isCheckingAuth } = useAuthStore();
@@ -35,6 +37,8 @@ function App() {
         <Route path="/" element={authUser ? <Layout /> : <Navigate to="/login" />}>
           <Route index element={<HomePage />} />
         </Route>
+        <Route path="/problem/:id" element={authUser ? <ProblemPage /> : <Navigate to="/login" />} />
+        <Route path="/profile" element={authUser ? <Profile /> : <Navigate to="/login" />} />
         // Admin Routes
         <Route element={<AdminRoute />}>
           <Route path="/add-problem" element={authUser ? <AddProblem /> : <Navigate to="/login" />} />

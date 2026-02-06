@@ -36,4 +36,4 @@ export const CreateProblemSchema = z.object({
 export type CreateProblemData = z.infer<typeof CreateProblemSchema>;
 
 
-export type ProblemData = CreateProblemData & { id: string; solvedBy: SolvedByData[] };
+export type ProblemData = CreateProblemData & { id: string; solvedBy: SolvedByData[], createdAt: string, updatedAt: string };
