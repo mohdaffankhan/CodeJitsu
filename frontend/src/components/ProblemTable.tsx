@@ -2,7 +2,10 @@ import { useState, useMemo } from "react";
 import { useAuthStore } from "../store/useAuthStore";
 import { Link } from "react-router-dom";
 import { Bookmark, PencilIcon, TrashIcon, Plus } from "lucide-react";
+// import AddToPlaylistModal from "./AddToPlaylist";
 import CreatePlaylistModal from "./CreatePlaylistModal";
+import AddToPlaylistModal from "./AddToPlaylist";
+import { usePlaylistStore } from "../store/usePlaylistStore";
 import { useActions } from "../store/useActions";
 import type { ProblemData } from "../validations/problem.validation";
 import type { PlaylistFormData } from "../lib/types";
@@ -10,11 +13,14 @@ import type { PlaylistFormData } from "../lib/types";
 const ProblemsTable = ({ problems }: { problems: ProblemData[] }) => {
   const { authUser } = useAuthStore();
   const { onDeleteProblem } = useActions();
+  const { createPlaylist } = usePlaylistStore();
   const [search, setSearch] = useState("");
   const [difficulty, setDifficulty] = useState("ALL");
   const [selectedTag, setSelectedTag] = useState("ALL");
   const [currentPage, setCurrentPage] = useState(1);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isAddToPlaylistModalOpen, setIsAddToPlaylistModalOpen] = useState(false);
+  const [selectedProblemId, setSelectedProblemId] = useState<string | null>(null);
 
   // Extract all unique tags from problems
   const allTags = useMemo(() => {
@@ -47,11 +53,17 @@ const ProblemsTable = ({ problems }: { problems: ProblemData[] }) => {
   };
 
   const handleCreatePlaylist = async (data: PlaylistFormData) => {
-    console.log("Playlist created", data);
+    try {
+      await createPlaylist({ title: data.title, description: data.description });
+      setIsCreateModalOpen(false);
+    } catch (err) {
+      console.error("Failed to create playlist", err);
+    }
   };
 
   const handleAddToPlaylist = (problemId: string) => {
-    console.log("Adding problem to playlist", problemId);
+    setSelectedProblemId(problemId);
+    setIsAddToPlaylistModalOpen(true);
   };
 
   return (
@@ -205,6 +217,12 @@ const ProblemsTable = ({ problems }: { problems: ProblemData[] }) => {
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
         onSubmit={handleCreatePlaylist}
+      />
+
+      <AddToPlaylistModal
+        isOpen={isAddToPlaylistModalOpen}
+        onClose={() => setIsAddToPlaylistModalOpen(false)}
+        problemId={selectedProblemId ?? ""}
       />
     </div>
   );

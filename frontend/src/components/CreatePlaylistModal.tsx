@@ -1,11 +1,13 @@
 import { useForm } from "react-hook-form";
 import { X } from "lucide-react";
+import toast from "react-hot-toast";
+import { useState } from "react";
 import type { PlaylistFormData } from "../lib/types";
 
 type CreatePlaylistModalProps = {
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (data: { title: string; description: string }) => Promise<void>;
+  onSubmit: (data: PlaylistFormData) => Promise<void>;
 }
 
 const CreatePlaylistModal: React.FC<CreatePlaylistModalProps> = ({ isOpen, onClose, onSubmit }) => {
@@ -16,10 +18,21 @@ const CreatePlaylistModal: React.FC<CreatePlaylistModalProps> = ({ isOpen, onClo
     reset,
   } = useForm<PlaylistFormData>();
 
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const handleFormSubmit = async (data: { title: string; description: string }) => {
-    await onSubmit(data);
-    reset();
-    onClose();
+    try {
+      setIsSubmitting(true);
+      await onSubmit(data);
+      reset();
+      onClose();
+    } catch (err: any) {
+      console.error("Create playlist failed", err);
+      const message = err?.response?.data?.message || err?.message || "Failed to create playlist";
+      toast.error(message);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (!isOpen) return null;
@@ -67,8 +80,8 @@ const CreatePlaylistModal: React.FC<CreatePlaylistModalProps> = ({ isOpen, onClo
             <button type="button" onClick={onClose} className="btn btn-ghost">
               Cancel
             </button>
-            <button type="submit" className="btn btn-primary">
-              Create Playlist
+            <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
+              {isSubmitting ? "Creating..." : "Create Playlist"}
             </button>
           </div>
         </form>
