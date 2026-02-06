@@ -62,7 +62,7 @@ const registerUser = asyncHandler(
         .status(StatusCodes.CREATED)
         .cookie("accessToken", accessToken, options)
         .json(
-          new ApiResponse(StatusCodes.CREATED, "User created", { accessToken })
+          new ApiResponse(StatusCodes.CREATED, "User created", { accessToken, user: newUser })
         );
     } catch (error) {
       throw new ApiError(
@@ -114,7 +114,7 @@ const loginUser = asyncHandler(
         .status(StatusCodes.OK)
         .cookie("accessToken", accessToken, options)
         .json(
-          new ApiResponse(StatusCodes.OK, "User logged in", { accessToken })
+          new ApiResponse(StatusCodes.OK, "User logged in", { accessToken, user })
         );
     } catch (error) {
       console.error(error);

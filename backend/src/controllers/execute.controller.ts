@@ -46,8 +46,8 @@ const runCode = asyncHandler(
         const solutionCode: Record<string, string> = {
             [language]: sourceCode,
           };
-        await verifyRefSolutions(solutionCode, testCase);
-        return res.status(200).json(new ApiResponse(200, "Code executed successfully"));
+        const results = await verifyRefSolutions(solutionCode, testCase);
+        return res.status(200).json(new ApiResponse(200, "Code executed successfully", results));
     } catch (error) {
         throw new ApiError(StatusCodes.INTERNAL_SERVER_ERROR, "Error running code", error);
     }
