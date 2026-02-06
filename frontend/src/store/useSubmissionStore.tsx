@@ -25,7 +25,20 @@ export const useSubmissionStore = create<SubmissionStore>((set) => ({
     try {
       set({ isLoading: true });
       const res = await axiosInstance.post(`/submissions/submit/${problemId}`, data);
-      toast.success(res.data.message);
+      // Normalize API response (backend wraps payload in `data`)
+      const payload = res.data?.data ?? res.data;
+      // If backend returned the created submission, prepend it to the list and store it
+      const created = payload?.submission ?? payload?.submissions ?? null;
+      set((state) => ({
+        submissions: created
+          ? [
+              ...(Array.isArray(created) ? created : [created]),
+              ...(Array.isArray(state.submissions) ? state.submissions : []),
+            ]
+          : state.submissions,
+        submission: created ? (Array.isArray(created) ? created : [created]) : state.submission,
+      }));
+      toast.success(res.data?.message ?? "Submission recorded");
     } catch (error) {
       console.log("Error submitting code", error);
       toast.error("Error submitting code");
@@ -38,8 +51,10 @@ export const useSubmissionStore = create<SubmissionStore>((set) => ({
     try {
       set({ isLoading: true });
       const res = await axiosInstance.get("/submissions/get-submissions");
-      set({ submissions: res.data.submissions });
-      toast.success(res.data.message);
+      const payload = res.data?.data ?? res.data;
+      const list = payload?.submissions ?? payload ?? [];
+      set({ submissions: Array.isArray(list) ? list : [list] });
+      toast.success(res.data?.message ?? "Submissions fetched");
     } catch (error) {
       console.log("Error getting all submissions", error);
       toast.error("Error getting all submissions");
@@ -52,10 +67,11 @@ export const useSubmissionStore = create<SubmissionStore>((set) => ({
     try {
       set({ isLoading: true });
       const res = await axiosInstance.get(`/submissions/get-submissions/${problemId}`);
-      // API may return results under `data` or `submissions`.
-      const list = res.data.data ?? res.data.submissions ?? [];
+      const payload = res.data?.data ?? res.data;
+      const list = payload?.submissions ?? payload ?? [];
+      const normalized = Array.isArray(list) ? list : [list];
       // Store under both names for compatibility with existing code.
-      set({ submissions: list, submission: list });
+      set({ submissions: normalized, submission: normalized });
     } catch (error) {
       console.log("Error getting submissions for problem", error);
       toast.error("Error getting submissions for problem");
@@ -67,7 +83,8 @@ export const useSubmissionStore = create<SubmissionStore>((set) => ({
   getSubmissionCountForProblem: async (problemId) => {
     try {
       const res = await axiosInstance.get(`/submissions/get-submissions-count/${problemId}`);
-      set({ submissionCount: res.data.count });
+      const payload = res.data?.data ?? res.data;
+      set({ submissionCount: payload?.submissions ?? payload?.count ?? null });
     } catch (error) {
       console.log("Error getting submission count for problem", error);
       toast.error("Error getting submission count for problem");
