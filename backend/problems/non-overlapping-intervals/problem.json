@@ -1,0 +1,24 @@
+{
+  "title": "Non-overlapping Intervals",
+  "difficulty": "MEDIUM",
+  "tags": ["array", "greedy", "sorting", "dynamic-programming"],
+  "description": "You are given a list of intervals, where `intervals[i] = [start_i, end_i]` and `start_i < end_i`.\n\nReturn the **minimum number of intervals to delete** so that the remaining intervals do not overlap. Two intervals that only touch at an endpoint, such as `[1, 2]` and `[2, 3]`, do **not** overlap.",
+  "constraints": ["1 <= intervals.length <= 1.5 * 10^4", "intervals[i].length == 2", "-5 * 10^4 <= start_i < end_i <= 5 * 10^4"],
+  "hints": [
+    "Deleting as few as possible is the same as keeping as many non-overlapping intervals as possible.",
+    "Think of booking as many meetings as possible in one room. Which meeting should you commit to first to leave the most room for the others?",
+    "Sort by end point and greedily keep each interval that starts at or after the end of the last kept one."
+  ],
+  "editorial": "## Approach: greedy by earliest end\n\nMinimising deletions is equivalent to maximising the number of intervals kept with no overlaps.\n\nSort the intervals by **end**. Track `lastEnd`, the end of the last kept interval (initially minus infinity). For each interval in order:\n\n- If `start >= lastEnd`, keep it and set `lastEnd = end`.\n- Otherwise it overlaps the last kept interval: delete it (count it).\n\n**Why earliest end is safe (exchange argument):** take any optimal selection and look at its first interval. Replacing it with the interval that ends earliest cannot create a conflict, since that interval ends no later. Repeating the argument on the remaining intervals shows the greedy choice keeps as many intervals as any optimal solution.\n\nSorting by start does **not** work on its own: a long interval that starts early would block many short ones.\n\n**Complexity:** O(n log n) time for sorting, O(1) extra space besides the sort.",
+  "signature": {
+    "kind": "function",
+    "name": "eraseOverlapIntervals",
+    "params": [{ "name": "intervals", "type": "int[][]" }],
+    "returns": "int"
+  },
+  "examples": [
+    { "input": [[[1, 2], [2, 3], [3, 4], [1, 3]]], "explanation": "Removing [1, 3] leaves three intervals that only touch each other." },
+    { "input": [[[1, 2], [1, 2], [1, 2]]], "explanation": "Two of the three identical intervals must go." },
+    { "input": [[[1, 2], [2, 3]]] }
+  ]
+}

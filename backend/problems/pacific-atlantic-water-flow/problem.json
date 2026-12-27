@@ -1,0 +1,24 @@
+{
+  "title": "Pacific Atlantic Water Flow",
+  "difficulty": "MEDIUM",
+  "tags": ["array", "depth-first-search", "breadth-first-search", "matrix"],
+  "description": "An `m x n` island is described by the grid `heights`, where `heights[r][c]` is the elevation of cell `(r, c)`.\n\nThe **Pacific Ocean** borders the island's top and left edges; the **Atlantic Ocean** borders its bottom and right edges.\n\nRain water on a cell can move to a horizontally or vertically adjacent cell whose height is **less than or equal to** the current cell's height. Water on a cell in the top row or left column can drain into the Pacific, and water on a cell in the bottom row or right column can drain into the Atlantic.\n\nReturn the coordinates `[r, c]` of every cell from which rain water can reach **both** oceans. The cells may be listed in **any order**.",
+  "constraints": ["m == heights.length, n == heights[r].length", "1 <= m, n <= 200", "0 <= heights[r][c] <= 10^5"],
+  "hints": [
+    "Simulating the water from every cell separately repeats a lot of work.",
+    "Reverse the direction: start from the cells touching an ocean and walk \"uphill\" (to neighbours of equal or greater height). Every cell you reach can drain into that ocean.",
+    "Do this once for each ocean and return the cells reached by both searches."
+  ],
+  "editorial": "## Approach: reverse flood fill from each ocean\n\nWater flows from a cell to a neighbour that is not higher. Turned around, an ocean can be **reached from** a cell exactly when we can climb from the ocean's border to that cell, stepping each time to a neighbour that is **at least as high**.\n\n1. Run a BFS (or DFS) whose sources are all cells in the top row and left column. Move from `(r, c)` to a neighbour `(x, y)` only if `heights[x][y] >= heights[r][c]`. Mark every reached cell in `pacific`.\n2. Do the same from the bottom row and right column into `atlantic`.\n3. Return every cell marked in both.\n\nEach reverse step corresponds to a legal downhill step of the water, so a cell is marked exactly when some downhill path connects it to that ocean.\n\n**Complexity:** O(m · n) time and space: each search visits every cell at most once.",
+  "signature": {
+    "kind": "function",
+    "name": "pacificAtlantic",
+    "params": [{ "name": "heights", "type": "int[][]" }],
+    "returns": "list<list<int>>",
+    "compare": "sorted"
+  },
+  "examples": [
+    { "input": [[[1, 2, 2, 3, 5], [3, 2, 3, 4, 4], [2, 4, 5, 3, 1], [6, 7, 1, 4, 5], [5, 1, 1, 2, 4]]], "explanation": "For example, water on [2, 2] (height 5) can flow up-left to the Pacific and down-right to the Atlantic." },
+    { "input": [[[1]]], "explanation": "A single cell touches both oceans." }
+  ]
+}

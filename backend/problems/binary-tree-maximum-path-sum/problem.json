@@ -1,0 +1,24 @@
+{
+  "title": "Binary Tree Maximum Path Sum",
+  "difficulty": "HARD",
+  "tags": ["tree", "depth-first-search", "dynamic-programming"],
+  "description": "A **path** in a binary tree is a sequence of nodes where each consecutive pair is joined by an edge and no node appears more than once. A path has at least one node and does not need to include the root; it can climb up from one node and then descend to another.\n\nThe **path sum** is the total of the values of the nodes on the path.\n\nGiven the `root` of a binary tree, return the largest path sum over all non-empty paths.\n\nTrees are written in level order, with `null` marking a missing child.",
+  "constraints": ["The number of nodes is in the range [1, 10^4]", "-1000 <= Node.val <= 1000", "The tree height is at most 800"],
+  "hints": [
+    "Every path has a single highest node. Fix that node: the best path through it extends down into the left subtree, the right subtree, both, or neither.",
+    "Define gain(node) as the best sum of a path that starts at `node` and goes straight down. A negative gain from a child is never worth taking.",
+    "The value you return to the parent (one downward branch) differs from the value you compare against the global answer (both branches joined at this node)."
+  ],
+  "editorial": "## Approach: post-order DFS with downward gains\n\nFor each node define `gain(node)` = the maximum sum of a path that starts at `node` and only goes downwards. It is\n\n`node.val + max(0, gain(left), gain(right))`,\n\nbecause a downward path continues into at most one child, and a child whose best gain is negative is simply not used.\n\nAny path has a unique highest node `x`, and the best path with top `x` is `x.val + max(0, gain(x.left)) + max(0, gain(x.right))`. So during one post-order traversal, compute both child gains, update the global answer with that joined value, and return the single-branch `gain` to the parent.\n\nInitialise the answer to negative infinity (or the root's value), not 0: if every value is negative, the answer is the largest single value, and an empty path is not allowed.\n\n**Complexity:** O(n) time, O(h) recursion space.",
+  "signature": {
+    "kind": "function",
+    "name": "maxPathSum",
+    "params": [{ "name": "root", "type": "TreeNode" }],
+    "returns": "int"
+  },
+  "examples": [
+    { "input": [[1, 2, 3]], "explanation": "The path 2 -> 1 -> 3 sums to 6." },
+    { "input": [[-10, 9, 20, null, null, 15, 7]], "explanation": "The best path is 15 -> 20 -> 7 with sum 42; it does not include the root." },
+    { "input": [[-3]] }
+  ]
+}

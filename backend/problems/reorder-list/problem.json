@@ -1,0 +1,23 @@
+{
+  "title": "Reorder List",
+  "difficulty": "MEDIUM",
+  "tags": ["linked-list", "two-pointers", "stack"],
+  "description": "You are given the `head` of a singly linked list whose nodes, in order, are `L0, L1, L2, ..., Ln`.\n\nRearrange the nodes **in place** so that they alternate between the front and the back of the original list:\n\n`L0, Ln, L1, Ln-1, L2, Ln-2, ...`\n\nOnly the links may change; do not modify any node's value. The function returns nothing; the judge prints the list starting from the original head after your function returns.\n\nLists are written as arrays of node values, from head to tail.",
+  "constraints": ["The list has between 1 and 10^4 nodes", "1 <= Node.val <= 1000"],
+  "hints": [
+    "The second half of the list is consumed back to front. Is there a way to make it readable front to back?",
+    "Find the middle with a slow and a fast pointer, reverse the second half, then weave the two halves together."
+  ],
+  "editorial": "## Approach: split, reverse, merge\n\nThe target order takes one node from the front, one from the back, and so on. Three linear passes produce it without extra memory:\n\n1. **Find the middle.** Move `slow` one step and `fast` two steps at a time; when `fast` can no longer advance, `slow` is the last node of the first half. Cut the list after `slow`.\n2. **Reverse the second half** with the usual three-pointer reversal. Now its head is the old tail `Ln`.\n3. **Interleave.** Alternately take a node from the first half and one from the reversed second half. The first half has the same length as the second or one more node, so it ends the weave.\n\nAn alternative stores all nodes in an array and relinks by index from both ends; it is simpler but uses O(n) memory.\n\n**Complexity:** O(n) time, O(1) extra space.",
+  "signature": {
+    "kind": "function",
+    "name": "reorderList",
+    "params": [{ "name": "head", "type": "ListNode" }],
+    "returns": "void",
+    "output": "head"
+  },
+  "examples": [
+    { "input": [[1, 2, 3, 4]] },
+    { "input": [[1, 2, 3, 4, 5]], "explanation": "Front and back alternate: 1, 5, 2, 4, then the middle node 3." }
+  ]
+}

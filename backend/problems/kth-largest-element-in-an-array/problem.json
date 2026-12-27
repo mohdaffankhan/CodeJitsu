@@ -1,0 +1,23 @@
+{
+  "title": "Kth Largest Element in an Array",
+  "difficulty": "MEDIUM",
+  "tags": ["array", "heap", "divide-and-conquer", "quickselect", "sorting"],
+  "description": "Given an integer array `nums` and an integer `k`, return the `k`-th largest value in the array.\n\nThis is the value that would sit at position `k` (counting from 1) if the array were sorted in **descending** order. Duplicates count separately: in `[5, 5, 1]` the 2nd largest value is `5`.\n\nTry to solve it without sorting the whole array.",
+  "constraints": ["1 <= k <= nums.length <= 3 * 10^4", "-10^4 <= nums[i] <= 10^4"],
+  "hints": [
+    "You do not need the full order, only the boundary between the k largest values and the rest.",
+    "Keep the k largest values seen so far in a min-heap. Which of them is the answer at the end?",
+    "Alternatively, partition the array around a pivot as in quicksort, then recurse only into the side that contains position k."
+  ],
+  "editorial": "## Approach 1: min-heap of size k\n\nScan the array and keep a **min-heap** holding the `k` largest values seen so far. Push each value; when the heap grows to `k + 1`, pop its minimum, which cannot be among the `k` largest. After the scan, the heap's minimum is exactly the `k`-th largest value.\n\n**Complexity:** O(n log k) time, O(k) space.\n\n## Approach 2: quickselect\n\nPick a random pivot and partition the values into those greater than, equal to and less than it. If the \"greater\" part has at least `k` elements, the answer is in it. Otherwise, if the greater and equal parts together reach `k`, the pivot is the answer. Otherwise recurse into the \"less\" part with `k` reduced accordingly.\n\nEach round discards one side, so the expected total work is n + n/2 + n/4 + ... = O(n). Grouping equal values keeps arrays with many duplicates from degrading.\n\n**Complexity:** O(n) expected time, O(n) worst case extra space for the partitions (O(1) with in-place partitioning).",
+  "signature": {
+    "kind": "function",
+    "name": "findKthLargest",
+    "params": [{ "name": "nums", "type": "int[]" }, { "name": "k", "type": "int" }],
+    "returns": "int"
+  },
+  "examples": [
+    { "input": [[3, 2, 1, 5, 6, 4], 2], "explanation": "Sorted descending: 6, 5, 4, 3, 2, 1. The 2nd value is 5." },
+    { "input": [[3, 2, 3, 1, 2, 4, 5, 5, 6], 4] }
+  ]
+}

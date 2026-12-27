@@ -1,0 +1,23 @@
+{
+  "title": "Same Tree",
+  "difficulty": "EASY",
+  "tags": ["tree", "depth-first-search"],
+  "description": "Given the roots `p` and `q` of two binary trees, return `true` if the trees are identical and `false` otherwise.\n\nTwo trees are identical when they have exactly the same shape and every pair of nodes in matching positions holds the same value.\n\nTrees are written in level order, with `null` marking a missing child.",
+  "constraints": ["Each tree has between 0 and 10^4 nodes", "-10^4 <= Node.val <= 10^4", "Each tree has height at most 800"],
+  "hints": [
+    "When are two empty trees equal? When is an empty tree equal to a non-empty one?",
+    "Two non-empty trees are the same if their roots match and both pairs of corresponding subtrees are the same."
+  ],
+  "editorial": "## Approach: simultaneous traversal\n\nCompare the trees in lockstep:\n\n- both `null`: equal;\n- exactly one `null`, or different root values: not equal;\n- otherwise: equal exactly when `left` matches `left` and `right` matches `right`.\n\nShort-circuit evaluation stops at the first mismatch. The same comparison can be done iteratively with a stack or queue of node pairs.\n\nNote that comparing only traversal orders (for example in-order value lists) is not enough: different shapes can produce the same sequence.\n\n**Complexity:** O(min(n, m)) time, O(h) space for the recursion.",
+  "signature": {
+    "kind": "function",
+    "name": "isSameTree",
+    "params": [{ "name": "p", "type": "TreeNode" }, { "name": "q", "type": "TreeNode" }],
+    "returns": "bool"
+  },
+  "examples": [
+    { "input": [[1, 2, 3], [1, 2, 3]] },
+    { "input": [[1, 2], [1, null, 2]], "explanation": "The values agree but 2 is a left child in one tree and a right child in the other." },
+    { "input": [[1, 2, 1], [1, 1, 2]] }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "title": "Search a 2D Matrix",
+  "difficulty": "MEDIUM",
+  "tags": ["array", "binary-search", "matrix"],
+  "description": "You are given an `m x n` integer matrix with two properties:\n\n- each row is sorted in non-decreasing order, and\n- the first value of every row is **greater** than the last value of the row above it.\n\nGiven an integer `target`, return `true` if it appears in the matrix and `false` otherwise.\n\nAim for **O(log(m · n))** time.",
+  "constraints": ["1 <= m, n <= 100", "-10^4 <= matrix[i][j], target <= 10^4", "Rows are sorted and each row starts above the previous row's last value"],
+  "hints": [
+    "If you read the rows one after another, what does the sequence of values look like?",
+    "Treat the matrix as one sorted array of length m·n. How do you turn a position `k` in that array into a row and a column?"
+  ],
+  "editorial": "## Approach: binary search over the flattened matrix\n\nReading the rows in order gives a single sorted sequence of `m · n` values. Position `k` of that sequence is `matrix[k / n][k % n]`.\n\nRun an ordinary binary search on positions `0 .. m·n - 1`, translating each midpoint to a row and column before comparing with `target`.\n\nAn equivalent approach is two binary searches: first find the last row whose first value is `<= target`, then search inside that row.\n\n**Complexity:** O(log(m · n)) time, O(1) extra space.",
+  "signature": {
+    "kind": "function",
+    "name": "searchMatrix",
+    "params": [{ "name": "matrix", "type": "int[][]" }, { "name": "target", "type": "int" }],
+    "returns": "bool"
+  },
+  "examples": [
+    { "input": [[[1, 3, 5, 7], [10, 11, 16, 20], [23, 30, 34, 60]], 3] },
+    { "input": [[[1, 3, 5, 7], [10, 11, 16, 20], [23, 30, 34, 60]], 13], "explanation": "13 would sit between 11 and 16, but it is not there." }
+  ]
+}

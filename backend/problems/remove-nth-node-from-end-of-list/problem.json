@@ -1,0 +1,24 @@
+{
+  "title": "Remove Nth Node From End of List",
+  "difficulty": "MEDIUM",
+  "tags": ["linked-list", "two-pointers"],
+  "description": "You are given the `head` of a singly linked list and an integer `n`. Delete the node that sits `n` positions from the end of the list (`n = 1` is the last node) and return the head of the resulting list.\n\nTry to do it in a single pass over the list.\n\nLists are written as arrays of node values, from head to tail.",
+  "constraints": ["The list has `sz` nodes, 1 <= sz <= 10^4", "0 <= Node.val <= 100", "1 <= n <= sz"],
+  "hints": [
+    "With two passes this is easy: count the nodes, then walk to the node just before the one to remove. Can two pointers do it in one?",
+    "Start a second pointer only after the first has moved `n` steps ahead. When the leader reaches the end, where is the follower?",
+    "If the head itself is removed there is no node before it. A dummy node placed in front of the head removes that special case."
+  ],
+  "editorial": "## Approach: two pointers with a fixed gap\n\nPut a dummy node in front of the head and start two pointers, `lead` and `trail`, on it. Advance `lead` by `n` steps. Then move both together until `lead` is on the last node.\n\nThe gap between them is always exactly `n` nodes, so when `lead` is on the last node, `trail` is on the node just *before* the one that is `n` from the end. Unlink it with `trail.next = trail.next.next` and return `dummy.next`.\n\nThe dummy node matters when `n` equals the list length: then the node to delete is the head, and `trail` correctly stays on the dummy.\n\n**Complexity:** O(sz) time in one pass, O(1) extra space.",
+  "signature": {
+    "kind": "function",
+    "name": "removeNthFromEnd",
+    "params": [{ "name": "head", "type": "ListNode" }, { "name": "n", "type": "int" }],
+    "returns": "ListNode"
+  },
+  "examples": [
+    { "input": [[1, 2, 3, 4, 5], 2], "explanation": "The second node from the end holds 4; removing it leaves [1,2,3,5]." },
+    { "input": [[1], 1] },
+    { "input": [[1, 2], 1] }
+  ]
+}

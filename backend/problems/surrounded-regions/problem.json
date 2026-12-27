@@ -1,0 +1,24 @@
+{
+  "title": "Surrounded Regions",
+  "difficulty": "MEDIUM",
+  "tags": ["array", "depth-first-search", "breadth-first-search", "matrix", "union-find"],
+  "description": "You are given an `m x n` board where every cell is `\"X\"` or `\"O\"`.\n\nA **region** is a group of `\"O\"` cells connected horizontally or vertically. A region is **captured** when none of its cells lies on the border of the board: it is completely enclosed by `\"X\"` cells. Capture every such region by turning all of its cells into `\"X\"`.\n\nModify `board` **in place**; the judge reads `board` after your function returns.",
+  "constraints": ["m == board.length, n == board[i].length", "1 <= m, n <= 100", "board[i][j] is \"X\" or \"O\""],
+  "hints": [
+    "Deciding for each region whether it touches the border is easier from the other side: which \"O\" cells are safe?",
+    "Any \"O\" connected to an \"O\" on the border can never be captured. Mark all of those first with a search that starts from the border.",
+    "Then every \"O\" that is still unmarked is captured."
+  ],
+  "editorial": "## Approach: mark the safe cells from the border\n\nA region survives exactly when it contains a border cell. So instead of testing every region, find the survivors directly:\n\n1. For every `\"O\"` on the border, run a DFS/BFS through connected `\"O\"` cells and change each to a temporary marker such as `\"S\"` (safe).\n2. Scan the whole board: every remaining `\"O\"` belongs to an enclosed region, so turn it into `\"X\"`; every `\"S\"` is turned back into `\"O\"`.\n\nThe search from the border reaches precisely the cells of regions that touch the border, so step 2 captures exactly the enclosed regions. Use an explicit stack or queue to avoid deep recursion on large boards.\n\n**Complexity:** O(m · n) time; O(m · n) worst-case space for the stack.",
+  "signature": {
+    "kind": "function",
+    "name": "solve",
+    "params": [{ "name": "board", "type": "char[][]" }],
+    "returns": "void",
+    "output": "board"
+  },
+  "examples": [
+    { "input": [[["X","X","X","X"],["X","O","O","X"],["X","X","O","X"],["X","O","X","X"]]], "explanation": "The three connected O cells in the middle are enclosed and get captured. The O in the bottom row touches the border, so it stays." },
+    { "input": [[["X"]]] }
+  ]
+}

@@ -1,0 +1,12 @@
+class Solution {
+    public List<List<Integer>> subsets(int[] nums) {
+        List<List<Integer>> result = new ArrayList<>();
+        int n = nums.length;
+        for (int mask = 0; mask < (1 << n); mask++) {
+            List<Integer> subset = new ArrayList<>();
+            for (int i = 0; i < n; i++) if ((mask >> i & 1) == 1) subset.add(nums[i]);
+            result.add(subset);
+        }
+        return result;
+    }
+}

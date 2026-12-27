@@ -1,0 +1,25 @@
+{
+  "title": "Top K Frequent Elements",
+  "difficulty": "MEDIUM",
+  "tags": ["array", "hash-table", "heap", "bucket-sort"],
+  "description": "You are given an integer array `nums` and an integer `k`.\n\nReturn the `k` values that occur **most often** in `nums`. You may return them in **any order**.\n\nThe input guarantees that the answer is unique: there is never a tie for the last of the `k` places.",
+  "constraints": ["1 <= nums.length <= 10^5", "-10^4 <= nums[i] <= 10^4", "1 <= k <= number of distinct values in nums", "The set of k most frequent values is unique"],
+  "hints": [
+    "Start by counting how many times each value appears.",
+    "Fully sorting the distinct values by count costs O(d log d). A heap of size k, or buckets indexed by count, does better.",
+    "A count can never exceed nums.length, so a bucket for every possible count fits in O(n) space."
+  ],
+  "editorial": "## Approach: count, then bucket by frequency\n\n1. Count occurrences of every value with a hash map.\n2. Create `n + 1` buckets, where bucket `c` holds every value that appears exactly `c` times.\n3. Walk the buckets from the highest count down, collecting values until you have `k` of them.\n\nBecause the k-th place is never tied, the walk stops exactly at a bucket boundary or inside a bucket whose values all belong to the answer, so the collected set is the unique answer.\n\nA min-heap that keeps the `k` best (count, value) pairs is a common alternative at O(n log k).\n\n**Complexity:** O(n) time, O(n) extra space.",
+  "signature": {
+    "kind": "function",
+    "name": "topKFrequent",
+    "params": [{ "name": "nums", "type": "int[]" }, { "name": "k", "type": "int" }],
+    "returns": "int[]",
+    "compare": "sorted"
+  },
+  "examples": [
+    { "input": [[4, 4, 4, 6, 6, 9], 2], "explanation": "4 appears three times and 6 twice; 9 appears only once." },
+    { "input": [[-1], 1] },
+    { "input": [[5, 3, 5, 3, 8, 5, 3, 1], 2], "explanation": "5 and 3 both appear three times; 8 and 1 appear once." }
+  ]
+}

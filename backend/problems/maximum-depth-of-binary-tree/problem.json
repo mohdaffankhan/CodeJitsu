@@ -1,0 +1,23 @@
+{
+  "title": "Maximum Depth of Binary Tree",
+  "difficulty": "EASY",
+  "tags": ["tree", "depth-first-search", "breadth-first-search"],
+  "description": "Given the `root` of a binary tree, return its **maximum depth**: the number of nodes on the longest path that starts at the root and goes down to a leaf. An empty tree has depth 0.\n\nTrees are written in level order, with `null` marking a missing child.",
+  "constraints": ["The number of nodes is in the range [0, 10^4]", "-100 <= Node.val <= 100", "The tree height is at most 800"],
+  "hints": [
+    "If you already knew the depth of the left subtree and of the right subtree, how would you get the depth of the whole tree?",
+    "Alternatively, process the tree one level at a time and count the levels."
+  ],
+  "editorial": "## Approach: recursion on subtrees\n\nThe deepest path from a node goes through whichever child has the deeper subtree, so\n\n`depth(node) = 1 + max(depth(node.left), depth(node.right))`, with `depth(null) = 0`.\n\nEach node is visited once.\n\n## Alternative: breadth-first search\n\nPush the root into a queue and process the queue level by level (pop exactly as many nodes as the queue held at the start of the level, pushing their children). The number of levels processed is the depth. This avoids recursion entirely.\n\n**Complexity:** O(n) time. The recursive version uses O(h) stack space for height h; BFS uses O(w) space for the widest level.",
+  "signature": {
+    "kind": "function",
+    "name": "maxDepth",
+    "params": [{ "name": "root", "type": "TreeNode" }],
+    "returns": "int"
+  },
+  "examples": [
+    { "input": [[3, 9, 20, null, null, 15, 7]], "explanation": "The longest root-to-leaf paths are 3 -> 20 -> 15 and 3 -> 20 -> 7, with 3 nodes each." },
+    { "input": [[1, null, 2]] },
+    { "input": [[]] }
+  ]
+}

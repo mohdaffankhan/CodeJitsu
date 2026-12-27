@@ -1,0 +1,22 @@
+{
+  "title": "Largest Rectangle in Histogram",
+  "difficulty": "HARD",
+  "tags": ["array", "stack", "monotonic-stack"],
+  "description": "You are given an array `heights` describing a histogram: bar `i` has width `1` and height `heights[i]`, and the bars stand side by side with no gaps.\n\nReturn the **area of the largest axis-aligned rectangle** that fits entirely inside the histogram. Such a rectangle spans a contiguous run of bars and is as tall as the shortest bar in that run.",
+  "constraints": ["1 <= heights.length <= 10^5", "0 <= heights[i] <= 10^4"],
+  "hints": [
+    "Suppose bar `i` is the shortest bar of the best rectangle. How far can that rectangle extend to the left and to the right?",
+    "For each bar you need the nearest strictly shorter bar on each side. A stack of bars with increasing heights can find all of these in one pass."
+  ],
+  "editorial": "## Approach: increasing stack\n\nThe best rectangle has some shortest bar `i`, and it extends from just after the nearest shorter bar on the left to just before the nearest shorter bar on the right. So it is enough to find, for every bar, those two boundaries.\n\nScan the bars left to right with a stack of indices whose heights are increasing. Append a sentinel bar of height `0` at the end so every bar is eventually processed.\n\nWhen bar `i` is shorter than the bar on top of the stack, pop the top `j`:\n\n- `i` is the first shorter bar to the right of `j`;\n- the new top of the stack (or `-1` if it is empty) is the nearest shorter-or-equal bar to its left.\n\nSo the rectangle with height `heights[j]` has width `i - newTop - 1`. Update the best area, keep popping while needed, then push `i`.\n\nWith equal heights the left boundary may stop early for one of the equal bars, but the last of them to be popped gets the full width, so the maximum is still found.\n\n**Complexity:** O(n) time (each index is pushed and popped once), O(n) extra space.",
+  "signature": {
+    "kind": "function",
+    "name": "largestRectangleArea",
+    "params": [{ "name": "heights", "type": "int[]" }],
+    "returns": "int"
+  },
+  "examples": [
+    { "input": [[2, 1, 5, 6, 2, 3]], "explanation": "Bars 2 and 3 (heights 5 and 6) form a rectangle of height 5 and width 2, area 10." },
+    { "input": [[2, 4]] }
+  ]
+}

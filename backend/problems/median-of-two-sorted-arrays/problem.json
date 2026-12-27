@@ -1,0 +1,22 @@
+{
+  "title": "Median of Two Sorted Arrays",
+  "difficulty": "HARD",
+  "tags": ["array", "binary-search", "divide-and-conquer"],
+  "description": "You are given two arrays `nums1` and `nums2`, each sorted in non-decreasing order. Either may be empty, but not both.\n\nReturn the **median** of all `m + n` values taken together: the middle value when the total count is odd, or the average of the two middle values when it is even.\n\nThe intended solution runs in **O(log(min(m, n)))** time, without merging the arrays.",
+  "constraints": ["0 <= m, n <= 1000", "1 <= m + n <= 2000", "-10^6 <= nums1[i], nums2[i] <= 10^6", "Both arrays are sorted in non-decreasing order"],
+  "hints": [
+    "Merging the two arrays gives an easy O(m + n) answer. To go faster, think about where the median splits each array instead.",
+    "Take `i` elements from the front of `nums1` and `j = (m + n + 1) / 2 - i` from the front of `nums2`. What must hold at the cut for these to be exactly the smaller half? Binary search on `i` in the shorter array."
+  ],
+  "editorial": "## Approach: binary search on the partition\n\nMake `nums1` the shorter array. Choose how many of its elements, `i`, belong to the **lower half** of the combined data; the lower half then needs `j = half - i` elements from `nums2`, where `half = (m + n + 1) / 2`.\n\nThe split is correct exactly when everything on the left is `<=` everything on the right:\n\n- `L1 = nums1[i-1] <= R2 = nums2[j]`, and\n- `L2 = nums2[j-1] <= R1 = nums1[i]`\n\n(treat a missing element on the left as `-∞` and on the right as `+∞`).\n\nIf `L1 > R2`, too many elements came from `nums1`: move `i` left. If `L2 > R1`, too few: move `i` right. This is a binary search over `i ∈ [0, m]`.\n\nOnce the split is right, the median is `max(L1, L2)` for an odd total, or `(max(L1, L2) + min(R1, R2)) / 2` for an even total.\n\n**Complexity:** O(log(min(m, n))) time, O(1) extra space. (Merging also works in O(m + n) and is a fine first step.)",
+  "signature": {
+    "kind": "function",
+    "name": "findMedianSortedArrays",
+    "params": [{ "name": "nums1", "type": "int[]" }, { "name": "nums2", "type": "int[]" }],
+    "returns": "double"
+  },
+  "examples": [
+    { "input": [[1, 3], [2]], "explanation": "Combined: [1, 2, 3], median 2." },
+    { "input": [[1, 2], [3, 4]], "explanation": "Combined: [1, 2, 3, 4], median (2 + 3) / 2 = 2.5." }
+  ]
+}

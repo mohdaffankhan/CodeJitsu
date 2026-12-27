@@ -1,0 +1,23 @@
+{
+  "title": "Find Minimum in Rotated Sorted Array",
+  "difficulty": "MEDIUM",
+  "tags": ["array", "binary-search"],
+  "description": "An array of **distinct** integers was sorted in increasing order and then **rotated** some number of times (possibly zero). Rotating once moves the last element to the front, so `[1, 2, 3, 4, 5]` rotated twice becomes `[4, 5, 1, 2, 3]`.\n\nGiven the rotated array `nums`, return its **smallest** element.\n\nYour algorithm should run in **O(log n)** time.",
+  "constraints": ["1 <= nums.length <= 10^4", "-10^4 <= nums[i] <= 10^4", "All values are distinct", "nums is a sorted array rotated between 0 and n - 1 times"],
+  "hints": [
+    "The array consists of two increasing runs, and the minimum is the first element of the second run. How can one comparison tell you which run the middle element belongs to?",
+    "Compare `nums[mid]` with the **last** element of the current range."
+  ],
+  "editorial": "## Approach: binary search against the right end\n\nKeep a range `[lo, hi]` that always contains the minimum. Look at `mid`:\n\n- If `nums[mid] > nums[hi]`, the drop from large to small values happens after `mid`, so the minimum is in `[mid + 1, hi]`.\n- Otherwise `nums[mid..hi]` is increasing, so the minimum is `nums[mid]` or something to its left: keep `[lo, mid]`.\n\nStop when `lo == hi`; that position holds the minimum.\n\n**Why compare with `nums[hi]`:** the right end is always in the run that contains the minimum (or the range is already sorted), so the comparison is never ambiguous. Comparing with `nums[lo]` instead fails on arrays that are not rotated at all.\n\n**Complexity:** O(log n) time, O(1) extra space.",
+  "signature": {
+    "kind": "function",
+    "name": "findMin",
+    "params": [{ "name": "nums", "type": "int[]" }],
+    "returns": "int"
+  },
+  "examples": [
+    { "input": [[3, 4, 5, 1, 2]], "explanation": "[1, 2, 3, 4, 5] rotated three times." },
+    { "input": [[4, 5, 6, 7, 0, 1, 2]] },
+    { "input": [[11, 13, 15, 17]], "explanation": "Rotated a multiple of n times, so the array is simply sorted." }
+  ]
+}

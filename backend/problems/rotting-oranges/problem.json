@@ -1,0 +1,24 @@
+{
+  "title": "Rotting Oranges",
+  "difficulty": "MEDIUM",
+  "tags": ["array", "breadth-first-search", "matrix"],
+  "description": "You are given an `m x n` grid where each cell holds one of three values:\n\n- `0`: an empty cell,\n- `1`: a fresh orange,\n- `2`: a rotten orange.\n\nEvery minute, each fresh orange that is horizontally or vertically adjacent to a rotten orange becomes rotten itself.\n\nReturn the number of minutes that pass until no fresh orange is left. If some fresh orange can never rot, return `-1`. If there are no fresh oranges to begin with, the answer is `0`.",
+  "constraints": ["m == grid.length, n == grid[i].length", "1 <= m, n <= 10", "grid[i][j] is 0, 1 or 2"],
+  "hints": [
+    "All rotten oranges spread at the same time. Which graph search naturally advances in synchronised rounds?",
+    "Start a breadth-first search from every initially rotten orange at once. Each BFS level is one minute.",
+    "Count the fresh oranges up front and decrease the count as they rot. If it is not zero at the end, some orange was unreachable."
+  ],
+  "editorial": "## Approach: multi-source BFS\n\nPut every rotten orange in a queue and count the fresh oranges.\n\nProcess the queue level by level. Each level represents one minute: pop every orange currently in the queue, and rot each fresh neighbour (set it to `2`, decrease the fresh count, push it). After a level that rotted at least one orange, add one minute.\n\nWhen the queue is empty, return the minutes elapsed if the fresh count is `0`, otherwise `-1`.\n\nWhy it is correct: BFS from all sources at once reaches each cell first along a shortest path from the **nearest** rotten orange, which is exactly the minute that orange rots. The answer is the largest such distance.\n\n**Complexity:** O(m · n) time and space.",
+  "signature": {
+    "kind": "function",
+    "name": "orangesRotting",
+    "params": [{ "name": "grid", "type": "int[][]" }],
+    "returns": "int"
+  },
+  "examples": [
+    { "input": [[[2, 1, 1], [1, 1, 0], [0, 1, 1]]], "explanation": "The rot reaches the bottom-right orange after 4 minutes." },
+    { "input": [[[2, 1, 1], [0, 1, 1], [1, 0, 1]]], "explanation": "The orange in the bottom-left corner has no neighbours that can rot it." },
+    { "input": [[[0, 2]]] }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "title": "3Sum",
+  "difficulty": "MEDIUM",
+  "tags": ["array", "two-pointers", "sorting"],
+  "description": "Given an integer array `nums`, find every **triplet of values** `[a, b, c]` taken from three different positions such that `a + b + c == 0`.\n\nEach distinct triplet of values must be reported **once**, even if it can be formed from several different position choices. Return the triplets in **any order**; the values inside a triplet may also be in any order.",
+  "constraints": ["3 <= nums.length <= 3000", "-10^5 <= nums[i] <= 10^5"],
+  "hints": [
+    "Checking every triple of positions is O(n^3) and also produces repeats. Does sorting the array help with both?",
+    "After sorting, fix the first value nums[i]. The remaining problem is finding pairs in the sorted suffix that sum to -nums[i].",
+    "To avoid repeats, skip a value that equals the one you just used, both for the fixed element and for the pair pointers."
+  ],
+  "editorial": "## Approach: sort, then two pointers per first element\n\nSort `nums`. For each index `i` (skipping `i` when `nums[i] == nums[i-1]`, since that first value was already handled), search the suffix for pairs summing to `-nums[i]` with two pointers `lo = i + 1`, `hi = n - 1`:\n\n- Sum too small → `lo++`; too large → `hi--`.\n- Exact match → record `[nums[i], nums[lo], nums[hi]]`, then move `lo` past all copies of `nums[lo]` (and `hi` past copies of `nums[hi]`) so the same pair is not reported again.\n\nBecause the array is sorted and each value is used as a first element only once, every distinct triplet is produced exactly once, in sorted order. You can also stop as soon as `nums[i] > 0`, since three positive values cannot sum to zero.\n\n**Complexity:** O(n^2) time, O(1) extra space beyond sorting and the output.",
+  "signature": {
+    "kind": "function",
+    "name": "threeSum",
+    "params": [{ "name": "nums", "type": "int[]" }],
+    "returns": "list<list<int>>",
+    "compare": "sorted_nested"
+  },
+  "examples": [
+    { "input": [[-1, 0, 1, 2, -1, -4]], "explanation": "The zero-sum triplets of values are [-1, -1, 2] and [-1, 0, 1]. The second can be formed with either -1, but it is listed once." },
+    { "input": [[1, 2, -2]], "explanation": "The only triple sums to 1, so there is no answer." },
+    { "input": [[0, 0, 0, 0]] }
+  ]
+}

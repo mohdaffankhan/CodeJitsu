@@ -1,0 +1,23 @@
+{
+  "title": "Binary Tree Level Order Traversal",
+  "difficulty": "MEDIUM",
+  "tags": ["tree", "breadth-first-search"],
+  "description": "Given the `root` of a binary tree, return its node values grouped by depth: one list per level, from the root level downwards, and within each level from left to right.\n\nAn empty tree produces an empty list.\n\nTrees are written in level order, with `null` marking a missing child.",
+  "constraints": ["The number of nodes is in the range [0, 2000]", "-1000 <= Node.val <= 1000"],
+  "hints": [
+    "A queue visits nodes in exactly the order you need. The difficulty is knowing where one level stops and the next begins.",
+    "At the start of each level, the queue holds precisely the nodes of that level. Record its size before popping."
+  ],
+  "editorial": "## Approach: breadth-first search, one level per round\n\nPut the root in a queue. While the queue is not empty:\n\n1. Let `size` be the current queue length. These `size` nodes are exactly the current level, because the previous round removed the level above and added only its children.\n2. Pop `size` nodes, appending each value to a new list and pushing each node's non-null children (left first, then right).\n3. Append that list to the answer.\n\nPushing left before right keeps every level in left-to-right order.\n\nA depth-first alternative passes the depth along and appends each value to `result[depth]`, creating the list the first time a depth is reached; pre-order (node, left, right) keeps each level ordered left to right.\n\n**Complexity:** O(n) time, O(w) extra space where w is the widest level.",
+  "signature": {
+    "kind": "function",
+    "name": "levelOrder",
+    "params": [{ "name": "root", "type": "TreeNode" }],
+    "returns": "list<list<int>>"
+  },
+  "examples": [
+    { "input": [[3, 9, 20, null, null, 15, 7]] },
+    { "input": [[1]] },
+    { "input": [[]] }
+  ]
+}

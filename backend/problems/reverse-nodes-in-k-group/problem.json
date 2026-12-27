@@ -1,0 +1,23 @@
+{
+  "title": "Reverse Nodes in k-Group",
+  "difficulty": "HARD",
+  "tags": ["linked-list", "recursion"],
+  "description": "You are given the `head` of a singly linked list and a positive integer `k`.\n\nSplit the list into consecutive blocks of `k` nodes, starting from the head, and reverse the order of the nodes inside every complete block. If the number of nodes is not a multiple of `k`, the final incomplete block keeps its original order.\n\nRearrange the nodes themselves; do not just rewrite their values. Return the head of the modified list.\n\nLists are written as arrays of node values, from head to tail.",
+  "constraints": ["The list has `n` nodes, 1 <= k <= n <= 5000", "0 <= Node.val <= 1000"],
+  "hints": [
+    "Before reversing a block, check that it really has `k` nodes, otherwise you would reverse the leftover tail.",
+    "After reversing a block, its first node becomes its last. You need to connect the node before the block to the new block head, and the new block tail to whatever follows.",
+    "A dummy node before the head lets the first block be handled exactly like all others."
+  ],
+  "editorial": "## Approach: iterative block reversal\n\nKeep `groupPrev`, the node just before the current block (initially a dummy in front of the head).\n\n1. Walk `k` steps from `groupPrev` to find `kth`, the last node of the block. If the list ends first, stop: the remaining nodes stay as they are.\n2. Remember `groupNext = kth.next`. Reverse the `k` nodes of the block with the standard pointer reversal, but start `prev` at `groupNext` so the reversed block's last node already points at the rest of the list.\n3. The block's old first node is now its last. Link `groupPrev.next` to `kth` (the new first node) and move `groupPrev` to the old first node.\n\nEach node is visited a constant number of times: once while counting and once while reversing.\n\n**Complexity:** O(n) time, O(1) extra space. A recursive version is shorter but uses O(n / k) stack frames.",
+  "signature": {
+    "kind": "function",
+    "name": "reverseKGroup",
+    "params": [{ "name": "head", "type": "ListNode" }, { "name": "k", "type": "int" }],
+    "returns": "ListNode"
+  },
+  "examples": [
+    { "input": [[1, 2, 3, 4, 5], 2], "explanation": "Blocks [1,2] and [3,4] are reversed; 5 is an incomplete block and stays put." },
+    { "input": [[1, 2, 3, 4, 5], 3] }
+  ]
+}

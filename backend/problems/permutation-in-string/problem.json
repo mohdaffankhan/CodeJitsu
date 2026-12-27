@@ -1,0 +1,22 @@
+{
+  "title": "Permutation in String",
+  "difficulty": "MEDIUM",
+  "tags": ["string", "hash-table", "sliding-window", "two-pointers"],
+  "description": "You are given two strings `s1` and `s2`.\n\nReturn `true` if some **rearrangement** of the letters of `s1` appears as a contiguous block inside `s2`, and `false` otherwise.\n\nIn other words: does `s2` contain a substring of length `s1.length` that uses exactly the same letters as `s1`, with the same counts?",
+  "constraints": ["1 <= s1.length, s2.length <= 10^5", "s1 and s2 contain only lowercase English letters"],
+  "hints": [
+    "Any matching block in `s2` must have exactly `s1.length` characters. Which blocks are candidates?",
+    "Two strings are rearrangements of each other exactly when their letter counts agree. Can you update the counts of a block in O(1) when it shifts one position to the right?"
+  ],
+  "editorial": "## Approach: fixed-size sliding window of letter counts\n\nLet `m = s1.length`. If `m > s2.length` the answer is `false`.\n\nBuild a 26-entry count array for `s1` and another for the first `m` characters of `s2`. Then slide a window of width `m` across `s2`: each step adds the entering letter and removes the leaving one, so the window's counts stay correct with two updates.\n\nIf the two count arrays are ever equal, the current block is a rearrangement of `s1`.\n\nComparing 26 entries per step is already linear. You can make each step O(1) by also tracking how many of the 26 letters currently have matching counts, adjusting it only for the two letters that change.\n\n**Complexity:** O(26 · n) (or O(n)) time where n = `s2.length`, O(1) extra space.",
+  "signature": {
+    "kind": "function",
+    "name": "checkInclusion",
+    "params": [{ "name": "s1", "type": "string" }, { "name": "s2", "type": "string" }],
+    "returns": "bool"
+  },
+  "examples": [
+    { "input": ["ab", "eidbaooo"], "explanation": "The block \"ba\" (positions 3-4) is a rearrangement of \"ab\"." },
+    { "input": ["ab", "eidboaoo"], "explanation": "\"b\" and \"a\" both occur, but never next to each other." }
+  ]
+}

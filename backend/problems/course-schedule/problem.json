@@ -1,0 +1,24 @@
+{
+  "title": "Course Schedule",
+  "difficulty": "MEDIUM",
+  "tags": ["graph", "topological-sort", "breadth-first-search", "depth-first-search"],
+  "description": "There are `numCourses` courses, labelled `0` to `numCourses - 1`. Each entry `prerequisites[i] = [a, b]` says that course `b` has to be completed before course `a` can be started.\n\nReturn `true` if there is some order in which every course can be completed, and `false` otherwise.",
+  "constraints": ["1 <= numCourses <= 2000", "0 <= prerequisites.length <= 5000", "prerequisites[i].length == 2", "0 <= a, b < numCourses", "All pairs [a, b] are distinct"],
+  "hints": [
+    "Model the courses as nodes of a directed graph with an edge from each prerequisite to the course that needs it. What graph shape makes finishing impossible?",
+    "A course with no unfinished prerequisites can be taken right away. What happens to the other courses once you take it?",
+    "Keep a count of remaining prerequisites per course and repeatedly take courses whose count is zero. Did you manage to take all of them?"
+  ],
+  "editorial": "## Approach: Kahn's topological sort\n\nBuild a directed graph with an edge `b -> a` for every pair `[a, b]`, and record each course's **in-degree** (how many prerequisites it still waits for).\n\nPut every course with in-degree `0` into a queue. Repeatedly pop a course, count it as taken, and decrement the in-degree of every course that depends on it; any course that drops to `0` joins the queue.\n\nIf the graph has a cycle, the courses on it never reach in-degree `0`, so they are never taken. Therefore all courses can be finished exactly when the number of taken courses equals `numCourses`.\n\nA DFS with three colours (unvisited, on the current path, done) works too: reaching a node that is still on the current path means a cycle.\n\n**Complexity:** O(V + E) time and space, where V is `numCourses` and E the number of prerequisites.",
+  "signature": {
+    "kind": "function",
+    "name": "canFinish",
+    "params": [{ "name": "numCourses", "type": "int" }, { "name": "prerequisites", "type": "int[][]" }],
+    "returns": "bool"
+  },
+  "examples": [
+    { "input": [2, [[1, 0]]], "explanation": "Take course 0, then course 1." },
+    { "input": [2, [[1, 0], [0, 1]]], "explanation": "Each course waits for the other, so neither can be started." },
+    { "input": [4, [[1, 0], [2, 1], [3, 2], [3, 0]]] }
+  ]
+}

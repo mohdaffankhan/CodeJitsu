@@ -1,0 +1,23 @@
+{
+  "title": "Maximum Subarray",
+  "difficulty": "MEDIUM",
+  "tags": ["array", "dynamic-programming", "divide-and-conquer"],
+  "description": "Given an integer array `nums`, find the **non-empty** contiguous block of elements with the largest possible sum, and return that sum.\n\nThe block must contain at least one element, so if every number is negative the answer is the largest single element.",
+  "constraints": ["1 <= nums.length <= 10^5", "-10^4 <= nums[i] <= 10^4"],
+  "hints": [
+    "Checking every start and end pair is O(n^2). What is the best sum of a block that **ends** at position i?",
+    "A block ending at i either extends the best block ending at i - 1 or starts fresh at i. When is starting fresh the better choice?"
+  ],
+  "editorial": "## Approach: Kadane's algorithm\n\nLet `cur` be the largest sum of a block that ends at the current position. Moving to the next element `x`, the best block ending there either continues the previous one or begins at `x`:\n\n`cur = max(x, cur + x)`\n\nIn words: if the running sum has dropped below zero it only hurts, so drop it and start again. Track the largest `cur` seen; that is the answer, because the best block ends somewhere.\n\nInitialise both `cur` and `best` with `nums[0]` (not `0`) so that an all-negative array returns its largest element rather than an empty block.\n\n**Complexity:** O(n) time, O(1) extra space. A divide-and-conquer solution in O(n log n) also exists: the best block lies in the left half, the right half, or crosses the middle.",
+  "signature": {
+    "kind": "function",
+    "name": "maxSubArray",
+    "params": [{ "name": "nums", "type": "int[]" }],
+    "returns": "int"
+  },
+  "examples": [
+    { "input": [[-2, 1, -3, 4, -1, 2, 1, -5, 4]], "explanation": "The block [4, -1, 2, 1] sums to 6." },
+    { "input": [[1]] },
+    { "input": [[5, 4, -1, 7, 8]], "explanation": "Taking the whole array gives 23." }
+  ]
+}

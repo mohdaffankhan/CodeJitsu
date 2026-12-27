@@ -1,0 +1,23 @@
+{
+  "title": "Contains Duplicate",
+  "difficulty": "EASY",
+  "tags": ["array", "hash-table", "sorting"],
+  "description": "You are given an integer array `nums`.\n\nReturn `true` if some value occurs **two or more times** in the array, and `false` if every element is distinct.",
+  "constraints": ["1 <= nums.length <= 10^5", "-10^9 <= nums[i] <= 10^9"],
+  "hints": [
+    "Comparing every element with every other element is O(n^2). Can you remember what you have already seen instead?",
+    "A hash set answers \"have I seen this value before?\" in O(1) on average."
+  ],
+  "editorial": "## Approach: hash set\n\nScan the array once and keep a set of the values met so far. If the current value is already in the set, a duplicate exists and you can return `true` immediately. If the scan finishes, every value was new, so return `false`.\n\nAn alternative is to sort a copy and check adjacent elements: equal values end up next to each other. That costs O(n log n) time but little extra memory.\n\n**Complexity:** O(n) average time, O(n) extra space.",
+  "signature": {
+    "kind": "function",
+    "name": "containsDuplicate",
+    "params": [{ "name": "nums", "type": "int[]" }],
+    "returns": "bool"
+  },
+  "examples": [
+    { "input": [[4, 8, 15, 4]], "explanation": "The value 4 appears at index 0 and at index 3." },
+    { "input": [[1, 2, 3, 5]], "explanation": "All four values are different." },
+    { "input": [[7, 7, 7, 2, 2, 9]] }
+  ]
+}

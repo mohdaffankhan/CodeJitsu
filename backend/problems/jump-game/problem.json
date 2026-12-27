@@ -1,0 +1,22 @@
+{
+  "title": "Jump Game",
+  "difficulty": "MEDIUM",
+  "tags": ["array", "greedy", "dynamic-programming"],
+  "description": "You start at index `0` of an integer array `nums`. From index `i` you may jump forward to any index from `i + 1` up to `i + nums[i]` (a value of `0` means you cannot move from there).\n\nReturn `true` if you can reach the **last index**, and `false` otherwise.",
+  "constraints": ["1 <= nums.length <= 10^5", "0 <= nums[i] <= 10^5"],
+  "hints": [
+    "Instead of tracking every path, what single number summarises all the positions you can reach so far?",
+    "Keep the farthest index reachable. Walking left to right, if you ever stand on an index beyond it, you are stuck."
+  ],
+  "editorial": "## Approach: greedy farthest reach\n\nScan the indices from left to right while keeping `reach`, the farthest index reachable using the positions seen so far.\n\n- If `i > reach`, index `i` cannot be reached, and neither can anything after it: return `false`.\n- Otherwise update `reach = max(reach, i + nums[i])`.\n- If `reach >= n - 1`, return `true`.\n\n**Why it works:** the set of reachable indices is always a prefix `[0, reach]`. Any reachable index can extend the prefix to `i + nums[i]`, and an index outside the prefix can never be reached because every jump starts inside it.\n\nA dynamic-programming solution that marks each reachable index from every reachable position is correct but costs O(n · max(nums)) in the worst case.\n\n**Complexity:** O(n) time, O(1) extra space.",
+  "signature": {
+    "kind": "function",
+    "name": "canJump",
+    "params": [{ "name": "nums", "type": "int[]" }],
+    "returns": "bool"
+  },
+  "examples": [
+    { "input": [[2, 3, 1, 1, 4]], "explanation": "Jump 1 step to index 1, then 3 steps to the last index." },
+    { "input": [[3, 2, 1, 0, 4]], "explanation": "Every route lands on index 3, whose value 0 stops you." }
+  ]
+}

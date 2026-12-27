@@ -1,0 +1,27 @@
+{
+  "title": "Design Add and Search Words Data Structure",
+  "difficulty": "MEDIUM",
+  "tags": ["design", "trie", "string", "depth-first-search"],
+  "description": "Build a dictionary that stores words and answers lookups in which some letters may be unknown.\n\nImplement the `WordDictionary` class:\n\n- `WordDictionary()` creates an empty dictionary.\n- `addWord(word)` stores `word`.\n- `search(word)` returns `true` if some stored word matches `word`, and `false` otherwise. The query may contain the wildcard `'.'`, which matches **exactly one** letter of any kind. A match must have the same length as the query.\n\nThe input is a list of operations and a list of their arguments. The output is the result of each operation (`null` for the constructor and for `addWord`).",
+  "constraints": ["1 <= word.length <= 25", "Words passed to addWord contain only lowercase English letters", "Words passed to search contain lowercase English letters or '.'", "A search query contains at most 2 dots", "At most 10^4 calls in total to addWord and search"],
+  "hints": [
+    "Store the words in a trie so that words sharing a prefix share a path.",
+    "A normal letter follows one child. A dot has to try every child of the current node: that is a branching search, which recursion handles naturally."
+  ],
+  "editorial": "## Approach: trie + depth-first search\n\nInsert every word into a trie whose nodes hold up to 26 children and an `end` flag.\n\nTo search, define `match(node, i)`: does some word in the subtree of `node` match the query from position `i` onward?\n\n- If `i` equals the query length, return `node.end`.\n- If `query[i]` is a letter, follow that child (fail if it is missing) and continue with `i + 1`.\n- If `query[i]` is `'.'`, try `match(child, i + 1)` for every existing child and succeed if any of them does.\n\nThe trie guarantees that a fixed letter costs one step. A dot fans out to at most 26 children, and with at most two dots the search visits at most 26² · L nodes.\n\n**Complexity:** `addWord` is O(L). `search` is O(L) without dots and O(26^d · L) with d dots. Space is O(total characters added).",
+  "signature": {
+    "kind": "design",
+    "className": "WordDictionary",
+    "constructorParams": [],
+    "methods": [
+      { "name": "addWord", "params": [{ "name": "word", "type": "string" }], "returns": "void" },
+      { "name": "search", "params": [{ "name": "word", "type": "string" }], "returns": "bool" }
+    ]
+  },
+  "examples": [
+    {
+      "input": [["WordDictionary", "addWord", "addWord", "addWord", "search", "search", "search", "search"], [[], ["bad"], ["dad"], ["mad"], ["pad"], ["bad"], [".ad"], ["b.."]]],
+      "explanation": "\"pad\" was never added. \".ad\" matches \"bad\", \"dad\" or \"mad\", and \"b..\" matches \"bad\"."
+    }
+  ]
+}

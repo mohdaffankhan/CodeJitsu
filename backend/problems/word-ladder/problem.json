@@ -1,0 +1,23 @@
+{
+  "title": "Word Ladder",
+  "difficulty": "HARD",
+  "tags": ["breadth-first-search", "hash-table", "string", "graph"],
+  "description": "A **transformation sequence** from `beginWord` to `endWord` is a list of words that starts with `beginWord`, ends with `endWord`, and in which every pair of neighbouring words differs in **exactly one** letter position. Every word after `beginWord` must be taken from `wordList` (`beginWord` itself does not have to be in it).\n\nReturn the number of words in the **shortest** such sequence, counting both ends. If no sequence exists, return `0`.",
+  "constraints": ["1 <= beginWord.length <= 10", "endWord.length == beginWord.length", "1 <= wordList.length <= 5000", "wordList[i].length == beginWord.length", "All words consist of lowercase English letters", "beginWord != endWord", "All words in wordList are distinct"],
+  "hints": [
+    "Think of each word as a node, with an edge between words that differ in one letter. What kind of search finds the fewest steps?",
+    "Comparing every pair of words is expensive. From a single word, how many candidate neighbours can you generate by changing one letter at a time?",
+    "Remove words from the dictionary (or mark them) as soon as they are reached, so no word is processed twice."
+  ],
+  "editorial": "## Approach: breadth-first search over words\n\nTreat words as nodes of an unweighted graph where two words are adjacent if they differ in one position. The shortest transformation is the shortest path from `beginWord` to `endWord`, which BFS finds level by level.\n\nTo enumerate the neighbours of a word of length `L`, try all 26 letters at each of the `L` positions and keep the candidates that are still in a hash set of unused dictionary words. Delete each word from the set when it is enqueued; BFS reaches every word first along a shortest path, so it never needs to be visited again.\n\nIf `endWord` is not in the list, the answer is `0` immediately. The queue stores the sequence length of each word; the first time `endWord` is generated, that length plus one is the answer.\n\n**Complexity:** O(N · L · 26) set lookups, each costing O(L) to hash, where N is the size of `wordList`; O(N · L) space.",
+  "signature": {
+    "kind": "function",
+    "name": "ladderLength",
+    "params": [{ "name": "beginWord", "type": "string" }, { "name": "endWord", "type": "string" }, { "name": "wordList", "type": "string[]" }],
+    "returns": "int"
+  },
+  "examples": [
+    { "input": ["hit", "cog", ["hot", "dot", "dog", "lot", "log", "cog"]], "explanation": "hit -> hot -> dot -> dog -> cog uses 5 words." },
+    { "input": ["hit", "cog", ["hot", "dot", "dog", "lot", "log"]], "explanation": "cog is not in the list, so it can never be reached." }
+  ]
+}

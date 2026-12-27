@@ -1,0 +1,24 @@
+{
+  "title": "Longest Consecutive Sequence",
+  "difficulty": "MEDIUM",
+  "tags": ["array", "hash-table", "union-find"],
+  "description": "You are given an **unsorted** integer array `nums`.\n\nReturn the length of the longest run of consecutive integers `x, x + 1, x + 2, ...` whose values all occur in `nums`. The values may appear anywhere in the array, in any order, and repeated values count once.\n\nAim for an O(n) algorithm.",
+  "constraints": ["0 <= nums.length <= 10^5", "-10^9 <= nums[i] <= 10^9"],
+  "hints": [
+    "Sorting gives O(n log n). To go faster, put every value in a hash set so membership checks are O(1).",
+    "Only start counting from a value x when x - 1 is not in the set: x is then the beginning of a run.",
+    "From such a start, step to x + 1, x + 2, ... while they exist. Why does this visit each value only a constant number of times overall?"
+  ],
+  "editorial": "## Approach: hash set, count from run starts\n\nInsert every value into a hash set (this also removes duplicates). Then, for each value `x` in the set:\n\n- If `x - 1` is in the set, `x` is in the middle of some run, so skip it.\n- Otherwise `x` starts a run: walk `x + 1, x + 2, ...` while they are in the set and record the length.\n\nEach value is walked over only from the unique start of its own run, so all the inner walks together take O(n) steps, plus one O(1) check per value.\n\nSorting and scanning for consecutive differences of 1 (skipping equal neighbours) is simpler but O(n log n).\n\n**Complexity:** O(n) average time, O(n) extra space.",
+  "signature": {
+    "kind": "function",
+    "name": "longestConsecutive",
+    "params": [{ "name": "nums", "type": "int[]" }],
+    "returns": "int"
+  },
+  "examples": [
+    { "input": [[50, 4, 200, 1, 3, 2]], "explanation": "The values 1, 2, 3, 4 form the longest run, of length 4." },
+    { "input": [[9, 1, 4, 7, 3, -1, 0, 5, 8, 4, 6]], "explanation": "Every value from 3 to 9 is present, a run of length 7. The repeated 4 counts once." },
+    { "input": [[]] }
+  ]
+}

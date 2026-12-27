@@ -1,0 +1,23 @@
+{
+  "title": "House Robber",
+  "difficulty": "MEDIUM",
+  "tags": ["array", "dynamic-programming"],
+  "description": "Houses stand in a row, and `nums[i]` is the amount of money stored in house `i`. You may take the money from any set of houses, as long as you **never take from two neighbouring houses**, because adjacent houses share an alarm.\n\nReturn the largest total amount you can collect.",
+  "constraints": ["1 <= nums.length <= 100", "0 <= nums[i] <= 400"],
+  "hints": [
+    "Look at the last house. Either you take it or you skip it. What does each choice allow for the houses before it?",
+    "Let best(i) be the most you can collect from the first i houses. Express best(i) using best(i - 1) and best(i - 2).",
+    "Plain recursion on that formula repeats work exponentially. Fill the values from left to right instead, keeping just two of them."
+  ],
+  "editorial": "## Approach: dynamic programming over prefixes\n\nLet `best[i]` be the maximum total from the first `i` houses. For house `i - 1` there are two options:\n\n- skip it: the total is `best[i - 1]`;\n- take it: its neighbour must be skipped, so the total is `best[i - 2] + nums[i - 1]`.\n\nHence `best[i] = max(best[i - 1], best[i - 2] + nums[i - 1])`, with `best[0] = 0` and `best[1] = nums[0]`. Every valid selection falls into one of the two cases, so the recurrence is exact.\n\nOnly the last two values are needed, so two variables replace the array. A recursive version without memoisation explores both branches at every house and takes exponential time.\n\n**Complexity:** O(n) time, O(1) space.",
+  "signature": {
+    "kind": "function",
+    "name": "rob",
+    "params": [{ "name": "nums", "type": "int[]" }],
+    "returns": "int"
+  },
+  "examples": [
+    { "input": [[1, 2, 3, 1]], "explanation": "Take houses 0 and 2: 1 + 3 = 4." },
+    { "input": [[2, 7, 9, 3, 1]], "explanation": "Take houses 0, 2 and 4: 2 + 9 + 1 = 12." }
+  ]
+}

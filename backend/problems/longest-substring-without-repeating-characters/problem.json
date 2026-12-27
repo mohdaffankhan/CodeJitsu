@@ -1,0 +1,25 @@
+{
+  "title": "Longest Substring Without Repeating Characters",
+  "difficulty": "MEDIUM",
+  "tags": ["hash-table", "string", "sliding-window"],
+  "description": "Given a string `s`, return the length of the longest **substring** (a contiguous block of characters) in which no character appears more than once.",
+  "constraints": ["0 <= s.length <= 5 * 10^4", "s consists of English letters, digits, symbols and spaces (printable ASCII)"],
+  "hints": [
+    "Checking every substring is far too slow. If s[i..j] has no repeats, what about s[i+1..j]?",
+    "Keep a window [left, right] with no repeated characters. When adding s[right] creates a repeat, how far must left move?",
+    "Remembering the last index where each character appeared lets left jump there directly."
+  ],
+  "editorial": "## Approach: sliding window with last-seen positions\n\nScan `s` with a right edge `right`, keeping the left edge `left` of the current repeat-free window and a map `last` from each character to the index where it was last seen.\n\nWhen `s[right]` was last seen at an index `>= left`, that earlier copy is inside the window, so the window must start just after it: `left = last[s[right]] + 1`. Then record `last[s[right]] = right` and update the best length with `right - left + 1`.\n\n`left` only moves forward, and every window considered is the longest repeat-free window ending at `right`, so the maximum over all `right` is the answer.\n\n**Complexity:** O(n) time, O(k) extra space for an alphabet of size k (at most 128 here).",
+  "signature": {
+    "kind": "function",
+    "name": "lengthOfLongestSubstring",
+    "params": [{ "name": "s", "type": "string" }],
+    "returns": "int"
+  },
+  "examples": [
+    { "input": ["abcabcbb"], "explanation": "\"abc\" has length 3; any longer block contains a repeat." },
+    { "input": ["bbbbb"], "explanation": "Every block of two or more characters repeats \"b\"." },
+    { "input": ["pwwkew"], "explanation": "\"wke\" has length 3. \"pwke\" is not a contiguous block of the string." },
+    { "input": [""] }
+  ]
+}

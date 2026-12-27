@@ -1,0 +1,23 @@
+{
+  "title": "Subsets",
+  "difficulty": "MEDIUM",
+  "tags": ["array", "backtracking", "bit-manipulation"],
+  "description": "Given an array `nums` of **distinct** integers, return every possible subset (the power set), including the empty subset.\n\nThe result must not contain duplicate subsets. You may return the subsets in **any order**, and the elements inside each subset in any order.",
+  "constraints": ["1 <= nums.length <= 10", "-10 <= nums[i] <= 10", "All values in nums are distinct"],
+  "hints": [
+    "For every element there are exactly two choices. How many subsets does that give for n elements?",
+    "Build subsets incrementally: decide for nums[0], then nums[1], and so on, undoing each choice before trying the other."
+  ],
+  "editorial": "## Approach: backtracking (include / exclude)\n\nWalk the array, and at index `i` branch twice: once without `nums[i]` and once with it. When `i` reaches the end, the current choice list is one subset. Each of the 2^n leaves is a distinct subset.\n\nAn iterative alternative: start from `[[]]`, and for each number append a copy of every existing subset with that number added. A bitmask from `0` to `2^n - 1` also enumerates the same sets.\n\n**Complexity:** O(n · 2^n) time and output size.",
+  "signature": {
+    "kind": "function",
+    "name": "subsets",
+    "params": [{ "name": "nums", "type": "int[]" }],
+    "returns": "list<list<int>>",
+    "compare": "sorted_nested"
+  },
+  "examples": [
+    { "input": [[1, 2, 3]] },
+    { "input": [[0]] }
+  ]
+}

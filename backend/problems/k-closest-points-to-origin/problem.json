@@ -1,0 +1,24 @@
+{
+  "title": "K Closest Points to Origin",
+  "difficulty": "MEDIUM",
+  "tags": ["array", "heap", "sorting", "geometry", "divide-and-conquer"],
+  "description": "You are given a list of points on a plane, where `points[i] = [x_i, y_i]`, and an integer `k`.\n\nReturn the `k` points that are nearest to the origin `(0, 0)`, measured by ordinary (Euclidean) distance: `sqrt(x^2 + y^2)`.\n\nThe points may be returned in **any order**. The tests are built so that the set of `k` nearest points is unique (there is never a tie at the boundary).",
+  "constraints": ["1 <= k <= points.length <= 10^4", "-10^4 <= x_i, y_i <= 10^4", "The k-th smallest distance is strictly smaller than the (k+1)-th"],
+  "hints": [
+    "Comparing x^2 + y^2 gives the same order as comparing true distances, and avoids square roots.",
+    "Sorting everything works in O(n log n). Can you do better by only keeping the k best points seen so far?",
+    "A max-heap of size k holds the current k nearest points; its top is the one to evict when a closer point arrives."
+  ],
+  "editorial": "## Approach: bounded max-heap\n\nUse the squared distance `x² + y²` as the key: it orders points exactly like the true distance, with integer arithmetic only.\n\nScan the points and keep a **max-heap** of at most `k` of them, keyed by squared distance:\n\n- Push the current point.\n- If the heap now holds `k + 1` points, pop the top: it is the farthest, so it cannot be among the `k` nearest.\n\nAfter the scan the heap holds exactly the `k` nearest points. Every point that was popped had at least `k` points at least as close, so it could not belong to the answer.\n\n**Alternatives:** sorting by distance is O(n log n). Quickselect on the distance partitions the array around the k-th distance in O(n) average time.\n\n**Complexity:** O(n log k) time, O(k) extra space.",
+  "signature": {
+    "kind": "function",
+    "name": "kClosest",
+    "params": [{ "name": "points", "type": "int[][]" }, { "name": "k", "type": "int" }],
+    "returns": "int[][]",
+    "compare": "sorted"
+  },
+  "examples": [
+    { "input": [[[1, 3], [-2, 2]], 1], "explanation": "Squared distances are 10 and 8, so [-2, 2] is nearer." },
+    { "input": [[[3, 3], [5, -1], [-2, 4]], 2], "explanation": "Squared distances are 18, 26 and 20; the two smallest belong to [3, 3] and [-2, 4]." }
+  ]
+}

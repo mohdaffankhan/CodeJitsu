@@ -1,0 +1,22 @@
+{
+  "title": "Max Area of Island",
+  "difficulty": "MEDIUM",
+  "tags": ["array", "depth-first-search", "breadth-first-search", "matrix", "union-find"],
+  "description": "You are given an `m x n` binary grid where `1` is land and `0` is water.\n\nAn **island** is a group of land cells connected horizontally or vertically. Its **area** is the number of cells it contains. Everything outside the grid is water.\n\nReturn the area of the largest island, or `0` if the grid contains no land.",
+  "constraints": ["m == grid.length, n == grid[i].length", "1 <= m, n <= 50", "grid[i][j] is 0 or 1"],
+  "hints": [
+    "This is counting islands with one extra piece of information per island.",
+    "When you flood-fill an island, count the cells you visit. Keep the largest count seen."
+  ],
+  "editorial": "## Approach: flood fill with a counter\n\nScan every cell. When an unvisited land cell is found, explore its whole island with DFS or BFS over the four neighbours, marking each visited cell (for example, setting it to `0`) and counting it. Compare the count with the best area so far.\n\nMarking cells as soon as they are pushed guarantees each cell is counted once, and the scan guarantees every island is explored. An explicit stack avoids deep recursion on a grid that is almost entirely land.\n\n**Complexity:** O(m · n) time, since each cell is visited a constant number of times; O(m · n) space for the stack in the worst case.",
+  "signature": {
+    "kind": "function",
+    "name": "maxAreaOfIsland",
+    "params": [{ "name": "grid", "type": "int[][]" }],
+    "returns": "int"
+  },
+  "examples": [
+    { "input": [[[0,0,1,0,0,0,0,1,0,0,0,0,0],[0,0,0,0,0,0,0,1,1,1,0,0,0],[0,1,1,0,1,0,0,0,0,0,0,0,0],[0,1,0,0,1,1,0,0,1,0,1,0,0],[0,1,0,0,1,1,0,0,1,1,1,0,0],[0,0,0,0,0,0,0,0,0,0,1,0,0],[0,0,0,0,0,0,0,1,1,1,0,0,0],[0,0,0,0,0,0,0,1,1,0,0,0,0]]], "explanation": "The largest island has 6 cells. Diagonal neighbours do not connect." },
+    { "input": [[[0,0,0,0,0,0,0,0]]] }
+  ]
+}

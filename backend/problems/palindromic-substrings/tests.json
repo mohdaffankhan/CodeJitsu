@@ -1,0 +1,62 @@
+[
+ {
+  "input": "\"abc\"",
+  "output": "3",
+  "isSample": true
+ },
+ {
+  "input": "\"aaa\"",
+  "output": "6",
+  "isSample": true
+ },
+ {
+  "input": "\"z\"",
+  "output": "1",
+  "isSample": false
+ },
+ {
+  "input": "\"ab\"",
+  "output": "2",
+  "isSample": false
+ },
+ {
+  "input": "\"abba\"",
+  "output": "6",
+  "isSample": false
+ },
+ {
+  "input": "\"racecar\"",
+  "output": "10",
+  "isSample": false
+ },
+ {
+  "input": "\"abacdfgdcaba\"",
+  "output": "14",
+  "isSample": false
+ },
+ {
+  "input": "\"aabbbbbbbaaabaabaaabbababaababababababbaaaaaabababbaaabbabab\"",
+  "output": "188",
+  "isSample": false
+ },
+ {
+  "input": "\"omyhaeqophkdpzjjsqwmvqzxzylbudyicqvhodetjyjvhrbotrawuiqzztyjbwhfeoyaoqledvlvtzvctltvubltgdgpddrbpjlxtjatdoowvkvjpjrsthmafxkxaarfwqclkqdspczyqhbmxuvbncovknpgrkllgteqyksokufdktzbawfhknfrreqqnirwhkslstriwejlrlptbngyyaotsctlmjabarmslmxsuilkxkryrinxwrwmccrglgdrbobowbwslyyteaiqjjdyaqiicbjtxwuodokhwqjyqtsergmpbawdyjebhayjxfguxmdbxzenngywgmbatovgcgujaasqcxdavpdtxdlxacmeimuberortqugclalwnheyshcvfiiphfovgjojizrsoyqinvrubcubnxuiutenuclxdxsmuhdwyutoaztsgmekxgyieeywvhjeteukffaghdknmghxwjdpaeykfklqrrzppxlfmzuphocuwgfjqiudagvncyhqvkhthagdvukmktmltfnhkblkcllnxjiqckjdbapbzcoblknchedpwlpkxietpikzlbhkvqrdryzrskmelgnzjwkninofieakggqkztwywdoqukqbywqzcuuskikybaxgjxylnundbtwljgkwixoryhmulqbbguekzvuhuswpmtvtpmddauhranxmzsazrwbgzlkpddklrzgibdafvplxnwcinqnservlebguuvdhpfmbryapogldizrsdopjokauxphvpxemkxubqduagewmwotvbavdlewhskbslvrjbbuaogisthyndwnhyshklsbsqjozrsqtsbncwhrvtusyaveefiaxrgminaaitvlnmhhixutosszrkzxkyxgrgoqzlinjixiyksdrjhkdaqpwhrclznyxuzfeblrvreyvzlnposgfwlgoglywozgtotnrmwsslyhhlpsinbstcdnytatuooqpmrh\"",
+  "output": "1081",
+  "isSample": false
+ },
+ {
+  "input": "\"aabbabaabaaaabbababbbbabbbaababababaababbbbabaaabaaabbbbabbabbaaaababaaabbabaaabbbbabbbbabaabbababbabaabbbbabbabbaaabbabaaabbbabaaababaabbabbaaababaabbaaabaaabbbababbbbbaabaaaaabaaabbbbbaaabaaababbbbbaaaabbabbababaababbaabbbbababbababbbbbbbabbbbbaabbbbbbaabaaaabbbaaabbbbbbbbbbabbaabbbabbbbbbbbabbaabbaabbbbbbbbbbaaaaabaabbaaaabbbbaaaaaaababaabbbbabbbbbbbbbababbababbbbabaabbaaabbabababbababbababaabbabbbbabbbbababaabbaaabbababaabababaaabbbbababbaabbbabbbbbbaaabbabaaaabbabbbbabababababaaabbaababbbabaabaaaaabaaabbbabbbababaababbaaaabbbbaabbbbaabbaabaaababaaabbbbaaabbbaabbabaaabbaabbbaabbabbabbbbaababaabbbbbbaaaabbbaaabbaababababbbababbbbbbbabaaabaaababbaaaabaaaababbaaaaababababbabaabbaaaaaaaababbaababbabaababbbbbaabbabbbababbbaabbaabbbbaaababaabbbbaaabbaabaaabababaaabbbaabbbbabbaabbbbbaababbabbbbaaabbbbabbaaababbabaabaaaabbabbabaabaaabbabaaaaabbaabbbabbbbaaaaaaaaabbbbbaabbabaaaabaabbbaabbaaabbabbabaaaabbbbabbaaabaaaaabababbabbbbbbbbabbaaaaabbaabbaabbbbaaabababaabbabaaabbbbaababaaabaabaabbbb\"",
+  "output": "2988",
+  "isSample": false
+ },
+ {
+  "input": "\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"",
+  "output": "500500",
+  "isSample": false
+ },
+ {
+  "input": "\"abababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab\"",
+  "output": "250500",
+  "isSample": false
+ }
+]

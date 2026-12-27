@@ -1,0 +1,23 @@
+{
+  "title": "Container With Most Water",
+  "difficulty": "MEDIUM",
+  "tags": ["array", "two-pointers", "greedy"],
+  "description": "You are given an array `height` of length `n`. Picture `n` vertical walls standing on the x-axis: wall `i` stands at position `i` and is `height[i]` tall.\n\nChoose **two** walls. Together with the x-axis they form a container, and the water it can hold is limited by the shorter wall: the amount is `(j - i) * min(height[i], height[j])` for walls `i < j`. The other walls do not get in the way.\n\nReturn the largest amount of water any pair of walls can hold.",
+  "constraints": ["2 <= height.length <= 10^5", "0 <= height[i] <= 10^4"],
+  "hints": [
+    "Trying all pairs is O(n^2). Start with the widest possible container: the first and last walls.",
+    "To find a larger container with a smaller width, the height limit must go up. Which of the two current walls can never be part of a better answer?"
+  ],
+  "editorial": "## Approach: two pointers, move the shorter wall\n\nStart with `left = 0` and `right = n - 1`, record the area, then move the pointer at the **shorter** wall one step inward, and repeat until they meet.\n\n**Why it is safe:** suppose `height[left] <= height[right]`. Any other container that uses wall `left` has a partner `k` between the two pointers, so it is narrower, and its height is still at most `height[left]`. It can therefore hold no more than the container just measured, so wall `left` can be dropped without losing the optimum. The same argument applies to `right` when it is the shorter one.\n\nEvery step discards one wall, so the scan is linear.\n\n**Complexity:** O(n) time, O(1) extra space.",
+  "signature": {
+    "kind": "function",
+    "name": "maxArea",
+    "params": [{ "name": "height", "type": "int[]" }],
+    "returns": "int"
+  },
+  "examples": [
+    { "input": [[1, 8, 6, 2, 5, 4, 8, 3, 7]], "explanation": "Walls 1 and 8 (heights 8 and 7) are 7 apart, holding 7 * 7 = 49." },
+    { "input": [[2, 2]] },
+    { "input": [[3, 0, 0, 0, 3, 9]], "explanation": "Walls 0 and 5 give 5 * 3 = 15, more than walls 0 and 4 (4 * 3 = 12)." }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "title": "Longest Repeating Character Replacement",
+  "difficulty": "MEDIUM",
+  "tags": ["hash-table", "string", "sliding-window"],
+  "description": "You are given a string `s` of uppercase English letters and an integer `k`.\n\nYou may pick any character of `s` and change it to any other uppercase letter, doing this **at most `k` times** in total.\n\nReturn the length of the longest substring that can be made to consist of a **single repeated letter**.",
+  "constraints": ["1 <= s.length <= 10^5", "s consists of uppercase English letters only", "0 <= k <= s.length"],
+  "hints": [
+    "For a fixed substring, the cheapest way to make it uniform is to keep its most common letter and change everything else. How many changes is that?",
+    "A window is usable when (window length) - (count of its most frequent letter) <= k. Slide a window and shrink it when this fails.",
+    "The window length never needs to shrink below the best answer found so far. Does the stored maximum count ever need to decrease?"
+  ],
+  "editorial": "## Approach: sliding window with letter counts\n\nA substring can be made uniform with at most `k` changes exactly when `length - maxCount <= k`, where `maxCount` is the frequency of its most common letter: keep those letters and rewrite the rest.\n\nGrow a window `[left, right]` one character at a time, keeping counts of the 26 letters and `maxCount` (the largest count seen in any window so far). If `right - left + 1 - maxCount > k`, move `left` forward by one, decrementing that letter's count. The window therefore never shrinks; it only slides or grows.\n\nWhy `maxCount` may be left stale: the answer only improves when a window holds a letter more often than any earlier window, which is exactly when `maxCount` grows. While it does not grow, sliding the window at its current length can never produce a better answer, so an overestimate does no harm. The final window length is the answer.\n\n**Complexity:** O(n) time, O(1) extra space (26 counters).",
+  "signature": {
+    "kind": "function",
+    "name": "characterReplacement",
+    "params": [{ "name": "s", "type": "string" }, { "name": "k", "type": "int" }],
+    "returns": "int"
+  },
+  "examples": [
+    { "input": ["ABAB", 2], "explanation": "Change both A's into B's (or both B's into A's) to get four equal letters." },
+    { "input": ["AABABBA", 1], "explanation": "Changing the B at index 3 turns \"AABA\" into \"AAAA\", length 4. No single change achieves 5." },
+    { "input": ["XYZ", 0] }
+  ]
+}

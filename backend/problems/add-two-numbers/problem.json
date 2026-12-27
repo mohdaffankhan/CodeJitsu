@@ -1,0 +1,23 @@
+{
+  "title": "Add Two Numbers",
+  "difficulty": "MEDIUM",
+  "tags": ["linked-list", "math"],
+  "description": "Two non-negative integers are stored as singly linked lists, one decimal digit per node, with the **least significant digit first**. For example, the number 342 is stored as `2 -> 4 -> 3`.\n\nGiven the heads `l1` and `l2` of two such lists, return their sum as a list in the same format.\n\nNeither input has leading zeros, except for the number 0 itself, which is a single node holding 0.\n\nLists are written as arrays of node values, from head to tail.",
+  "constraints": ["Each list has between 1 and 10^4 nodes", "0 <= Node.val <= 9", "Neither number has leading zeros (apart from the number 0 itself)"],
+  "hints": [
+    "The lists are already in the order you would add digits by hand: ones first, then tens, and so on.",
+    "Keep a carry. Keep going while either list still has digits **or** the carry is non-zero."
+  ],
+  "editorial": "## Approach: schoolbook addition\n\nBecause the least significant digit comes first, walk both lists together exactly like column addition on paper. At each position add the two digits (treating a finished list as 0) plus the carry; the new digit is `sum % 10` and the new carry is `sum // 10`.\n\nContinue while either list has nodes left or the carry is 1, so a final carry (as in 5 + 5 = 10) produces an extra node. A dummy head keeps the append logic uniform.\n\nThe numbers can have thousands of digits, so converting them to built-in integers would overflow in most languages; the digit-by-digit walk never does.\n\n**Complexity:** O(max(m, n)) time, O(1) extra space besides the output list.",
+  "signature": {
+    "kind": "function",
+    "name": "addTwoNumbers",
+    "params": [{ "name": "l1", "type": "ListNode" }, { "name": "l2", "type": "ListNode" }],
+    "returns": "ListNode"
+  },
+  "examples": [
+    { "input": [[2, 4, 3], [5, 6, 4]], "explanation": "342 + 465 = 807, stored as [7,0,8]." },
+    { "input": [[0], [0]] },
+    { "input": [[9, 9, 9, 9, 9, 9, 9], [9, 9, 9, 9]] }
+  ]
+}

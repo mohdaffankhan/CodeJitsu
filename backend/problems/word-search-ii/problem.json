@@ -1,0 +1,24 @@
+{
+  "title": "Word Search II",
+  "difficulty": "HARD",
+  "tags": ["trie", "backtracking", "matrix", "string"],
+  "description": "You are given an `m x n` grid of lowercase letters `board` and a list of distinct strings `words`.\n\nA word can be **traced** on the board if its letters appear, in order, along a path of cells where each step moves to a horizontally or vertically adjacent cell. A single path may not visit the same cell twice.\n\nReturn every word from `words` that can be traced on the board. The result may be in **any order**.",
+  "constraints": ["m == board.length, n == board[i].length", "1 <= m, n <= 12", "board[i][j] is a lowercase English letter", "1 <= words.length <= 10^4", "1 <= words[i].length <= 10", "words[i] contains only lowercase English letters", "All strings in words are distinct"],
+  "hints": [
+    "Running a separate grid search for every word repeats a lot of work when words share beginnings.",
+    "Put all words in a trie and run one depth-first search from each cell, walking the trie alongside the board. Stop as soon as the current path is not a prefix of any word.",
+    "Once a word is found, remove it from the trie (and prune nodes that become empty) so later searches do not walk into exhausted branches."
+  ],
+  "editorial": "## Approach: backtracking guided by a trie\n\nInsert every word into a trie, storing the complete word at the node where it ends.\n\nFrom every cell, start a DFS that carries a trie node:\n\n1. Let `ch` be the letter in the current cell. If the trie node has no child `ch`, this path cannot spell any word; return.\n2. Move to that child. If the child stores a word, add it to the answer and clear it so it is reported only once.\n3. Mark the cell as visited (for example, overwrite it with `'#'`), recurse into the four neighbours, then restore the letter.\n4. If the child now has no children and no stored word, delete it from its parent. This pruning keeps later searches from re-entering branches whose words were all found.\n\nThe trie lets one DFS check every word at once: a path is extended only while it is a prefix of some remaining word, so the search depth is bounded by the longest word (10).\n\n**Complexity:** O(m · n · 4 · 3^(L-1)) time in the worst case for maximum word length L, plus O(total characters in words) to build the trie, which is also the space used.",
+  "signature": {
+    "kind": "function",
+    "name": "findWords",
+    "params": [{ "name": "board", "type": "char[][]" }, { "name": "words", "type": "string[]" }],
+    "returns": "list<string>",
+    "compare": "sorted"
+  },
+  "examples": [
+    { "input": [[["o","a","a","n"],["e","t","a","e"],["i","h","k","r"],["i","f","l","v"]], ["oath","pea","eat","rain"]], "explanation": "\"oath\" and \"eat\" can be traced; \"pea\" and \"rain\" cannot." },
+    { "input": [[["a","b"],["c","d"]], ["abcb"]], "explanation": "Tracing \"abcb\" would need to reuse the cell containing \"b\"." }
+  ]
+}

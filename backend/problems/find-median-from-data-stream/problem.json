@@ -1,0 +1,27 @@
+{
+  "title": "Find Median from Data Stream",
+  "difficulty": "HARD",
+  "tags": ["design", "heap", "sorting"],
+  "description": "The **median** of a sorted list is its middle value; for an even number of values it is the mean of the two middle values.\n\nImplement `MedianFinder`, which receives integers one at a time:\n\n- `MedianFinder()` creates an empty structure.\n- `addNum(num)` adds an integer.\n- `findMedian()` returns the median of every integer added so far. Answers are compared to 5 decimal places.\n\n`findMedian` is only called after at least one number has been added.",
+  "constraints": ["-10^5 <= num <= 10^5", "At most 5 * 10^4 calls in total"],
+  "hints": [
+    "Sorting after every insert works but is slow. You only ever need the one or two values in the middle.",
+    "Split the numbers into a smaller half and a larger half. Which element of each half do you need quick access to?"
+  ],
+  "editorial": "## Approach: two heaps\n\nKeep the smaller half of the numbers in a **max-heap** and the larger half in a **min-heap**, with the max-heap allowed to hold at most one extra element.\n\n- `addNum`: push into the max-heap, then move the max-heap's top into the min-heap (this keeps every element of the lower half ≤ every element of the upper half). If the min-heap is now larger, move its top back.\n- `findMedian`: if the sizes differ, the max-heap's top is the median; otherwise average the two tops.\n\n**Complexity:** O(log n) per `addNum`, O(1) per `findMedian`, O(n) space.",
+  "signature": {
+    "kind": "design",
+    "className": "MedianFinder",
+    "constructorParams": [],
+    "methods": [
+      { "name": "addNum", "params": [{ "name": "num", "type": "int" }], "returns": "void" },
+      { "name": "findMedian", "params": [], "returns": "double" }
+    ]
+  },
+  "examples": [
+    {
+      "input": [["MedianFinder", "addNum", "addNum", "findMedian", "addNum", "findMedian"], [[], [1], [2], [], [3], []]],
+      "explanation": "After adding 1 and 2 the median is (1 + 2) / 2 = 1.5. After adding 3 it is 2."
+    }
+  ]
+}

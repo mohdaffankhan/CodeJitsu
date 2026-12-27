@@ -1,0 +1,24 @@
+{
+  "title": "Network Delay Time",
+  "difficulty": "MEDIUM",
+  "tags": ["graph", "shortest-path", "heap-priority-queue"],
+  "description": "A network has `n` nodes labelled `1` to `n`. Each entry `times[i] = [u, v, w]` is a **one-way** link: a signal sent from `u` arrives at `v` after `w` units of time.\n\nA signal is broadcast from node `k` and travels along every link simultaneously. Return how long it takes until **every** node has received it. If some node can never receive the signal, return `-1`.",
+  "constraints": ["1 <= k <= n <= 100", "1 <= times.length <= 6000", "times[i].length == 3", "1 <= u, v <= n", "u != v", "0 <= w <= 100", "No two links share the same (u, v) pair"],
+  "hints": [
+    "A node receives the signal at the length of the shortest path from k to it. Which node receives it last?",
+    "All weights are non-negative. Which classic shortest-path algorithm fits that case?",
+    "Keep a min-heap of (arrival time, node). Once a node is popped for the first time, its arrival time is final."
+  ],
+  "editorial": "## Approach: Dijkstra's algorithm\n\nThe time node `v` hears the signal is the shortest-path distance from `k` to `v`, so the answer is the **largest** of those distances (or `-1` if any node is unreachable).\n\nBecause every weight is non-negative, Dijkstra applies. Keep a min-heap of `(time, node)` starting with `(0, k)`. Pop the smallest entry; if the node already has a final time, skip it. Otherwise record the time and push `(time + w, v)` for each outgoing link. The first time a node is popped its distance is final, since every other route has to pass through an entry that is at least as large.\n\nAfter the heap empties, if fewer than `n` nodes were finalised return `-1`; otherwise return the largest recorded time.\n\n**Complexity:** O(E log E) time with a binary heap and O(n + E) space, where E is the number of links. With n at most 100, an O(n^2) array-based Dijkstra or Bellman-Ford in O(n · E) also fits.",
+  "signature": {
+    "kind": "function",
+    "name": "networkDelayTime",
+    "params": [{ "name": "times", "type": "int[][]" }, { "name": "n", "type": "int" }, { "name": "k", "type": "int" }],
+    "returns": "int"
+  },
+  "examples": [
+    { "input": [[[2, 1, 1], [2, 3, 1], [3, 4, 1]], 4, 2], "explanation": "Nodes 1 and 3 hear the signal at time 1, node 4 at time 2." },
+    { "input": [[[1, 2, 1]], 2, 1] },
+    { "input": [[[1, 2, 1]], 2, 2], "explanation": "Node 1 has no incoming link, so it never receives the signal." }
+  ]
+}

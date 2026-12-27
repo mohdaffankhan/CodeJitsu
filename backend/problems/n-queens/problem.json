@@ -1,0 +1,24 @@
+{
+  "title": "N-Queens",
+  "difficulty": "HARD",
+  "tags": ["array", "backtracking"],
+  "description": "Place `n` chess queens on an `n x n` board so that no two queens attack each other: no two may share a row, a column, or a diagonal.\n\nReturn **every** such arrangement. Each arrangement is a list of `n` strings, one per row from top to bottom, where `'Q'` marks a queen and `'.'` an empty square.\n\nThe arrangements may be returned in **any order**; the rows inside an arrangement must stay in board order.",
+  "constraints": ["1 <= n <= 9"],
+  "hints": [
+    "Every row holds exactly one queen, so you only need to choose a column for each row.",
+    "Place queens row by row. Before placing one, check whether its column or either of its diagonals is already taken.",
+    "On one diagonal r - c is constant; on the other r + c is constant. Sets (or boolean arrays) indexed by these values make the check O(1)."
+  ],
+  "editorial": "## Approach: row-by-row backtracking\n\nSince each row holds exactly one queen, the search only chooses a column per row. Keep three sets of occupied lines:\n\n- `cols`: columns used so far,\n- `diag`: values of `r - c` used (top-left to bottom-right diagonals),\n- `anti`: values of `r + c` used (top-right to bottom-left diagonals).\n\n`place(r)` tries every column `c` of row `r`. If `c`, `r - c` and `r + c` are all free, record the queen, add the three keys, call `place(r + 1)`, then remove them. When `r == n`, all rows hold a non-attacking queen: convert the chosen columns into strings and record the board.\n\nTwo queens attack each other exactly when they share a row, a column or one of these diagonal keys, so the sets capture every conflict, and each valid board is reached by exactly one sequence of choices.\n\n**Complexity:** O(n!) time in the worst case (the first row has n options, the next at most n - 1, and so on), plus O(n²) to build each recorded board. O(n) extra space besides the output.",
+  "signature": {
+    "kind": "function",
+    "name": "solveNQueens",
+    "params": [{ "name": "n", "type": "int" }],
+    "returns": "list<list<string>>",
+    "compare": "sorted"
+  },
+  "examples": [
+    { "input": [4], "explanation": "There are exactly two ways to place four non-attacking queens on a 4 x 4 board." },
+    { "input": [1] }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "title": "Minimum Window Substring",
+  "difficulty": "HARD",
+  "tags": ["string", "hash-table", "sliding-window"],
+  "description": "You are given two strings `s` and `t`.\n\nFind the **shortest substring** of `s` that contains every character of `t`, counting repeats: if `t` has a letter three times, the substring must contain it at least three times. Other characters may appear in the substring as well.\n\nReturn that substring, or the empty string `\"\"` if no substring of `s` qualifies.\n\nThe tests are built so that the shortest qualifying substring, when one exists, is unique.",
+  "constraints": ["1 <= s.length, t.length <= 10^5", "s and t contain only uppercase and lowercase English letters", "If an answer exists, it is unique"],
+  "hints": [
+    "Expand a window to the right until it covers all of `t`. Once it does, is it ever useful to keep characters at its left edge that are not needed?",
+    "Keep per-character counts for the window and a single counter of how many required characters are still missing, so you can tell in O(1) whether the window covers `t`."
+  ],
+  "editorial": "## Approach: variable-size sliding window\n\nCount the characters of `t` in `need`. Track `missing`, the number of characters of `t` (with multiplicity) not yet covered by the window `s[left..right]`.\n\n1. Move `right` forward one character at a time. If that character is still needed (`need[c] > 0`), decrement `missing`. Then decrement `need[c]` (it may go negative, meaning the window has a surplus).\n2. While `missing == 0`, the window covers `t`. Record it if it is the shortest so far, then drop `s[left]`: increment `need[s[left]]`, and if it becomes positive that character is now missing again, so increment `missing`. Advance `left`.\n\n**Why it works:** for every right end, the shrinking loop stops at the largest `left` for which the window still covers `t`, so the shortest valid window ending at each `right` is examined. The overall minimum is among them. Both pointers only move forward.\n\n**Complexity:** O(|s| + |t|) time, O(1) extra space (an array indexed by character code).",
+  "signature": {
+    "kind": "function",
+    "name": "minWindow",
+    "params": [{ "name": "s", "type": "string" }, { "name": "t", "type": "string" }],
+    "returns": "string"
+  },
+  "examples": [
+    { "input": ["ADOBECODEBANC", "ABC"], "explanation": "\"BANC\" contains A, B and C, and no shorter substring does." },
+    { "input": ["a", "a"] },
+    { "input": ["a", "aa"], "explanation": "`t` needs two a's but `s` has only one, so the answer is the empty string." }
+  ]
+}

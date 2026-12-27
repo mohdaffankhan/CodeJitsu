@@ -1,0 +1,22 @@
+{
+  "title": "Sliding Window Maximum",
+  "difficulty": "HARD",
+  "tags": ["array", "queue", "sliding-window", "monotonic-queue", "heap"],
+  "description": "You are given an integer array `nums` and a window size `k`.\n\nA window of width `k` starts at the left end of `nums` and moves right one position at a time until it reaches the right end, so it takes `n - k + 1` positions.\n\nReturn an array holding the **largest value inside the window** at each position, from left to right.",
+  "constraints": ["1 <= nums.length <= 10^5", "-10^4 <= nums[i] <= 10^4", "1 <= k <= nums.length"],
+  "hints": [
+    "Recomputing each window's maximum from scratch costs O(k) per window. Which elements of the current window can never become a maximum later?",
+    "If a newer element is at least as large as an older one, the older one is useless from now on. Keep only the useful candidates, in a structure that lets you drop items from both ends."
+  ],
+  "editorial": "## Approach: monotonic deque of indices\n\nKeep a deque of indices whose values are **strictly decreasing** from front to back. For each index `i`:\n\n1. Pop from the back while `nums[back] <= nums[i]`: those elements are older and not larger, so they can never be the maximum of any window that contains `i`.\n2. Push `i` on the back.\n3. If the front index has slid out of the window (`front <= i - k`), pop it from the front.\n4. Once `i >= k - 1`, the front holds the maximum of the current window; append `nums[front]`.\n\n**Why it works:** every element that could still be a maximum is kept, in order of index, and the values decrease along the deque, so the front is the largest element still in the window.\n\nEach index is pushed once and popped at most once.\n\n**Complexity:** O(n) time, O(k) extra space. (A max-heap with lazy deletion also works in O(n log n).)",
+  "signature": {
+    "kind": "function",
+    "name": "maxSlidingWindow",
+    "params": [{ "name": "nums", "type": "int[]" }, { "name": "k", "type": "int" }],
+    "returns": "int[]"
+  },
+  "examples": [
+    { "input": [[1, 3, -1, -3, 5, 3, 6, 7], 3], "explanation": "Windows: [1,3,-1]→3, [3,-1,-3]→3, [-1,-3,5]→5, [-3,5,3]→5, [5,3,6]→6, [3,6,7]→7." },
+    { "input": [[1], 1] }
+  ]
+}

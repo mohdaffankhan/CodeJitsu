@@ -1,0 +1,24 @@
+{
+  "title": "Word Search",
+  "difficulty": "MEDIUM",
+  "tags": ["array", "backtracking", "matrix", "string"],
+  "description": "You are given an `m x n` grid of letters `board` and a string `word`.\n\nReturn `true` if `word` can be spelled by a path through the grid, and `false` otherwise. The path starts at any cell, each next letter must be in a cell that is horizontally or vertically adjacent to the previous one, and **no cell may be used twice** in the same path.",
+  "constraints": ["m == board.length, n == board[i].length", "1 <= m, n <= 6", "1 <= word.length <= 15", "board and word contain only uppercase and lowercase English letters"],
+  "hints": [
+    "Try every cell as a possible start for the first letter.",
+    "From a matching cell, explore the four neighbours for the next letter with depth-first search. Mark the cell as in use while you are inside it and unmark it when you back out.",
+    "Cheap checks can save a lot of work: if the board does not contain enough copies of some letter of the word, the answer is false without searching."
+  ],
+  "editorial": "## Approach: backtracking DFS\n\nDefine `dfs(r, c, i)`: can `word[i:]` be spelled starting at cell `(r, c)`?\n\n- If `(r, c)` is outside the grid or `board[r][c] != word[i]`, return `false`.\n- If `i` is the last index, return `true`.\n- Temporarily replace `board[r][c]` with a marker such as `'#'` so the path cannot reuse it, try the four neighbours with `i + 1`, then restore the letter. Return `true` as soon as any neighbour succeeds.\n\nCall `dfs(r, c, 0)` for every cell. Restoring the letter on the way back is what lets other starting points and branches use that cell again.\n\n**Pruning:** count the letters on the board first; if the word needs more copies of some letter than exist, return `false` immediately. Also, if the word's last letter is rarer on the board than its first, search for the reversed word instead: fewer starting cells means fewer branches.\n\n**Complexity:** O(m · n · 3^L) time for word length L (after the first step each cell has at most three unvisited neighbours); O(L) recursion depth.",
+  "signature": {
+    "kind": "function",
+    "name": "exist",
+    "params": [{ "name": "board", "type": "char[][]" }, { "name": "word", "type": "string" }],
+    "returns": "bool"
+  },
+  "examples": [
+    { "input": [[["A","B","C","E"],["S","F","C","S"],["A","D","E","E"]], "ABCCED"], "explanation": "The path goes right along the top row, down to the second C, then left along the bottom row." },
+    { "input": [[["A","B","C","E"],["S","F","C","S"],["A","D","E","E"]], "SEE"] },
+    { "input": [[["A","B","C","E"],["S","F","C","S"],["A","D","E","E"]], "ABCB"], "explanation": "The second B would require stepping back onto the cell already used." }
+  ]
+}
