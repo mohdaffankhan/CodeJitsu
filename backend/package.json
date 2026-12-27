@@ -13,7 +13,10 @@
     "db:migrate": "prisma migrate deploy",
     "db:seed": "ts-node prisma/seed.ts",
     "problems:build": "ts-node scripts/problems.ts build",
-    "problems:verify": "ts-node scripts/problems.ts verify"
+    "problems:verify": "ts-node scripts/problems.ts verify",
+    "sql:build": "ts-node --transpile-only scripts/sql.ts build",
+    "sql:verify": "ts-node --transpile-only scripts/sql.ts verify",
+    "sql:show": "ts-node --transpile-only scripts/sql.ts show"
   },
   "author": "Affan Khan",
   "license": "ISC",
@@ -37,6 +40,7 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@prisma/client": "^6.7.0",
     "axios": "^1.9.0",
     "bcryptjs": "^3.0.2",

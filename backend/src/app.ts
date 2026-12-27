@@ -11,6 +11,7 @@ import submissionRoutes from "./routes/submission.route";
 import playlistRoutes from "./routes/playlist.route";
 import tutorRoutes from "./routes/tutor.route";
 import statsRoutes from "./routes/stats.route";
+import sqlRoutes from "./routes/sql.route";
 import globalErrorHandler from "./middlewares/globalErrorHandler";
 
 const app = express();
@@ -56,6 +57,7 @@ app.use("/api/v1/submissions", submissionRoutes);
 app.use("/api/v1/playlist", playlistRoutes);
 app.use("/api/v1/tutor", tutorRoutes);
 app.use("/api/v1/stats", statsRoutes);
+app.use("/api/v1/sql", sqlRoutes);
 
 app.use((_req, res) => {
   res.status(404).json({ success: false, message: "Route not found" });

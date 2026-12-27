@@ -1,6 +1,7 @@
 import app from "./app";
 import { config } from "./config/config";
 import { db } from "./libs/db";
+import { closeSqlPool, getSqlPool } from "./sql/judge";
 
 const server = app.listen(config.port, () => {
   console.log(
@@ -10,9 +11,13 @@ const server = app.listen(config.port, () => {
   );
 });
 
+// Boot the SQL judge's Postgres workers now, so the first submission is not slow.
+getSqlPool().warm();
+
 const shutdown = (signal: string) => {
   console.log(`${signal} received, shutting down`);
   server.close(async () => {
+    await closeSqlPool();
     await db.$disconnect();
     process.exit(0);
   });

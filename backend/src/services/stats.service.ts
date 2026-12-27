@@ -1,5 +1,5 @@
 import { db } from "../libs/db";
-import { Difficulty, SubmissionStatus } from "../generated/prisma";
+import { Difficulty, ProblemKind, SubmissionStatus } from "../generated/prisma";
 
 /** Belt ranks by number of solved problems (a nod to the "jitsu" in CodeJitsu). */
 export const BELTS = [
@@ -54,11 +54,11 @@ export function streaks(days: string[], today = new Date()): { current: number; 
 
 export async function getUserStats(userId: string) {
   const since = new Date(Date.now() - 365 * 86_400_000);
-  const [totalsByDifficulty, solved, submissionCount, acceptedCount, daily, languages, recent, tagRows] = await Promise.all([
-    db.problem.groupBy({ by: ["difficulty"], _count: { _all: true } }),
+  const [totalsByDifficulty, solved, submissionCount, acceptedCount, daily, languages, recent, tagRows, sqlRows] = await Promise.all([
+    db.problem.groupBy({ by: ["difficulty"], where: { kind: ProblemKind.CODE }, _count: { _all: true } }),
     db.problemSolved.findMany({
       where: { userId },
-      select: { solvedAt: true, problem: { select: { id: true, slug: true, title: true, difficulty: true } } },
+      select: { solvedAt: true, problem: { select: { id: true, slug: true, title: true, difficulty: true, kind: true } } },
       orderBy: { solvedAt: "desc" },
     }),
     db.submission.count({ where: { userId } }),
@@ -78,26 +78,43 @@ export async function getUserStats(userId: string) {
         languageName: true,
         runtimeMs: true,
         submittedAt: true,
-        problem: { select: { id: true, slug: true, title: true, difficulty: true } },
+        problem: { select: { id: true, slug: true, title: true, difficulty: true, kind: true } },
       },
     }),
     db.$queryRaw<{ tag: string; total: bigint; solved: bigint }[]>`
       SELECT t.tag, COUNT(*) AS total, COUNT(ps."id") AS solved
       FROM "Problem" p CROSS JOIN LATERAL unnest(p."tags") AS t(tag)
       LEFT JOIN "ProblemSolved" ps ON ps."problemId" = p."id" AND ps."userId" = ${userId}
+      WHERE p."kind" = 'CODE'
       GROUP BY t.tag ORDER BY total DESC, t.tag LIMIT 12`,
+    db.$queryRaw<{ track: string; total: bigint; solved: bigint }[]>`
+      SELECT p."sqlSpec"->>'track' AS track, COUNT(*) AS total, COUNT(ps."id") AS solved
+      FROM "Problem" p
+      LEFT JOIN "ProblemSolved" ps ON ps."problemId" = p."id" AND ps."userId" = ${userId}
+      WHERE p."kind" = 'SQL'
+      GROUP BY 1`,
   ]);
 
   const total = Object.fromEntries(Object.values(Difficulty).map((d) => [d, 0])) as Record<Difficulty, number>;
   totalsByDifficulty.forEach((t) => (total[t.difficulty] = t._count._all));
   const solvedBy = Object.fromEntries(Object.values(Difficulty).map((d) => [d, 0])) as Record<Difficulty, number>;
-  solved.forEach((s) => solvedBy[s.problem.difficulty]++);
+  solved.filter((s) => s.problem.kind === ProblemKind.CODE).forEach((s) => solvedBy[s.problem.difficulty]++);
+  const codeSolved = solved.filter((s) => s.problem.kind === ProblemKind.CODE).length;
+
+  const sqlProgress = { lesson: { solved: 0, total: 0 }, challenge: { solved: 0, total: 0 } };
+  for (const row of sqlRows) {
+    const track = row.track === "challenge" ? "challenge" : "lesson";
+    sqlProgress[track].total = Number(row.total);
+    sqlProgress[track].solved = Number(row.solved);
+  }
 
   const heatmap = daily.map((d) => ({ date: dayKey(new Date(d.day)), count: Number(d.count) }));
 
   return {
     belt: beltFor(solved.length),
-    solved: { total: solved.length, byDifficulty: solvedBy },
+    // Belts count everything solved; the difficulty breakdown is for the code catalog.
+    solved: { total: codeSolved, byDifficulty: solvedBy },
+    sql: sqlProgress,
     problems: { total: Object.values(total).reduce((a, b) => a + b, 0), byDifficulty: total },
     submissions: {
       total: submissionCount,

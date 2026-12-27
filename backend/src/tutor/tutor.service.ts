@@ -83,7 +83,7 @@ export async function runTutorTurn(req: TutorRequest, emit: (e: TutorEvent) => v
   const ctx = await loadTutorContext(userId, problemId);
   if (!ctx) throw new ApiError(StatusCodes.NOT_FOUND, "Problem not found");
 
-  const language = getLanguage(req.language ?? "")?.key ?? "PYTHON";
+  const language = ctx.isSql ? "SQL" : getLanguage(req.language ?? "")?.key ?? "PYTHON";
   const state = {
     solved: ctx.solved,
     failedSubmissions: ctx.failedSubmissions,
@@ -350,6 +350,16 @@ export async function getUsageReport() {
     limits.spentToday(),
   ]);
 
+  // Resolve ids to people and problems so the admin page is readable.
+  const userIds = [...new Set([...topUsers.map((u) => u.userId), ...flagged.map((f) => f.userId)])];
+  const problemIds = [...new Set(flagged.map((f) => f.problemId))];
+  const [users, problems] = await Promise.all([
+    db.user.findMany({ where: { id: { in: userIds } }, select: { id: true, name: true, email: true } }),
+    db.problem.findMany({ where: { id: { in: problemIds } }, select: { id: true, title: true, slug: true, kind: true } }),
+  ]);
+  const userById = new Map(users.map((u) => [u.id, { name: u.name, email: u.email }]));
+  const problemById = new Map(problems.map((p) => [p.id, { title: p.title, slug: p.slug, kind: p.kind }]));
+
   return {
     spentTodayUsd: spentToday,
     dailyBudgetUsd: config.tutor.globalDailyBudgetUsd,
@@ -360,7 +370,12 @@ export async function getUsageReport() {
       blocked: Number(d.blocked),
       cached: Number(d.cached),
     })),
-    topUsers: topUsers.map((u) => ({ userId: u.userId, replies: u._count._all, costUsd: u._sum.costUsd ?? 0 })),
-    flagged,
+    topUsers: topUsers.map((u) => ({
+      userId: u.userId,
+      user: userById.get(u.userId) ?? null,
+      replies: u._count._all,
+      costUsd: u._sum.costUsd ?? 0,
+    })),
+    flagged: flagged.map((f) => ({ ...f, user: userById.get(f.userId) ?? null, problem: problemById.get(f.problemId) ?? null })),
   };
 }

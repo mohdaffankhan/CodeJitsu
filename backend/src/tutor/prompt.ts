@@ -57,7 +57,7 @@ export function buildUserTurn(ctx: PromptContext): string {
 
   parts.push(
     `<problem>\nTitle: ${escapeTags(ctx.problem.title)} (${ctx.problem.difficulty})\n\n${escapeTags(
-      clip(ctx.problem.description, 4_000)
+      clip(ctx.problem.description, 6_000)
     )}\n\nConstraints:\n${ctx.problem.constraints.map((c) => `- ${escapeTags(c)}`).join("\n")}\n\nExamples:\n${escapeTags(
       clip(JSON.stringify(ctx.problem.examples, null, 1), 1_500)
     )}\n</problem>`
@@ -72,8 +72,8 @@ export function buildUserTurn(ctx: PromptContext): string {
   if (ctx.failingCase) {
     const f = ctx.failingCase;
     parts.push(
-      `<failing_case>\nInput: ${escapeTags(clip(f.input, 500))}\nExpected: ${escapeTags(clip(f.expected, 300))}\nGot: ${escapeTags(
-        clip(f.got ?? "(no output)", 300)
+      `<failing_case>\nInput: ${escapeTags(clip(f.input, 500))}\nExpected: ${escapeTags(clip(f.expected, 600))}\nGot: ${escapeTags(
+        clip(f.got ?? "(no output)", 600)
       )}${f.error ? `\nError: ${escapeTags(clip(f.error, 600))}` : ""}\n</failing_case>`
     );
   }

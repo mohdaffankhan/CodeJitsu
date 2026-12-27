@@ -16,6 +16,17 @@ import { PrismaClient, UserRole, Prisma } from "../src/generated/prisma";
 import { CODE_LANGUAGES, starterCode } from "../src/problems/codegen";
 import { inputLabels, Signature } from "../src/problems/signature";
 import { loadProblem, loadSolutions, loadTests, PROBLEMS_DIR } from "../scripts/problems";
+import {
+  databaseSetup,
+  loadSqlBuild,
+  loadSqlCatalog,
+  loadSqlProblem,
+  loadSqlSolution,
+  SQL_DATABASES,
+  SQL_DATABASES_DIR,
+  SQL_PROBLEMS_DIR,
+} from "../scripts/sql";
+import type { SqlSpec } from "../src/sql/shared/types";
 
 loadEnv();
 const db = new PrismaClient();
@@ -81,6 +92,84 @@ async function seedProblem(slug: string, position: number, adminId: string): Pro
   return true;
 }
 
+/** SQL problems start after the code catalog so the two position ranges never interleave. */
+const SQL_POSITION_BASE = 10_000;
+
+async function seedSqlProblem(
+  slug: string,
+  position: number,
+  chapter: { title: string; track: "lesson" | "challenge"; description?: string; index: number },
+  adminId: string
+): Promise<boolean> {
+  const built = loadSqlBuild(slug);
+  if (!built) {
+    console.warn(`  skip sql/${slug}: no build.json (run npm run sql:build)`);
+    return false;
+  }
+  const p = loadSqlProblem(slug);
+  const solution = loadSqlSolution(slug);
+  const schemaFile = p.database
+    ? path.join(SQL_DATABASES_DIR, p.database, "schema.sql")
+    : path.join(SQL_PROBLEMS_DIR, slug, "schema.sql");
+  const spec: SqlSpec = {
+    mode: p.mode,
+    ordered: p.ordered,
+    checks: p.checks,
+    database: p.database ?? null,
+    track: chapter.track,
+    chapter: chapter.title,
+    chapterIndex: chapter.index,
+    chapterDescription: chapter.description ?? null,
+    starter: p.starter ?? "-- Write your query below\n",
+    schema: fs.readFileSync(schemaFile, "utf8").trim(),
+    datasets: built.datasets,
+  };
+  const data = {
+    title: p.title,
+    slug,
+    position,
+    kind: "SQL" as const,
+    difficulty: p.difficulty,
+    tags: p.tags,
+    description: p.description,
+    constraints: [],
+    hints: p.hints,
+    editorial: p.editorial,
+    examples: [] as Prisma.InputJsonValue,
+    codeSnippets: { SQL: spec.starter },
+    referenceSolutions: { SQL: solution },
+    sqlSpec: spec as unknown as Prisma.InputJsonValue,
+  };
+  const existing = await db.problem.findUnique({ where: { slug }, select: { id: true } });
+  if (existing) await db.problem.update({ where: { id: existing.id }, data });
+  else await db.problem.create({ data: { ...data, userId: adminId } });
+  return true;
+}
+
+async function seedSql(adminId: string) {
+  for (const name of SQL_DATABASES) {
+    const meta = JSON.parse(fs.readFileSync(path.join(SQL_DATABASES_DIR, name, "meta.json"), "utf8"));
+    const row = { title: meta.title, description: meta.description, position: meta.position ?? 0, setup: databaseSetup(name, 0) };
+    await db.sqlDatabase.upsert({ where: { name }, update: row, create: { name, ...row } });
+  }
+  console.log(`SQL databases: ${SQL_DATABASES.length}`);
+
+  const catalog = loadSqlCatalog();
+  let seeded = 0;
+  let total = 0;
+  for (const [index, chapter] of catalog.chapters.entries()) {
+    for (const slug of chapter.problems) {
+      total++;
+      try {
+        if (await seedSqlProblem(slug, SQL_POSITION_BASE + total, { ...chapter, index }, adminId)) seeded++;
+      } catch (err) {
+        console.error(`  ✗ sql/${slug}: ${(err as Error).message}`);
+      }
+    }
+  }
+  console.log(`SQL problems: ${seeded}/${total} seeded`);
+}
+
 async function main() {
   const email = process.env.SEED_ADMIN_EMAIL ?? "admin@codejitsu.dev";
   const password = process.env.SEED_ADMIN_PASSWORD ?? "Admin123";
@@ -101,8 +190,14 @@ async function main() {
     }
   }
   console.log(`Problems: ${seeded}/${slugs.length} seeded`);
+  await seedSql(admin.id);
 
-  const playlists: PlaylistFile = JSON.parse(fs.readFileSync(path.join(PROBLEMS_DIR, "playlists.json"), "utf8"));
+  const playlists: PlaylistFile = [
+    ...JSON.parse(fs.readFileSync(path.join(PROBLEMS_DIR, "playlists.json"), "utf8")),
+    ...(fs.existsSync(path.join(SQL_PROBLEMS_DIR, "..", "playlists.json"))
+      ? JSON.parse(fs.readFileSync(path.join(SQL_PROBLEMS_DIR, "..", "playlists.json"), "utf8"))
+      : []),
+  ];
   for (const pl of playlists) {
     const rows = await db.problem.findMany({ where: { slug: { in: pl.problems } }, select: { id: true, slug: true } });
     const idBySlug = new Map(rows.map((r) => [r.slug, r.id]));

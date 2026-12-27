@@ -19,6 +19,10 @@ const envSchema = z.object({
   CODEBOX_AUTH_TOKEN: z.string().default(""),
   CODEBOX_POLL_TIMEOUT_MS: num(30_000),
 
+  // SQL lab judge: worker threads each running an in-process Postgres (PGlite)
+  SQL_JUDGE_WORKERS: z.coerce.number().int().min(1).max(8).default(2),
+  SQL_JUDGE_TIMEOUT_MS: num(3000),
+
   // Optional Redis; falls back to an in-process store when unset (dev/tests only)
   REDIS_URL: z.string().optional(),
 
@@ -69,6 +73,10 @@ export const config = Object.freeze({
     url: env.CODEBOX_URL.replace(/\/$/, ""),
     authToken: env.CODEBOX_AUTH_TOKEN,
     pollTimeoutMs: env.CODEBOX_POLL_TIMEOUT_MS,
+  },
+  sqlJudge: {
+    workers: env.SQL_JUDGE_WORKERS,
+    timeoutMs: env.SQL_JUDGE_TIMEOUT_MS,
   },
   redisUrl: env.REDIS_URL,
   llm: {

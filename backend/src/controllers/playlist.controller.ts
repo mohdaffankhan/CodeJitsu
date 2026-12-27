@@ -107,7 +107,7 @@ const getPlaylistById = asyncHandler(async (req: authRequest, res: Response) => 
       user: { select: { name: true } },
       problems: {
         orderBy: [{ position: "asc" }, { createdAt: "asc" }],
-        select: { problem: { select: { id: true, slug: true, title: true, difficulty: true, tags: true } } },
+        select: { problem: { select: { id: true, slug: true, title: true, difficulty: true, tags: true, kind: true } } },
       },
     },
   });

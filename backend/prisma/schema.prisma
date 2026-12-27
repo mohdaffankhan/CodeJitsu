@@ -26,6 +26,11 @@ enum Difficulty {
   HARD
 }
 
+enum ProblemKind {
+  CODE
+  SQL
+}
+
 enum SubmissionStatus {
   ACCEPTED
   WRONG_ANSWER
@@ -70,6 +75,8 @@ model Problem {
   codeSnippets       Json
   referenceSolutions Json
   signature          Json? // typed function signature; when set, code runs through a generated driver
+  kind               ProblemKind         @default(CODE)
+  sqlSpec            Json? // SQL lab problems: mode, checks and datasets (hidden ones never leave the server)
   solvedBy           ProblemSolved[] // Users who have solved this problem
   createdAt          DateTime            @default(now())
   updatedAt          DateTime            @updatedAt
@@ -79,6 +86,7 @@ model Problem {
 
   @@index([difficulty])
   @@index([position])
+  @@index([kind, position])
 }
 
 model TestCase {
@@ -195,4 +203,14 @@ model ProblemInPlaylist {
   createdAt  DateTime @default(now())
 
   @@unique([playlistId, problemId]) // ensure unique problems per playlist
+}
+
+/// Sample databases for the SQL playground (seeded from backend/sql/databases).
+model SqlDatabase {
+  name        String   @id
+  title       String
+  description String
+  position    Int      @default(0)
+  setup       String   @db.Text // schema + sample rows
+  updatedAt   DateTime @updatedAt
 }

@@ -9,7 +9,7 @@ import { handleZodError } from "../utils/handleZodError";
 import { assertAuthenticated } from "../utils/auth";
 import { validateProblemData, validateUpdatedData } from "../validations/problem.validation";
 import { getLanguage, verifyReferenceSolutions } from "../libs/codebox.lib";
-import { Prisma, SubmissionStatus } from "../generated/prisma";
+import { Prisma, ProblemKind, SubmissionStatus } from "../generated/prisma";
 import { config } from "../config/config";
 
 type IncomingTestCase = { input: unknown; output: unknown; isSample?: boolean };
@@ -87,6 +87,7 @@ const getProblemById = asyncHandler(async (req: authRequest, res: Response) => {
       ...publicProblemSelect,
       slug: true,
       position: true,
+      kind: true,
       signature: true,
       referenceSolutions: isAdmin,
       testCases: {
@@ -105,10 +106,10 @@ const getProblemById = asyncHandler(async (req: authRequest, res: Response) => {
     db.submission.count({ where: { problemId: problem.id, status: SubmissionStatus.ACCEPTED } }),
     problem.position === null
       ? null
-      : db.problem.findFirst({ where: { position: { lt: problem.position } }, orderBy: { position: "desc" }, select: { id: true, slug: true, title: true } }),
+      : db.problem.findFirst({ where: { kind: ProblemKind.CODE, position: { lt: problem.position } }, orderBy: { position: "desc" }, select: { id: true, slug: true, title: true } }),
     problem.position === null
       ? null
-      : db.problem.findFirst({ where: { position: { gt: problem.position } }, orderBy: { position: "asc" }, select: { id: true, slug: true, title: true } }),
+      : db.problem.findFirst({ where: { kind: ProblemKind.CODE, position: { gt: problem.position } }, orderBy: { position: "asc" }, select: { id: true, slug: true, title: true } }),
   ]);
 
   const unlockAfter = config.tutor.solutionUnlockFailedAttempts;
@@ -165,6 +166,7 @@ const getAllProblems = asyncHandler(async (req: authRequest, res: Response) => {
   const userId = assertAuthenticated(req);
   const [problems, totals, accepted, solved, attempted] = await Promise.all([
     db.problem.findMany({
+      where: { kind: ProblemKind.CODE }, // SQL problems live in the SQL lab
       select: { id: true, slug: true, title: true, difficulty: true, tags: true, position: true, createdAt: true },
       orderBy: [{ position: { sort: "asc", nulls: "last" } }, { createdAt: "asc" }],
     }),
@@ -201,6 +203,7 @@ const getAllProblemsSolvedByUser = asyncHandler(async (req: authRequest, res: Re
       title: true,
       difficulty: true,
       tags: true,
+      kind: true,
       solvedBy: { where: { userId }, select: { userId: true, solvedAt: true } },
     },
     orderBy: [{ position: { sort: "asc", nulls: "last" } }, { createdAt: "asc" }],
