@@ -1,0 +1,18 @@
+{
+  "title": "Packing List for Shipped Orders",
+  "difficulty": "MEDIUM",
+  "tags": [
+    "JOIN",
+    "Multiple Joins"
+  ],
+  "description": "Joins chain: each `JOIN ... ON` adds one more table to the rows built so far, so you can walk along foreign keys as far as you need.\n\n```sql\nFROM a\nJOIN b ON b.a_id = a.id\nJOIN c ON c.id = b.c_id\n```\n\nThe warehouse needs a readable list of what went out in orders that are currently in transit (`status = 'shipped'`). Each order line (a row of `order_items`) becomes one row with these columns:\n\n- `order_id`\n- `order_date`\n- `product` — the product's name\n- `category` — the name of the product's category\n- `quantity`\n\nOrder by `order_id`, then `product`.",
+  "hints": [
+    "You need four tables: `orders`, `order_items`, `products` and `categories`.",
+    "Follow the keys: `order_items.order_id` → `orders.id`, `order_items.product_id` → `products.id`, `products.category_id` → `categories.id`.",
+    "`products` and `categories` both have a `name` column, so alias them: `p.name AS product`, `cat.name AS category`."
+  ],
+  "editorial": "```sql\nSELECT o.id AS order_id,\n       o.order_date,\n       p.name AS product,\n       cat.name AS category,\n       oi.quantity\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.id\nJOIN products p ON p.id = oi.product_id\nJOIN categories cat ON cat.id = p.category_id\nWHERE o.status = 'shipped'\nORDER BY o.id, product;\n```\n\nEach join widens the row with one more table: an order becomes one row per line item, each line item gets its product, and each product gets its category. Every foreign key here is `NOT NULL`, so plain inner joins lose nothing.\n\n**Common mistake:** forgetting one `ON` condition (or writing `FROM a, b, c` without linking them). The database then pairs every row with every row of the other table, and the result explodes into thousands of nonsense combinations.",
+  "mode": "query",
+  "ordered": true,
+  "database": "shop"
+}

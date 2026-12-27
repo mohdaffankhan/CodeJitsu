@@ -1,0 +1,18 @@
+{
+  "title": "Longest Winning Streak",
+  "difficulty": "HARD",
+  "tags": [
+    "Gaps and Islands",
+    "Window Functions",
+    "LEFT JOIN"
+  ],
+  "description": "A chess club ranks members by their **longest winning streak**: the largest number of wins in a row in a player's own sequence of games, ordered by `played_at`. A loss or a draw ends a streak. A player never has two games with the same `played_at`.\n\nReturn **every player**, including those with no games or no wins (their streak is `0`):\n\n- `player_id`\n- `name`\n- `longest_streak`\n\nOrder by `longest_streak` descending, then `player_id`.",
+  "hints": [
+    "This is a *gaps and islands* problem: a streak is an island of consecutive `'W'` rows in each player's game sequence.",
+    "Compute two row numbers per player: one over all games, one over games with the same result, both ordered by `played_at`. Their difference is constant inside a run of identical results.",
+    "Group the wins by player and that difference to get streak lengths, take the `MAX` per player, and `LEFT JOIN` from `players` with `COALESCE(..., 0)`."
+  ],
+  "editorial": "Label runs of equal results with the difference of two row numbers, measure the winning runs, and keep each player's longest:\n\n```sql\nWITH labelled AS (\n  SELECT player_id, result,\n         ROW_NUMBER() OVER (PARTITION BY player_id ORDER BY played_at)\n       - ROW_NUMBER() OVER (PARTITION BY player_id, result ORDER BY played_at) AS run_id\n  FROM games\n), streaks AS (\n  SELECT player_id, COUNT(*) AS len\n  FROM labelled\n  WHERE result = 'W'\n  GROUP BY player_id, run_id\n)\nSELECT p.id AS player_id, p.name, COALESCE(MAX(s.len), 0) AS longest_streak\nFROM players p\nLEFT JOIN streaks s ON s.player_id = p.id\nGROUP BY p.id, p.name\nORDER BY longest_streak DESC, player_id;\n```\n\n**Why it works:** inside a run of consecutive wins, both row numbers grow by one per game, so their difference stays the same; any loss or draw in between advances only the first one and changes the difference for the next run of wins. Grouping the wins by `(player_id, run_id)` therefore gives one group per streak, and `COUNT(*)` its length. Starting from `players` with a `LEFT JOIN` keeps players without games or without wins, and `COALESCE` turns their missing maximum into 0.\n\n**Common mistakes:**\n\n- Ordering by `id` instead of `played_at`: ids were not assigned in time order.\n- Counting total wins instead of consecutive wins.\n- Treating only losses as streak breakers: draws break streaks too.\n- Starting from `games` and losing players who never won (or never played).\n\n**Alternative:** flag every non-win with 1, take a running `SUM` of the flag per player ordered by `played_at` as the run id (it only increases at a non-win), and count wins per run id. This is the same \"running sum as a group id\" trick used for sessionization.",
+  "mode": "query",
+  "ordered": true
+}

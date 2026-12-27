@@ -1,0 +1,17 @@
+{
+  "title": "Out-Earning the Boss",
+  "difficulty": "EASY",
+  "tags": [
+    "Self Join"
+  ],
+  "description": "In `employees`, `manager_id` points at another row of the same table. HR wants to find everyone who is paid **strictly more** than their direct manager.\n\nReturn these columns:\n\n- `employee` — the employee's first and last name separated by a space\n- `salary` — the employee's salary\n- `manager` — the manager's first and last name separated by a space\n- `manager_salary`\n\nEmployees without a manager are ignored. Order by `employee`.",
+  "hints": [
+    "You need two copies of `employees` in the same query: one for the employee and one for the manager.",
+    "Join with different aliases: `FROM employees e JOIN employees m ON m.id = e.manager_id`.",
+    "Then compare `e.salary` with `m.salary`; \"strictly more\" means `>`."
+  ],
+  "editorial": "Join the table to itself so every employee row sits next to their manager's row:\n\n```sql\nSELECT e.first_name || ' ' || e.last_name AS employee,\n       e.salary,\n       m.first_name || ' ' || m.last_name AS manager,\n       m.salary AS manager_salary\nFROM employees e\nJOIN employees m ON m.id = e.manager_id\nWHERE e.salary > m.salary\nORDER BY employee;\n```\n\nThe aliases `e` and `m` make the two copies distinct, and `m.id = e.manager_id` pairs each employee with their manager. An inner join drops the CEO automatically, because their `manager_id` is `NULL` and matches nothing.\n\n**Common mistake:** writing the join condition backwards (`e.id = m.manager_id`), which pairs each manager with their *reports* and answers a different question. Read the condition aloud: \"the manager is the row whose id is my `manager_id`\".",
+  "mode": "query",
+  "ordered": true,
+  "database": "company"
+}

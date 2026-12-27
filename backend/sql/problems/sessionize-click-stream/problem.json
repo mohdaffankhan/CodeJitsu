@@ -1,0 +1,19 @@
+{
+  "title": "Sessionize a Click Stream",
+  "difficulty": "HARD",
+  "tags": [
+    "Window Functions",
+    "LAG",
+    "Running Total",
+    "Sessionization"
+  ],
+  "description": "Web analytics groups clicks into **sessions**. For each user, clicks are taken in `clicked_at` order:\n\n- the user's first click starts a session;\n- a click that comes **30 minutes or more** after the same user's previous click starts a new session;\n- otherwise the click belongs to the current session.\n\nA session's duration is the time between its first and its last click (a single-click session lasts 0 minutes).\n\nFor every user who has clicks, return:\n\n- `user_id`\n- `sessions` — how many sessions they had\n- `longest_session_minutes` — the duration of their longest session in minutes, **rounded to 2 decimals**\n\nOrder by `user_id`.",
+  "hints": [
+    "`LAG(clicked_at) OVER (PARTITION BY user_id ORDER BY clicked_at)` gives the previous click. Flag a click with 1 when it starts a session (no previous click, or a gap of at least `INTERVAL '30 minutes'`), else 0.",
+    "A running `SUM` of that flag, in the same window order, numbers the sessions 1, 2, 3, … per user.",
+    "Group by user and session number to get each session's `MAX(clicked_at) - MIN(clicked_at)`, then group again per user. `EXTRACT(EPOCH FROM interval) / 60` converts to minutes."
+  ],
+  "editorial": "Flag session starts with `LAG`, turn the flags into session numbers with a running sum, then aggregate twice:\n\n```sql\nWITH flagged AS (\n  SELECT user_id, clicked_at,\n         CASE\n           WHEN LAG(clicked_at) OVER w IS NULL\n             OR clicked_at - LAG(clicked_at) OVER w >= INTERVAL '30 minutes'\n           THEN 1 ELSE 0\n         END AS new_session\n  FROM clicks\n  WINDOW w AS (PARTITION BY user_id ORDER BY clicked_at)\n), numbered AS (\n  SELECT user_id, clicked_at,\n         SUM(new_session) OVER (PARTITION BY user_id ORDER BY clicked_at\n                                ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS session_no\n  FROM flagged\n), sessions AS (\n  SELECT user_id, session_no,\n         EXTRACT(EPOCH FROM MAX(clicked_at) - MIN(clicked_at)) / 60 AS minutes\n  FROM numbered\n  GROUP BY user_id, session_no\n)\nSELECT user_id,\n       COUNT(*) AS sessions,\n       ROUND(MAX(minutes)::numeric, 2) AS longest_session_minutes\nFROM sessions\nGROUP BY user_id\nORDER BY user_id;\n```\n\n**Why it works:** this is the standard *sessionization* pattern. `LAG` compares each click with the previous one of the same user, producing a 1 exactly where a session begins. The running sum of those 1s increases by one at each session start, so it is a session id that is constant within a session. From there, sessions are ordinary groups.\n\n**Common mistakes:**\n\n- Using `>` instead of `>=`: a gap of exactly 30 minutes must start a new session.\n- Comparing each click with the *session's first* click instead of the *previous* click: a session can last much longer than 30 minutes as long as no gap reaches 30 minutes.\n- Forgetting `PARTITION BY user_id` so one user's clicks are compared with another's.\n\n**Note:** the number of sessions alone could be computed as `COUNT(*) FILTER (WHERE new_session = 1)`; the session id is needed for per-session measures like duration.",
+  "mode": "query",
+  "ordered": true
+}

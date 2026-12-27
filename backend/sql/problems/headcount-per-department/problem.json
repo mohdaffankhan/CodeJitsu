@@ -1,0 +1,17 @@
+{
+  "title": "Headcount per Department",
+  "difficulty": "EASY",
+  "tags": [
+    "GROUP BY"
+  ],
+  "description": "`GROUP BY` splits the rows into groups that share a value, and the aggregates are then computed **once per group**. Every non-aggregated column in the `SELECT` must appear in `GROUP BY`:\n\n```sql\nSELECT status, COUNT(*) AS orders FROM orders GROUP BY status;\n```\n\nFor each `department_id` in `employees`, return:\n\n- `department_id`\n- `headcount` — the number of employees\n- `avg_salary` — their average salary, rounded to **2 decimals**\n\nEmployees without a department (`department_id` is `NULL`) form **one group of their own**, shown with a `NULL` `department_id`.",
+  "hints": [
+    "Add `GROUP BY department_id` after `FROM employees`.",
+    "`COUNT(*)` and `ROUND(AVG(salary), 2)` are computed per group.",
+    "`GROUP BY` already puts all `NULL`s together in one group — no special handling needed."
+  ],
+  "editorial": "```sql\nSELECT department_id,\n       COUNT(*) AS headcount,\n       ROUND(AVG(salary), 2) AS avg_salary\nFROM employees\nGROUP BY department_id;\n```\n\nAlthough `NULL = NULL` is not true in a `WHERE`, `GROUP BY` treats all `NULL`s as one group, so unassigned staff get their own row. A common mistake is `COUNT(department_id)`: it skips `NULL`s and would report 0 for that group instead of its real size.",
+  "mode": "query",
+  "ordered": false,
+  "database": "company"
+}

@@ -1,0 +1,19 @@
+{
+  "title": "Revenue Share by Category",
+  "difficulty": "MEDIUM",
+  "tags": [
+    "Window Functions",
+    "GROUP BY",
+    "ROUND"
+  ],
+  "description": "Which categories bring in the money? Using **delivered** orders only, compute each product category's revenue and its share of the total delivered revenue.\n\nRevenue is `quantity * unit_price` summed over order lines. A product counts towards its own category (`products.category_id`); do not roll subcategories up into their parents.\n\nReturn these columns:\n\n- `category` — the category's name\n- `revenue` — the category's delivered revenue\n- `share_pct` — `100 * revenue / total delivered revenue`, rounded to **1 decimal place**\n\nOnly include categories with delivered revenue. Order by `revenue` from highest to lowest, then by `category`.",
+  "hints": [
+    "First get one row per category with `SUM(oi.quantity * oi.unit_price)`, joining `orders`, `order_items`, `products` and `categories`.",
+    "The grand total is the sum of those per-category sums. A window over the grouped rows gives it on every row: `SUM(SUM(...)) OVER ()`.",
+    "Multiply by `100` before dividing, then `ROUND(..., 1)`. Revenue is `numeric`, so there is no integer division to worry about."
+  ],
+  "editorial": "Group to get one row per category, then use an empty window to see the grand total on every row:\n\n```sql\nSELECT cat.name AS category,\n       SUM(oi.quantity * oi.unit_price) AS revenue,\n       ROUND(100 * SUM(oi.quantity * oi.unit_price) / SUM(SUM(oi.quantity * oi.unit_price)) OVER (), 1) AS share_pct\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.id\nJOIN products p ON p.id = oi.product_id\nJOIN categories cat ON cat.id = p.category_id\nWHERE o.status = 'delivered'\nGROUP BY cat.id, cat.name\nORDER BY revenue DESC, category;\n```\n\nWindow functions run *after* `GROUP BY`, so inside `SUM(...) OVER ()` the rows are already one per category. `OVER ()` with no partition means \"all rows of the result\", so the window sum is the total delivered revenue, repeated on each row.\n\nSplitting it into a CTE first (`WITH cat AS (... GROUP BY ...) SELECT ..., ROUND(100 * revenue / SUM(revenue) OVER (), 1) FROM cat`) reads a little easier and is just as good.\n\n**Alternative:** compute the total in a scalar subquery: `100 * SUM(...) / (SELECT SUM(quantity * unit_price) FROM order_items JOIN orders ... WHERE status = 'delivered')`. It works, but repeats the filtering logic, and the two copies can drift apart.\n\n**Common mistake:** forgetting the `status = 'delivered'` filter in one of two places when the total is computed separately, so the shares no longer add up to about 100.",
+  "mode": "query",
+  "ordered": true,
+  "database": "shop"
+}

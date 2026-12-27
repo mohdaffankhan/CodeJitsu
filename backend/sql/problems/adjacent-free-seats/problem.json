@@ -1,0 +1,18 @@
+{
+  "title": "Adjacent Free Seats",
+  "difficulty": "MEDIUM",
+  "tags": [
+    "Self Join",
+    "EXISTS",
+    "Window Functions"
+  ],
+  "description": "A cinema row is stored in `seats`, one row per seat with a numeric `seat_id` and an `is_free` flag. Friends want to sit together, so the booking page should highlight free seats that are **next to another free seat**.\n\nTwo seats are neighbours only when their ids differ by exactly 1. Some ids are missing (an aisle or a removed seat), and seats on either side of a missing id are **not** neighbours.\n\nReturn one column, `seat_id`, for every free seat that has at least one free neighbour. Order by `seat_id`.",
+  "hints": [
+    "For each free seat, you need to know whether seat `seat_id - 1` or seat `seat_id + 1` exists and is free.",
+    "`EXISTS (SELECT 1 FROM seats n WHERE n.is_free AND n.seat_id IN (s.seat_id - 1, s.seat_id + 1))` asks exactly that.",
+    "`LAG`/`LEAD` look at the previous and next *rows*, which are not neighbours across a missing id. If you use them, also check that the id differs by exactly 1."
+  ],
+  "editorial": "Keep each free seat for which a free seat exists one position to the left or right:\n\n```sql\nSELECT s.seat_id\nFROM seats s\nWHERE s.is_free\n  AND EXISTS (\n    SELECT 1\n    FROM seats n\n    WHERE n.is_free\n      AND n.seat_id IN (s.seat_id - 1, s.seat_id + 1)\n  )\nORDER BY s.seat_id;\n```\n\nThe `EXISTS` subquery looks up the two possible neighbours by id. A missing id simply finds nothing, so seats beside an aisle are handled for free. Using `EXISTS` (rather than a join) also guarantees each seat is returned once, even when it has free neighbours on both sides.\n\n**Alternative:** a self join `JOIN seats n ON ABS(n.seat_id - s.seat_id) = 1 AND n.is_free`, which needs `DISTINCT` because a seat in the middle of a free block matches twice.\n\n**Common mistake:** `LEAD(is_free) OVER (ORDER BY seat_id)`. Across a gap, the \"next row\" is the seat on the far side of the aisle, so two seats that are not neighbours look adjacent.",
+  "mode": "query",
+  "ordered": true
+}

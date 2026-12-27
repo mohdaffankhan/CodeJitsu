@@ -1,0 +1,20 @@
+{
+  "title": "Order Value Histogram",
+  "difficulty": "HARD",
+  "tags": [
+    "generate_series",
+    "LEFT JOIN",
+    "Aggregation",
+    "Bucketing"
+  ],
+  "description": "How big are our orders in dollars? The value of an order is the sum of `quantity * unit_price` over its line items. Every order counts, whatever its status; orders without line items are ignored.\n\nBuild a histogram with **$1000-wide buckets**: `[0, 1000)`, `[1000, 2000)`, `[2000, 3000)`, … up to and including the bucket that contains the most valuable order. An order worth exactly 1000.00 belongs to `[1000, 2000)`.\n\nReturn one row per bucket:\n\n- `from_value` — the bucket's lower bound (0, 1000, 2000, …), included\n- `to_value` — the upper bound (1000, 2000, 3000, …), excluded\n- `orders` — how many orders fall in the bucket\n\nBuckets that contain no orders **must still appear with 0**.\n\nOrder by `from_value`.",
+  "hints": [
+    "First compute each order's value with `SUM(quantity * unit_price) ... GROUP BY order_id`.",
+    "The rows of a histogram should come from the buckets, not from the data. `generate_series(0, last_start, 1000)` produces every bucket start, where `last_start = FLOOR(max_value / 1000) * 1000`.",
+    "`LEFT JOIN` the order values onto the buckets with `value >= from_value AND value < to_value` and count a column from the orders side, so empty buckets give 0."
+  ],
+  "editorial": "Compute order values, generate every bucket with `generate_series`, and left-join the orders into them:\n\n```sql\nWITH totals AS (\n  SELECT order_id, SUM(quantity * unit_price) AS value\n  FROM order_items\n  GROUP BY order_id\n), buckets AS (\n  SELECT g AS from_value, g + 1000 AS to_value\n  FROM generate_series(0, (SELECT FLOOR(MAX(value) / 1000) * 1000 FROM totals)::int, 1000) AS g\n)\nSELECT b.from_value, b.to_value, COUNT(t.order_id) AS orders\nFROM buckets b\nLEFT JOIN totals t ON t.value >= b.from_value AND t.value < b.to_value\nGROUP BY b.from_value, b.to_value\nORDER BY b.from_value;\n```\n\n**Why it works:** the histogram's rows come from `generate_series`, so every bucket exists even when no order falls into it. The series stops at the start of the bucket holding the maximum value. The `LEFT JOIN` attaches the matching orders and `COUNT(t.order_id)` counts only real matches, so empty buckets report 0. Half-open ranges (`>=` and `<`) put boundary values like 1000.00 in exactly one bucket.\n\n**Common mistakes:**\n\n- Grouping by `FLOOR(value / 1000)` directly: the counts are right, but empty buckets vanish.\n- `COUNT(*)` after the `LEFT JOIN` reports 1 for an empty bucket.\n- `BETWEEN from_value AND to_value` is inclusive on both ends and counts a 1000.00 order twice.\n\n**Alternative:** aggregate `FLOOR(value / 1000)` per order first and `RIGHT JOIN` that onto `generate_series(0, max_bucket)` with `COALESCE(count, 0)`. Postgres' `width_bucket()` is another way to assign bucket numbers.",
+  "mode": "query",
+  "ordered": true,
+  "database": "shop"
+}

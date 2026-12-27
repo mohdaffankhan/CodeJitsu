@@ -1,0 +1,17 @@
+{
+  "title": "Just the Names and Prices",
+  "difficulty": "EASY",
+  "tags": [
+    "SELECT",
+    "Columns"
+  ],
+  "description": "`SELECT *` grabs every column, but most of the time you only need a few. List the columns you want after `SELECT`, separated by commas, and the result will contain exactly those columns in that order:\n\n```sql\nSELECT name, country FROM customers;\n```\n\nThe store manager is printing a simple price sheet. From the `products` table, return only two columns: `name` and `price`, for every product.",
+  "hints": [
+    "Replace the `*` with a comma-separated list of column names.",
+    "`SELECT name, price FROM ...` — which table holds the products?"
+  ],
+  "editorial": "```sql\nSELECT name, price FROM products;\n```\n\nNaming columns explicitly makes the result smaller and makes your query robust: if someone adds a column to `products` later, your output does not change. A common mistake is keeping `SELECT *` \"just in case\" — the grader compares column names, so extra columns like `id` or `stock` make the answer wrong.",
+  "mode": "query",
+  "ordered": false,
+  "database": "shop"
+}

@@ -1,0 +1,10 @@
+{
+  "title": "Three-Day Login Streaks",
+  "difficulty": "HARD",
+  "tags": ["Gaps and Islands", "Window Functions"],
+  "description": "The `logins` table records every time a user signed in (several logins on the same day are possible).\n\nFind every user who logged in on **at least 3 consecutive calendar days** at some point.\n\nReturn a single column `user_id`, each user once, ordered by `user_id`.",
+  "hints": ["Multiple logins on one day count once — deduplicate first.", "Number each user's distinct days with `ROW_NUMBER()`. For consecutive days, `login_date - row_number` stays constant.", "Group by user and that constant (the \"island\"), then keep islands with `COUNT(*) >= 3`."],
+  "editorial": "This is the classic **gaps and islands** pattern.\n\n```sql\nWITH days AS (\n  SELECT DISTINCT user_id, login_date FROM logins\n), islands AS (\n  SELECT user_id,\n         login_date - (ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY login_date))::int AS island\n  FROM days\n)\nSELECT DISTINCT user_id\nFROM islands\nGROUP BY user_id, island\nHAVING COUNT(*) >= 3\nORDER BY user_id;\n```\n\nWithin a run of consecutive days, the date and the row number both go up by one, so their difference is the same for the whole run. A gap changes the difference and starts a new island. Deduplicating first matters: two logins on one day would otherwise break the pattern.",
+  "mode": "query",
+  "ordered": true
+}

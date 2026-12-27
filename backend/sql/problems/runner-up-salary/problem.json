@@ -1,0 +1,18 @@
+{
+  "title": "Runner-Up Salary",
+  "difficulty": "MEDIUM",
+  "tags": [
+    "Subquery",
+    "DISTINCT",
+    "NULL Handling"
+  ],
+  "description": "The compensation team wants to know the **second-highest distinct salary** in the `payroll` table.\n\n\"Distinct\" matters: if three people share the top salary, the runner-up is the next *different* amount below it.\n\nReturn exactly **one row** with one column:\n\n- `second_highest_salary`\n\nIf there is no second distinct salary (everyone earns the same, or the table is empty), the row must still be there with `second_highest_salary` set to `NULL`.",
+  "hints": [
+    "First get the distinct salaries in descending order; the one you want is the second.",
+    "`ORDER BY salary DESC LIMIT 1 OFFSET 1` skips the top value, but it returns *zero rows* when there is no second value.",
+    "Wrap the query in a scalar subquery, `SELECT (SELECT ...) AS second_highest_salary`: a scalar subquery that finds nothing becomes `NULL`, and the outer `SELECT` always produces one row."
+  ],
+  "editorial": "Pick the second value from the distinct salaries, and wrap it so the answer is always one row:\n\n```sql\nSELECT (\n  SELECT DISTINCT salary\n  FROM payroll\n  ORDER BY salary DESC\n  LIMIT 1 OFFSET 1\n) AS second_highest_salary;\n```\n\n`DISTINCT` removes tied amounts, so `OFFSET 1` skips the top *amount* rather than the top *person*. On its own, the inner query returns no rows when there is no second amount. Used as a scalar subquery inside an outer `SELECT` with no `FROM`, an empty result turns into `NULL`, and the outer query always returns exactly one row.\n\n**Alternative:** `SELECT MAX(salary) AS second_highest_salary FROM payroll WHERE salary < (SELECT MAX(salary) FROM payroll)`. An aggregate without `GROUP BY` always returns one row, and `MAX` over zero rows is `NULL`, so it handles the edge cases too.\n\n**Common mistakes:** forgetting `DISTINCT` (you get the top salary again when it is tied), and returning zero rows instead of a `NULL` row when there is no runner-up.",
+  "mode": "query",
+  "ordered": false
+}

@@ -1,0 +1,25 @@
+{
+  "title": "Project Staffing Summary",
+  "difficulty": "MEDIUM",
+  "tags": [
+    "LEFT JOIN",
+    "GROUP BY",
+    "COALESCE"
+  ],
+  "description": "The PMO wants a staffing overview of **every** project, including projects nobody has been assigned to yet.\n\nReturn these columns:\n\n- `project` — the project's name\n- `headcount` — how many employees are assigned to it\n- `total_hours` — the sum of their assigned `hours`\n\nProjects with no assignments must still appear, with `headcount` = `0` and `total_hours` = `0` (not `NULL`). Order by `project`.",
+  "hints": [
+    "Start from `projects` so that every project is kept, and `LEFT JOIN assignments`.",
+    "`COUNT(a.employee_id)` counts only matched rows, so it gives `0` for an unstaffed project. `COUNT(*)` would give `1`.",
+    "`SUM(a.hours)` is `NULL` when there are no matches. Wrap it: `COALESCE(SUM(a.hours), 0)`."
+  ],
+  "editorial": "Keep every project with a left join, then aggregate carefully:\n\n```sql\nSELECT p.name AS project,\n       COUNT(a.employee_id) AS headcount,\n       COALESCE(SUM(a.hours), 0) AS total_hours\nFROM projects p\nLEFT JOIN assignments a ON a.project_id = p.id\nGROUP BY p.id, p.name\nORDER BY project;\n```\n\nFor a project with no assignments, the left join produces one row whose `assignments` columns are all `NULL`. `COUNT(a.employee_id)` skips `NULL`s and returns `0`, while `COUNT(*)` would count that padding row and wrongly report `1`. `SUM` over only `NULL`s is `NULL`, so `COALESCE` turns it into `0`.\n\n**Common mistakes:**\n\n- Using an inner `JOIN`, which drops unstaffed projects entirely.\n- `COUNT(*)` instead of counting a column from the right-hand table.\n- Adding a filter on `assignments` (say, `WHERE a.role = 'Lead'`) in `WHERE`: that throws away the `NULL` rows and turns the left join back into an inner join. Such filters belong in the `ON` clause.",
+  "mode": "query",
+  "ordered": true,
+  "database": "company",
+  "seeds": [
+    7,
+    0,
+    18,
+    26
+  ]
+}

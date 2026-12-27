@@ -1,0 +1,20 @@
+{
+  "title": "Back-to-Back Monthly Buyers",
+  "difficulty": "HARD",
+  "tags": [
+    "Dates",
+    "Self Join",
+    "EXISTS",
+    "date_trunc"
+  ],
+  "description": "Marketing wants to reward loyal customers: those who placed orders in **two consecutive calendar months** at least once (for example March and April 2024, or December 2024 and January 2025).\n\nOnly orders whose `status` is not `'cancelled'` count. Two orders in the same month do not count as consecutive months, and the gap between the order dates does not matter: an order on 31 January followed by one on 1 February qualifies, an order on 31 January followed by one on 1 March does not.\n\nReturn `customer_id` and `name` for each qualifying customer, once, ordered by `customer_id`.",
+  "hints": [
+    "Reduce every order to the month it falls in: `date_trunc('month', order_date)`. Keep one row per customer and month.",
+    "Two months are consecutive when one equals the other plus `INTERVAL '1 month'`. That handles the year change, unlike comparing `EXTRACT(MONTH ...)` numbers.",
+    "Self-join the customer-month list (or use `EXISTS` / `LAG`) to find a month whose next month is also present."
+  ],
+  "editorial": "Collapse orders to distinct customer-months, then look for a month whose following month is also there:\n\n```sql\nWITH months AS (\n  SELECT DISTINCT customer_id, date_trunc('month', order_date)::date AS month\n  FROM orders\n  WHERE status <> 'cancelled'\n)\nSELECT c.id AS customer_id, c.name\nFROM customers c\nWHERE EXISTS (\n  SELECT 1\n  FROM months a\n  JOIN months b ON b.customer_id = a.customer_id\n               AND b.month = a.month + INTERVAL '1 month'\n  WHERE a.customer_id = c.id\n)\nORDER BY customer_id;\n```\n\n**Why it works:** `date_trunc('month', ...)` maps every date to the first day of its month, so \"consecutive months\" becomes \"one month start equals the other plus one month\". Interval arithmetic rolls December over into January of the next year correctly. `EXISTS` returns each customer at most once no matter how many qualifying pairs they have.\n\n**Common mistakes:**\n\n- Comparing `EXTRACT(MONTH FROM order_date)` values ignores the year (March 2024 and April 2025 look consecutive) and misses December to January.\n- Checking that two orders are at most ~31 days apart: 31 January and 1 March are 29 days apart in a leap year, but February is skipped.\n- Forgetting to drop cancelled orders.\n\n**Alternative:** with `LAG(month) OVER (PARTITION BY customer_id ORDER BY month)` on the distinct months, a customer qualifies when some row has `lag = month - INTERVAL '1 month'`.",
+  "mode": "query",
+  "ordered": true,
+  "database": "shop"
+}

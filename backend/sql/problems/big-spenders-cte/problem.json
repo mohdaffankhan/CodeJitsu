@@ -1,0 +1,19 @@
+{
+  "title": "Big Spenders",
+  "difficulty": "MEDIUM",
+  "tags": [
+    "CTE",
+    "WITH",
+    "Aggregation"
+  ],
+  "description": "A **common table expression** (CTE) names a query so later parts can use it like a table. Several can be chained, each building on the previous ones:\n\n```sql\nWITH step_one AS (\n  SELECT ...\n),\nstep_two AS (\n  SELECT ... FROM step_one\n)\nSELECT ... FROM step_two;\n```\n\nCTEs turn one tangled query into small readable steps.\n\nFind the customers whose **total spending** is above the average total spending of customers who bought something.\n\n- A customer's total spending is the sum of `quantity * unit_price` over the lines of **all their orders that are not cancelled**.\n- The average is taken over customers who have at least one non-cancelled order (customers without such orders are left out entirely).\n- Keep customers whose total is **strictly greater** than that average.\n\nColumns: `customer` (the customer's name) and `total_spent`. Order by `total_spent` from highest to lowest, then `customer`.",
+  "hints": [
+    "Step 1: a CTE with one row per customer and their total, from `orders` joined to `order_items`, skipping `status = 'cancelled'`.",
+    "Step 2: the average of the totals from step 1. `SELECT AVG(total) FROM step_one` can be its own CTE or a scalar subquery.",
+    "Finally join step 1 to `customers` for the name and keep the rows above the average."
+  ],
+  "editorial": "```sql\nWITH order_totals AS (\n  SELECT o.customer_id, SUM(oi.quantity * oi.unit_price) AS total\n  FROM orders o\n  JOIN order_items oi ON oi.order_id = o.id\n  WHERE o.status <> 'cancelled'\n  GROUP BY o.customer_id\n),\naverage AS (\n  SELECT AVG(total) AS avg_total FROM order_totals\n)\nSELECT c.name AS customer, t.total AS total_spent\nFROM order_totals t\nJOIN customers c ON c.id = t.customer_id\nCROSS JOIN average a\nWHERE t.total > a.avg_total\nORDER BY total_spent DESC, customer;\n```\n\n`order_totals` reduces the order lines to one number per customer. `average` is a one-row table, so `CROSS JOIN` simply attaches that number to every customer row. Each step can be run and checked on its own, which is the real benefit of CTEs.\n\n**Common mistake:** averaging the order lines (`AVG(quantity * unit_price)` over `order_items`) instead of the per-customer totals. That is the average *line*, a much smaller number, and almost every buyer would clear it.",
+  "mode": "query",
+  "ordered": true,
+  "database": "shop"
+}

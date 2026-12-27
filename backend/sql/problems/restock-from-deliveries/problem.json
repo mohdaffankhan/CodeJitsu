@@ -1,0 +1,21 @@
+{
+  "title": "Restock from Deliveries",
+  "difficulty": "MEDIUM",
+  "tags": [
+    "Upsert",
+    "INSERT ... ON CONFLICT",
+    "Aggregation"
+  ],
+  "description": "Today's `deliveries` have arrived and the `inventory` must be updated:\n\n- for a `sku` already in `inventory`, add the delivered units to its `qty` (keep its existing `name`);\n- for a `sku` that is not in `inventory` yet, add a new row with the delivered `name` and units.\n\nThe same `sku` can appear in **several deliveries**; all of them count.\n\nWrite the statement(s) that update `inventory`. You are graded on the final contents of `inventory`; `deliveries` can be left as it is.",
+  "hints": [
+    "This is an *upsert*: `INSERT ... ON CONFLICT (sku) DO UPDATE SET ...` inserts new skus and updates existing ones in one statement. Inside `DO UPDATE`, `EXCLUDED` is the row you tried to insert.",
+    "`SET qty = inventory.qty + EXCLUDED.qty` adds to the stock instead of overwriting it.",
+    "Postgres refuses to update the same row twice in one `INSERT ... ON CONFLICT`. Aggregate the deliveries per sku (`GROUP BY sku, name` with `SUM(qty)`) before inserting."
+  ],
+  "editorial": "Sum the deliveries per sku first, then upsert the totals:\n\n```sql\nINSERT INTO inventory (sku, name, qty)\nSELECT sku, name, SUM(qty)\nFROM deliveries\nGROUP BY sku, name\nON CONFLICT (sku) DO UPDATE\nSET qty = inventory.qty + EXCLUDED.qty;\n```\n\n**Why it works:** the `SELECT` produces one row per sku with the total delivered. Rows whose `sku` already exists hit the primary key and take the `DO UPDATE` branch, where `inventory.qty` is the current stock and `EXCLUDED.qty` the delivered total. All other rows are inserted. The existing name is kept because `SET` only touches `qty`.\n\n**Common mistakes:**\n\n- Upserting straight from `deliveries`: when a sku arrives twice, Postgres raises *\"ON CONFLICT DO UPDATE command cannot affect row a second time\"*.\n- `SET qty = EXCLUDED.qty` replaces the stock with the delivery instead of adding to it.\n- `ON CONFLICT DO NOTHING` silently ignores deliveries for existing skus.\n\n**Alternative:** two statements: an `UPDATE inventory i SET qty = i.qty + d.total FROM (SELECT sku, SUM(qty) AS total FROM deliveries GROUP BY sku) d WHERE d.sku = i.sku`, followed by an `INSERT ... SELECT` of the skus that are `NOT EXISTS` in inventory. Postgres 15+ also offers `MERGE`.",
+  "mode": "mutation",
+  "ordered": false,
+  "checks": [
+    "SELECT sku, name, qty FROM inventory ORDER BY sku"
+  ]
+}

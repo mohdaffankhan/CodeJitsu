@@ -1,0 +1,19 @@
+{
+  "title": "Managers With Three or More Reports",
+  "difficulty": "MEDIUM",
+  "tags": [
+    "Self Join",
+    "GROUP BY",
+    "HAVING"
+  ],
+  "description": "Leadership is reviewing span of control. Find every manager who has **at least 3 direct reports** (people whose `manager_id` is that manager's id; reports of reports do not count).\n\nReturn these columns:\n\n- `manager_id`\n- `manager` — the manager's first and last name separated by a space\n- `direct_reports` — how many people report directly to them\n\nOrder by `direct_reports` from highest to lowest, then by `manager_id`.",
+  "hints": [
+    "Count rows of `employees` grouped by `manager_id`, skipping `NULL`.",
+    "Keep the groups with `COUNT(*) >= 3` in `HAVING`.",
+    "Join the counts to `employees` a second time (as the manager) to get the name."
+  ],
+  "editorial": "Join each report to their manager and count per manager:\n\n```sql\nSELECT m.id AS manager_id,\n       m.first_name || ' ' || m.last_name AS manager,\n       COUNT(*) AS direct_reports\nFROM employees e\nJOIN employees m ON m.id = e.manager_id\nGROUP BY m.id, m.first_name, m.last_name\nHAVING COUNT(*) >= 3\nORDER BY direct_reports DESC, manager_id;\n```\n\nEach row of `e` is one direct report, joined to the row `m` of their manager. Grouping on the manager collapses the reports into a count, and `HAVING` keeps the larger teams. The CEO's own row has `manager_id = NULL`, so it never joins as a report.\n\n**Alternative:** group `employees` by `manager_id` in a CTE first, filter with `HAVING`, then join to `employees` for the name. Same result; grouping first can be cheaper on big tables because the join sees fewer rows.\n\n**Common mistake:** grouping by the manager's *name* alone. Two different managers with the same name would be merged; always group by the id.",
+  "mode": "query",
+  "ordered": true,
+  "database": "company"
+}

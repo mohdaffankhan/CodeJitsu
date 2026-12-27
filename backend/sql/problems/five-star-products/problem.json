@@ -1,0 +1,19 @@
+{
+  "title": "Products with a Five-Star Review",
+  "difficulty": "EASY",
+  "tags": [
+    "Subquery",
+    "IN",
+    "EXISTS"
+  ],
+  "description": "A subquery that returns a whole column can be used as a list:\n\n```sql\nWHERE id IN (SELECT product_id FROM reviews WHERE ...)\n```\n\n`EXISTS` asks a yes/no question instead: is there **at least one** row in the subquery? It is usually written as a *correlated* subquery that refers to the outer row:\n\n```sql\nWHERE EXISTS (SELECT 1 FROM reviews r WHERE r.product_id = p.id AND ...)\n```\n\nBoth filter the outer table without multiplying its rows, unlike a join.\n\nReturn every product that has received **at least one 5-star review**. Each product must appear **once**, however many 5-star reviews it has. Columns: `id`, `name`. Order by `id`.",
+  "hints": [
+    "Which table holds ratings? Write a query that lists the `product_id`s with `rating = 5`.",
+    "Use that list with `WHERE p.id IN (...)`, or check it row by row with `WHERE EXISTS (...)`.",
+    "A plain `JOIN` to `reviews` would repeat a product once per 5-star review; `IN`/`EXISTS` does not."
+  ],
+  "editorial": "```sql\nSELECT p.id, p.name\nFROM products p\nWHERE EXISTS (\n  SELECT 1 FROM reviews r\n  WHERE r.product_id = p.id AND r.rating = 5\n)\nORDER BY p.id;\n```\n\nFor each product, the subquery looks for a 5-star review of *that* product (`r.product_id = p.id` ties it to the outer row). `EXISTS` only cares whether a row is found, so `SELECT 1` is conventional. The `IN` version is equivalent here:\n\n```sql\nSELECT id, name FROM products\nWHERE id IN (SELECT product_id FROM reviews WHERE rating = 5)\nORDER BY id;\n```\n\n**Common mistake:** joining `products` to `reviews` and filtering on `rating = 5` returns a product twice when two customers gave it five stars. Patching that with `DISTINCT` works, but `EXISTS` says what you mean.",
+  "mode": "query",
+  "ordered": true,
+  "database": "shop"
+}

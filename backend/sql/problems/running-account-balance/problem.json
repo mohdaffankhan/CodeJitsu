@@ -1,0 +1,18 @@
+{
+  "title": "Running Account Balance",
+  "difficulty": "MEDIUM",
+  "tags": [
+    "Window Functions",
+    "Running Total",
+    "Window Frames"
+  ],
+  "description": "Every account starts at a balance of 0. The `transactions` table records each deposit (positive `amount`) and withdrawal (negative `amount`).\n\nFor **every transaction**, show the account's balance right after it was applied:\n\n- `id`\n- `account_id`\n- `amount`\n- `balance` — the sum of this transaction and all earlier transactions of the same account\n\nTransactions are applied in `created_at` order. When two transactions of an account have the same `created_at`, the one with the smaller `id` is applied first. Note that `id` alone does not follow time order.\n\nOrder by `account_id`, then `created_at`, then `id`.",
+  "hints": [
+    "A running total is a `SUM` used as a window function: `SUM(amount) OVER (PARTITION BY ... ORDER BY ...)`.",
+    "Ordering the window by `created_at` alone is not enough: rows with the same timestamp are *peers* and the default frame adds them all at once, giving both the same balance.",
+    "Order the window by `created_at, id`, or spell out the frame with `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`."
+  ],
+  "editorial": "A running sum per account, with a fully determined order inside the window:\n\n```sql\nSELECT id, account_id, amount,\n       SUM(amount) OVER (\n         PARTITION BY account_id\n         ORDER BY created_at, id\n         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n       ) AS balance\nFROM transactions\nORDER BY account_id, created_at, id;\n```\n\n**Why it works:** `PARTITION BY account_id` restarts the sum for every account, and `ORDER BY created_at, id` with a `ROWS` frame adds the rows one at a time, in exactly the order the transactions are applied.\n\n**Common mistake:** with only `ORDER BY created_at`, the default frame is `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`, which includes every row with the same `created_at` (its *peers*). Two transactions at the same instant would both show the balance after *both* were applied. Adding `id` to the window order (or using a `ROWS` frame) fixes it. Ordering by `id` alone is wrong too, since ids were not assigned in time order.\n\n**Alternative:** a correlated subquery summing all transactions of the account that come before or at the current one (`(t2.created_at, t2.id) <= (t.created_at, t.id)`) gives the same result in O(n²).",
+  "mode": "query",
+  "ordered": true
+}

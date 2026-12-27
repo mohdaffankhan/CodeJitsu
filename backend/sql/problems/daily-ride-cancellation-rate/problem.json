@@ -1,0 +1,18 @@
+{
+  "title": "Daily Ride Cancellation Rate",
+  "difficulty": "HARD",
+  "tags": [
+    "JOIN",
+    "Conditional Aggregation",
+    "Rounding"
+  ],
+  "description": "The operations team watches the share of rides that get cancelled each day. Banned accounts produce noise, so a ride only counts when **neither its rider nor its driver is banned**.\n\nFor each day with at least one such ride, return:\n\n- `ride_date`\n- `cancellation_rate` — cancelled rides divided by all counted rides that day, **rounded to 2 decimals**. A ride is cancelled when its `status` is `'cancelled_by_rider'` or `'cancelled_by_driver'`.\n\nDays on which every ride involves a banned user do not appear. Order by `ride_date`.",
+  "hints": [
+    "Join `rides` to `users` **twice**, once for the rider and once for the driver, and keep rides where both are not banned.",
+    "Count cancellations with a conditional aggregate: `COUNT(*) FILTER (WHERE status <> 'completed')` or `SUM(CASE WHEN ... THEN 1 ELSE 0 END)`.",
+    "Dividing two integers in Postgres truncates (1 / 3 = 0). Make one side `numeric` (or average a 0/1 value) before `ROUND(..., 2)`."
+  ],
+  "editorial": "Filter out rides with a banned participant, then average a 0/1 cancellation flag per day:\n\n```sql\nSELECT r.ride_date,\n       ROUND(AVG(CASE WHEN r.status = 'completed' THEN 0 ELSE 1 END), 2) AS cancellation_rate\nFROM rides r\nJOIN users rider  ON rider.id = r.rider_id\nJOIN users driver ON driver.id = r.driver_id\nWHERE NOT rider.is_banned\n  AND NOT driver.is_banned\nGROUP BY r.ride_date\nORDER BY r.ride_date;\n```\n\n**Why it works:** the two joins look up the rider and the driver separately, so the `WHERE` can drop rides where either is banned *before* grouping. The average of a 0/1 flag is the fraction of cancelled rides, and `AVG` of integers returns `numeric` in Postgres, so `ROUND(x, 2)` works directly. Days with no remaining rides produce no group and therefore no row.\n\n**Common mistakes:**\n\n- Only checking the rider (or only the driver) for a ban.\n- `COUNT(cancelled) / COUNT(*)` with integers truncates to 0.\n- Counting only `'cancelled_by_driver'` (or only the rider) as a cancellation.\n- Filtering banned users in a `LEFT JOIN ... ON` condition: the ride still survives with `NULL`s and gets counted.\n\n**Alternative:** `ROUND(COUNT(*) FILTER (WHERE status <> 'completed')::numeric / COUNT(*), 2)`, with the ban filter written as `rider_id NOT IN (SELECT id FROM users WHERE is_banned)` and the same for drivers.",
+  "mode": "query",
+  "ordered": true
+}

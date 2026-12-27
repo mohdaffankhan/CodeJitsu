@@ -1,0 +1,19 @@
+{
+  "title": "Top Referrer",
+  "difficulty": "EASY",
+  "tags": [
+    "Self Join",
+    "GROUP BY",
+    "Ties"
+  ],
+  "description": "When a customer signs up through a friend's invite link, `customers.referred_by` stores the friend's customer id.\n\nFind the customer (or customers) who referred **the most** people. If several customers are tied for the highest number of referrals, return **all of them**.\n\nReturn these columns:\n\n- `customer_id` — the referrer's id\n- `name` — the referrer's name\n- `referrals` — how many customers they referred\n\nOrder by `customer_id`.",
+  "hints": [
+    "Count referrals by grouping `customers` on `referred_by` (skip the rows where it is `NULL`).",
+    "Keep the groups whose count equals the largest count. A CTE with the counts lets you compare against `(SELECT MAX(referrals) FROM counts)`.",
+    "Join back to `customers` on the referrer's id to get the name."
+  ],
+  "editorial": "Count referrals per referrer, then keep every referrer whose count equals the maximum:\n\n```sql\nWITH counts AS (\n  SELECT referred_by, COUNT(*) AS referrals\n  FROM customers\n  WHERE referred_by IS NOT NULL\n  GROUP BY referred_by\n)\nSELECT c.id AS customer_id, c.name, r.referrals\nFROM counts r\nJOIN customers c ON c.id = r.referred_by\nWHERE r.referrals = (SELECT MAX(referrals) FROM counts)\nORDER BY customer_id;\n```\n\nThe CTE produces one row per referrer. Comparing with `MAX(referrals)` keeps every tied winner, and the join on `c.id = r.referred_by` swaps the referrer's id for their row so we can show the name.\n\n**Common mistake:** `ORDER BY referrals DESC LIMIT 1`. It returns one arbitrary winner and silently drops the others when there is a tie.\n\n**Alternative:** `RANK() OVER (ORDER BY COUNT(*) DESC)` in the grouped query, then keep rank 1. Postgres also offers `FETCH FIRST 1 ROWS WITH TIES`, which is `LIMIT 1` that keeps ties.",
+  "mode": "query",
+  "ordered": true,
+  "database": "shop"
+}

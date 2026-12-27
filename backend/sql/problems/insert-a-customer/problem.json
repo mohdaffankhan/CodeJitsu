@@ -1,0 +1,12 @@
+{
+  "title": "Welcome a New Customer",
+  "difficulty": "EASY",
+  "tags": ["INSERT"],
+  "description": "A new customer just signed up. Add them to `customers`:\n\n| name | email | city | country | signup_date |\n|---|---|---|---|---|\n| Kenji Mori | kenji.mori@mail.com | Osaka | Japan | 2025-01-15 |\n\nThey were not referred by anyone. **Let the database assign the `id`** — don't hard-code it.\n\nYou are graded on what the `customers` table looks like after your statement runs.",
+  "hints": ["`INSERT INTO table (col1, col2) VALUES (v1, v2);`", "Leave `id` out of the column list so the `SERIAL` default picks the next number.", "Columns you leave out get their default, which is `NULL` for `referred_by`."],
+  "editorial": "List the columns you are providing and skip `id`:\n\n```sql\nINSERT INTO customers (name, email, city, country, signup_date)\nVALUES ('Kenji Mori', 'kenji.mori@mail.com', 'Osaka', 'Japan', '2025-01-15');\n```\n\n`id` comes from the column's sequence, and `referred_by` defaults to `NULL`. Hard-coding an id would collide on a dataset with more customers — which is exactly what the hidden datasets check.",
+  "mode": "mutation",
+  "ordered": false,
+  "checks": ["SELECT id, name, email, city, country, signup_date, referred_by FROM customers ORDER BY id"],
+  "database": "shop"
+}

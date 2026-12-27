@@ -1,0 +1,18 @@
+{
+  "title": "Earning Above Average",
+  "difficulty": "EASY",
+  "tags": [
+    "Subquery",
+    "Scalar Subquery"
+  ],
+  "description": "A query in parentheses can be used inside another query. When it returns **exactly one value** (one row, one column) it is a **scalar subquery**, and you can use it anywhere a single value fits:\n\n```sql\nWHERE price < (SELECT MAX(price) FROM products)\n```\n\nYou cannot write `WHERE salary > AVG(salary)` directly, because aggregate functions are not allowed in `WHERE`. The subquery computes the average first, and the outer query then uses it like a constant.\n\nReturn the employees whose `salary` is **strictly greater** than the average salary of all employees (everyone counts towards the average, the CEO included). Columns: `employee` (first and last name separated by a space) and `salary`. Order by `salary` from highest to lowest, then by `employee`.",
+  "hints": [
+    "First write a query that returns just the average salary.",
+    "Put that query in parentheses on the right-hand side of `salary > (...)`.",
+    "Many people share a salary, so sort with `ORDER BY salary DESC, employee` to fix the order of ties."
+  ],
+  "editorial": "```sql\nSELECT first_name || ' ' || last_name AS employee, salary\nFROM employees\nWHERE salary > (SELECT AVG(salary) FROM employees)\nORDER BY salary DESC, employee;\n```\n\nThe inner query runs once and yields a single number; the outer query compares every salary with it. `ORDER BY` may refer to the output alias `employee`.\n\n**Common mistakes:** `WHERE salary > AVG(salary)` fails with \"aggregate functions are not allowed in WHERE\". Grouping by employee and writing `HAVING salary > AVG(salary)` runs, but compares each person with the average of their own one-row group, so nobody qualifies. And `>=` instead of `>` would include anyone earning exactly the average.",
+  "mode": "query",
+  "ordered": true,
+  "database": "company"
+}

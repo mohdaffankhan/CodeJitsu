@@ -1,0 +1,20 @@
+{
+  "title": "Order Status by Month",
+  "difficulty": "MEDIUM",
+  "tags": [
+    "Pivot",
+    "Conditional Aggregation",
+    "FILTER",
+    "Dates"
+  ],
+  "description": "Operations wants a compact table: one row per month, with a column for each order status showing how many orders placed that month currently have that status.\n\nA month is the month of `order_date`, written as text `YYYY-MM`.\n\nReturn these columns:\n\n- `month`\n- `pending`\n- `shipped`\n- `delivered`\n- `cancelled`\n\nEach status column is a count (use `0`, not `NULL`, when a month has no orders with that status). Only include months that have at least one order. Order by `month`.",
+  "hints": [
+    "Group by `to_char(order_date, 'YYYY-MM')`: that gives one row per month.",
+    "Inside each group, count only the rows with a given status. `COUNT(*) FILTER (WHERE status = 'pending')` does exactly that.",
+    "Without `FILTER`, `SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END)` gives the same count."
+  ],
+  "editorial": "This is a **pivot**: values of the `status` column become columns of the output. Conditional aggregation does it in one pass:\n\n```sql\nSELECT to_char(order_date, 'YYYY-MM') AS month,\n       COUNT(*) FILTER (WHERE status = 'pending')   AS pending,\n       COUNT(*) FILTER (WHERE status = 'shipped')   AS shipped,\n       COUNT(*) FILTER (WHERE status = 'delivered') AS delivered,\n       COUNT(*) FILTER (WHERE status = 'cancelled') AS cancelled\nFROM orders\nGROUP BY to_char(order_date, 'YYYY-MM')\nORDER BY month;\n```\n\n`FILTER (WHERE ...)` restricts which rows a single aggregate sees, while the `GROUP BY` stays per month. Counting over zero rows gives `0`, so months without, say, cancellations show `0` automatically.\n\n**Alternative (portable SQL):** `SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS pending`, and so on. Keep the `ELSE 0`: `SUM` over only `NULL`s is `NULL`, not `0`. (`COUNT(CASE WHEN status = 'pending' THEN 1 END)` also works, because `COUNT` ignores `NULL`s.)\n\n**Common mistake:** grouping by `month, status`. That gives one row per month *and* status, which is the unpivoted shape.",
+  "mode": "query",
+  "ordered": true,
+  "database": "shop"
+}

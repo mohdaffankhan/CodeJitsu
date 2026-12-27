@@ -1,0 +1,18 @@
+{
+  "title": "Swap Seat Neighbours",
+  "difficulty": "MEDIUM",
+  "tags": [
+    "CASE",
+    "Arithmetic",
+    "Subqueries"
+  ],
+  "description": "A teacher reshuffles the classroom: seats `1` and `2` swap students, so do `3` and `4`, `5` and `6`, and so on. If the number of seats is odd, the student in the **last** seat has nobody to swap with and stays put.\n\nSeat ids are consecutive and start at 1.\n\nReturn the new seating as `id` and `student` (the student now sitting in that seat), ordered by `id`.\n\nWrite a `SELECT`; do not modify the table.",
+  "hints": [
+    "Instead of moving students, compute each student's *new* seat id from the old one.",
+    "Odd ids move to `id + 1`, even ids move to `id - 1`. `id % 2` tells them apart.",
+    "The exception is an odd id that is also the largest id: compare with `(SELECT MAX(id) FROM seats)` or `COUNT(*)`."
+  ],
+  "editorial": "Compute each student's new seat with a `CASE`, then sort by it:\n\n```sql\nSELECT CASE\n         WHEN id % 2 = 1 AND id = (SELECT MAX(id) FROM seats) THEN id\n         WHEN id % 2 = 1 THEN id + 1\n         ELSE id - 1\n       END AS id,\n       student\nFROM seats\nORDER BY id;\n```\n\n**Why it works:** each pair `(2k-1, 2k)` exchanges ids, which is the same as exchanging students. Only the last seat can be odd without a partner, so it keeps its id. In `ORDER BY id`, `id` refers to the output column alias, i.e. the new seat.\n\n**Common mistakes:**\n\n- Forgetting the odd last seat: it would move to a seat that does not exist and leave its own seat empty.\n- Hard-coding the class size from the sample.\n\n**Alternative:** `LEAD(student)` / `LAG(student)` over `ORDER BY id` fetches the neighbour's name: odd seats take `COALESCE(LEAD(student), student)` and even seats take `LAG(student)`.",
+  "mode": "query",
+  "ordered": true
+}

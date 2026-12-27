@@ -1,0 +1,18 @@
+{
+  "title": "Order Stats in One Row",
+  "difficulty": "MEDIUM",
+  "tags": [
+    "COUNT DISTINCT",
+    "FILTER"
+  ],
+  "description": "Two handy aggregate tricks:\n\n- `COUNT(DISTINCT col)` counts **different** non-`NULL` values instead of rows;\n- `agg(...) FILTER (WHERE cond)` makes a single aggregate look only at the rows matching `cond`, so one query can compute several conditional counts.\n\n```sql\nSELECT COUNT(DISTINCT department_id) AS departments,\n       COUNT(*) FILTER (WHERE bonus_pct IS NULL) AS without_bonus\nFROM employees;\n```\n\nReturn a single row about `orders` with:\n\n- `total_orders` — the number of orders\n- `customers` — how many different customers placed at least one order\n- `cancelled_orders` — the number of orders with status `cancelled`\n- `customers_with_delivery` — how many different customers have at least one `delivered` order",
+  "hints": [
+    "`COUNT(*)` counts orders; `COUNT(DISTINCT customer_id)` counts customers.",
+    "A `WHERE` clause would affect every column — attach the condition to one aggregate with `FILTER (WHERE ...)`.",
+    "Both tricks combine: `COUNT(DISTINCT customer_id) FILTER (WHERE status = 'delivered')`."
+  ],
+  "editorial": "```sql\nSELECT COUNT(*) AS total_orders,\n       COUNT(DISTINCT customer_id) AS customers,\n       COUNT(*) FILTER (WHERE status = 'cancelled') AS cancelled_orders,\n       COUNT(DISTINCT customer_id) FILTER (WHERE status = 'delivered') AS customers_with_delivery\nFROM orders;\n```\n\nEach aggregate sees only the rows its `FILTER` lets through, so four different questions are answered in one pass. A common mistake is `COUNT(customer_id)`, which counts orders (one per row) rather than people. The portable alternative to `FILTER` is `SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END)`.",
+  "mode": "query",
+  "ordered": false,
+  "database": "shop"
+}

@@ -1,0 +1,19 @@
+{
+  "title": "Frequently Bought Together",
+  "difficulty": "HARD",
+  "tags": [
+    "Self Join",
+    "Aggregation",
+    "HAVING"
+  ],
+  "description": "The store wants a \"customers also bought\" widget. Find every **pair of different products** that appear together in **at least 2 orders**. Cancelled orders do not count.\n\nReport each pair once, with the product that has the smaller `id` first:\n\n- `product_a` — name of the product with the smaller id\n- `product_b` — name of the product with the larger id\n- `orders_together` — number of (non-cancelled) orders containing both\n\nOrder by `orders_together` descending, then `product_a`, then `product_b`.",
+  "hints": [
+    "Join `order_items` to itself on the same `order_id` to get every pair of products that share an order.",
+    "A plain inequality gives each pair twice (A,B and B,A) and pairs a product with itself. `a.product_id < b.product_id` keeps each pair exactly once.",
+    "Group by the two product ids, keep `HAVING COUNT(*) >= 2`, then join `products` twice for the names."
+  ],
+  "editorial": "Self-join line items on the order, keep each unordered pair once, and count the orders:\n\n```sql\nSELECT pa.name AS product_a,\n       pb.name AS product_b,\n       COUNT(*) AS orders_together\nFROM order_items a\nJOIN order_items b ON b.order_id = a.order_id AND a.product_id < b.product_id\nJOIN orders o ON o.id = a.order_id\nJOIN products pa ON pa.id = a.product_id\nJOIN products pb ON pb.id = b.product_id\nWHERE o.status <> 'cancelled'\nGROUP BY a.product_id, b.product_id, pa.name, pb.name\nHAVING COUNT(*) >= 2\nORDER BY orders_together DESC, product_a, product_b;\n```\n\n**Why it works:** the self-join produces one row per (order, pair of line items). The condition `a.product_id < b.product_id` removes self-pairs and the mirrored duplicate of every pair. Since `(order_id, product_id)` is the primary key of `order_items`, a pair occurs at most once per order, so `COUNT(*)` is the number of orders that contain it.\n\n**Common mistakes:**\n\n- `a.product_id <> b.product_id` counts every pair twice, once in each direction.\n- Grouping by product *names* only: two different products could share a name in real data; group by ids.\n- Filtering cancelled orders after aggregating rather than before.\n\n**Scaling note:** a self-join creates n² rows per order. For huge baskets, real systems precompute pair counts incrementally or use association-rule mining (support, confidence, lift) on sampled data.",
+  "mode": "query",
+  "ordered": true,
+  "database": "shop"
+}

@@ -1,0 +1,18 @@
+{
+  "title": "Three Active Days in a Week",
+  "difficulty": "MEDIUM",
+  "tags": [
+    "Dates",
+    "COUNT DISTINCT",
+    "HAVING"
+  ],
+  "description": "Product wants to know who was a regular user in the week of the launch: the **7 days ending on 2025-03-15**, i.e. from 2025-03-09 through 2025-03-15, both days included in full (an event at 2025-03-15 23:59 counts).\n\nA user is *active* on a day if they have at least one event at any time on that day.\n\nReturn each user who was active on **at least 3 different days** of that week:\n\n- `user_id`\n- `active_days` — the number of different days in the week on which they were active\n\nOrder by `user_id`.",
+  "hints": [
+    "Cast the timestamp to a date (`event_time::date`) to turn events into days.",
+    "Bound the week with a half-open range: `event_time >= '2025-03-09' AND event_time < '2025-03-16'`. `<= '2025-03-15'` would stop at midnight at the start of the 15th.",
+    "`COUNT(DISTINCT event_time::date)` per user, kept with `HAVING ... >= 3`."
+  ],
+  "editorial": "Filter the week with a half-open timestamp range, then count distinct days per user:\n\n```sql\nSELECT user_id,\n       COUNT(DISTINCT event_time::date) AS active_days\nFROM events\nWHERE event_time >= TIMESTAMP '2025-03-09 00:00:00'\n  AND event_time <  TIMESTAMP '2025-03-16 00:00:00'\nGROUP BY user_id\nHAVING COUNT(DISTINCT event_time::date) >= 3\nORDER BY user_id;\n```\n\n**Why it works:** the half-open range `[2025-03-09, 2025-03-16)` contains every instant of the seven days and nothing else. `event_time::date` drops the time of day, so several events on one day collapse into one day under `COUNT(DISTINCT ...)`. `HAVING` filters after counting.\n\n**Common mistakes:**\n\n- `event_time BETWEEN '2025-03-09' AND '2025-03-15'`: the upper bound means midnight at the *start* of March 15, so that whole day is lost.\n- `COUNT(*)` counts events, not days: five clicks on one day are still one active day.\n- Using `CURRENT_DATE - 7`: the answer would change every day. Reports like this should always pin the date.\n- An off-by-one window (8 days, from 2025-03-08).\n\n**Alternative:** `WHERE event_time::date BETWEEN DATE '2025-03-09' AND DATE '2025-03-15'` is also correct and reads nicely, but casting the column prevents an index on `event_time` from being used; the half-open range on the raw column does not.",
+  "mode": "query",
+  "ordered": true
+}

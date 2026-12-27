@@ -1,0 +1,19 @@
+{
+  "title": "Shipping Turnaround Times",
+  "difficulty": "MEDIUM",
+  "tags": [
+    "Dates",
+    "EXTRACT",
+    "date_trunc"
+  ],
+  "description": "Dates come with their own toolkit:\n\n- `EXTRACT(YEAR FROM d)` (or `MONTH`, `DAY`, `DOW`, ...) pulls out one part as a number;\n- `date_trunc('month', d)` rounds down to the start of the month (it returns a timestamp, so add `::date` to keep a date);\n- subtracting two `DATE`s gives the number of days between them, and `d + 7` moves a date a week forward.\n\n```sql\nSELECT first_name, CURRENT_DATE - hire_date AS days_employed FROM employees;\n```\n\nFor every order that **has shipped** (`shipped_date` is not `NULL`), return:\n\n- `id`\n- `order_date`\n- `order_year` — the year of `order_date`\n- `order_month` — the first day of the month of `order_date`, as a date (e.g. `2024-03-01`)\n- `days_to_ship` — the number of days from `order_date` to `shipped_date`",
+  "hints": [
+    "Filter first: `WHERE shipped_date IS NOT NULL`.",
+    "`EXTRACT(YEAR FROM order_date)` and `date_trunc('month', order_date)::date` give the two date parts.",
+    "`shipped_date - order_date` is already a whole number of days."
+  ],
+  "editorial": "```sql\nSELECT id,\n       order_date,\n       EXTRACT(YEAR FROM order_date) AS order_year,\n       date_trunc('month', order_date)::date AS order_month,\n       shipped_date - order_date AS days_to_ship\nFROM orders\nWHERE shipped_date IS NOT NULL;\n```\n\nDate minus date is an integer number of days in Postgres, so no extra function is needed. `date_trunc` keeps the year (unlike `EXTRACT(MONTH ...)`, which would mix March 2024 with March 2025). Common mistakes: subtracting in the wrong order (negative days), and forgetting the `::date` cast so the month comes back as a timestamp.",
+  "mode": "query",
+  "ordered": false,
+  "database": "shop"
+}

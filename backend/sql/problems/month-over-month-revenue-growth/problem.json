@@ -1,0 +1,20 @@
+{
+  "title": "Month-over-Month Revenue Growth",
+  "difficulty": "MEDIUM",
+  "tags": [
+    "Window Functions",
+    "LAG",
+    "Dates",
+    "Aggregation"
+  ],
+  "description": "Finance tracks how revenue changes from one month to the next.\n\nA month's revenue is the sum of `quantity * unit_price` over the line items of all orders placed that month, **ignoring cancelled orders**. Only months with revenue appear.\n\nReturn:\n\n- `month` — formatted as text `'YYYY-MM'` (e.g. `'2024-03'`)\n- `revenue` — that month's revenue\n- `growth_pct` — the percentage change compared with the **previous calendar month**: `(revenue - previous) * 100 / previous`, rounded to 2 decimals. It is `NULL` when the previous calendar month has no revenue (in particular for the first month).\n\nSo if March follows January because February had no orders, March's `growth_pct` is `NULL`, not a comparison with January.\n\nOrder by `month`.",
+  "hints": [
+    "First aggregate revenue per month with `date_trunc('month', order_date)`.",
+    "`LAG(revenue) OVER (ORDER BY month)` fetches the previous row's revenue. Fetch the previous row's month too.",
+    "Only use the previous row when its month equals `month - INTERVAL '1 month'`; otherwise return `NULL` (a `CASE` without `ELSE` does that)."
+  ],
+  "editorial": "Aggregate per month, pull the previous row's month and revenue with `LAG`, and only compare when the months are adjacent:\n\n```sql\nWITH monthly AS (\n  SELECT date_trunc('month', o.order_date)::date AS m,\n         SUM(oi.quantity * oi.unit_price) AS revenue\n  FROM orders o\n  JOIN order_items oi ON oi.order_id = o.id\n  WHERE o.status <> 'cancelled'\n  GROUP BY 1\n), with_prev AS (\n  SELECT m, revenue,\n         LAG(m) OVER (ORDER BY m) AS prev_m,\n         LAG(revenue) OVER (ORDER BY m) AS prev_revenue\n  FROM monthly\n)\nSELECT to_char(m, 'YYYY-MM') AS month,\n       revenue,\n       CASE WHEN prev_m = m - INTERVAL '1 month'\n            THEN ROUND((revenue - prev_revenue) * 100 / prev_revenue, 2)\n       END AS growth_pct\nFROM with_prev\nORDER BY month;\n```\n\n**Why it works:** `LAG` looks one row back in month order. Because months without revenue have no row, the previous row is not always the previous calendar month, so the solution checks that `prev_m` is exactly one month earlier before computing the change. The first month has no previous row, `LAG` returns `NULL`, and the `CASE` yields `NULL`.\n\n**Common mistakes:**\n\n- Comparing with whatever month came before in the list, which silently reports a \"growth\" across a gap.\n- Integer or float arithmetic: `quantity * unit_price` is `numeric`, so the division and `ROUND(x, 2)` stay exact.\n- Ordering by the formatted text is fine here only because `'YYYY-MM'` sorts chronologically; a format such as `'Mon YYYY'` would not.\n\n**Alternative:** generate every calendar month with `generate_series`, `LEFT JOIN` the revenue to it, use plain `LAG`, and drop the empty months at the end. `NULLIF(prev, 0)` in the division then makes months after a gap `NULL`.",
+  "mode": "query",
+  "ordered": true,
+  "database": "shop"
+}

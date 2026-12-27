@@ -1,0 +1,17 @@
+{
+  "title": "Who Placed Each Order?",
+  "difficulty": "EASY",
+  "tags": [
+    "INNER JOIN"
+  ],
+  "description": "The `orders` table only stores a `customer_id`; the customer's name lives in `customers`. A **join** puts the two tables side by side, pairing rows whose values match the `ON` condition:\n\n```sql\nSELECT ...\nFROM orders o\nINNER JOIN customers c ON c.id = o.customer_id;\n```\n\nAn `INNER JOIN` keeps only the pairs that match. The short names `o` and `c` are table aliases, handy when two tables have columns with the same name (both have an `id`).\n\nList every **delivered** order (`status = 'delivered'`) with these columns:\n\n- `order_id` — the order's id\n- `order_date`\n- `customer` — the name of the customer who placed it\n\nOrder by `order_id`.",
+  "hints": [
+    "Start `FROM orders` and join `customers` on the column they share.",
+    "The join condition is `customers.id = orders.customer_id`.",
+    "Rename columns with `AS`: `o.id AS order_id`, `c.name AS customer`, and filter with `WHERE o.status = 'delivered'`."
+  ],
+  "editorial": "Join each order to the customer it points at, then filter and rename:\n\n```sql\nSELECT o.id AS order_id, o.order_date, c.name AS customer\nFROM orders o\nINNER JOIN customers c ON c.id = o.customer_id\nWHERE o.status = 'delivered'\nORDER BY o.id;\n```\n\nFor every order, the join finds the customer row whose `id` equals the order's `customer_id` and glues the two rows together, so columns from both tables are available. `WHERE` then runs on the joined rows.\n\n**Common mistake:** writing `ON c.id = o.id`. It runs without error, but it pairs order 5 with customer 5, which has nothing to do with who placed the order. Always join a foreign key to the key it references.",
+  "mode": "query",
+  "ordered": true,
+  "database": "shop"
+}

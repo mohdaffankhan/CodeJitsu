@@ -1,0 +1,20 @@
+{
+  "title": "Tidy Up Player Names",
+  "difficulty": "EASY",
+  "tags": [
+    "UPDATE",
+    "String Functions"
+  ],
+  "description": "Names in the `players` table were typed in by hand and are a mess: stray spaces around them and random capitalisation, such as `'  mARIA'` or `'SMITH '`.\n\nFix **every** row so that both `first_name` and `last_name`:\n\n- have no leading or trailing spaces, and\n- start with an uppercase letter followed by lowercase letters only (`'Maria'`, `'Smith'`).\n\nEvery name is a single word made of letters only. You are graded on the contents of `players` after your statements run.",
+  "hints": [
+    "One `UPDATE` without a `WHERE` can fix every row at once; rows that are already tidy stay the same.",
+    "`TRIM(x)` removes the surrounding spaces.",
+    "`INITCAP(TRIM(x))` capitalises the first letter and lowercases the rest. Do it for both columns in the same `SET`."
+  ],
+  "editorial": "Update both columns of every row in a single statement:\n\n```sql\nUPDATE players\nSET first_name = INITCAP(TRIM(first_name)),\n    last_name  = INITCAP(TRIM(last_name));\n```\n\n`TRIM` strips the spaces on both sides, then `INITCAP` uppercases the first letter of each word and lowercases the rest. Rows that were already tidy are rewritten with the same value, so there is no need for a `WHERE` clause.\n\n**Alternative:** `UPPER(LEFT(TRIM(first_name), 1)) || LOWER(SUBSTRING(TRIM(first_name) FROM 2))` spells out the same rule by hand. It behaves differently from `INITCAP` on multi-word names (`INITCAP('van der berg')` gives `'Van Der Berg'`), which is why the task promises single words.\n\n**Common mistakes:** capitalising before trimming (the first character is then a space, so nothing gets uppercased with the manual version), and fixing only one of the two columns.",
+  "mode": "mutation",
+  "ordered": false,
+  "checks": [
+    "SELECT id, first_name, last_name FROM players ORDER BY id"
+  ]
+}
