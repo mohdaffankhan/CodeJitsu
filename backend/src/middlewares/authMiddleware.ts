@@ -1,56 +1,40 @@
 import jwt from "jsonwebtoken";
 import { Request, Response, NextFunction } from "express";
+import { StatusCodes } from "http-status-codes";
 import { config } from "../config/config";
 import { db } from "../libs/db";
 import { ApiError } from "../utils/apiError";
-import { StatusCodes } from "http-status-codes";
-import { UserRole } from "../generated/prisma";
+import { PublicUser, publicUserSelect } from "../utils/publicUser";
 
 export interface authRequest extends Request {
-    user?: {
-        name: string | null; 
-        id: string;
-        email: string;
-        avatar: string | null;
-        role: UserRole;
-        password: string;
-        createdAt: Date;
-        updatedAt: Date;
-    };
+  user?: PublicUser;
 }
 
-export const authenticate = async (req:Request, res:Response, next:NextFunction) => {
-    const token = req.headers.authorization?.replace("Bearer ", "") ?? req.cookies.accessToken;
+export const authenticate = async (req: Request, _res: Response, next: NextFunction) => {
+  const header = req.headers.authorization;
+  const token = header?.startsWith("Bearer ") ? header.slice(7) : req.cookies?.accessToken;
+  if (!token) throw new ApiError(StatusCodes.UNAUTHORIZED, "Unauthorized");
 
-    if(!token) {
-        throw new ApiError(StatusCodes.UNAUTHORIZED, "Unauthorized");
-    }
+  let userId: string;
+  try {
+    const decoded = jwt.verify(token, config.jwt_secret, { algorithms: ["HS256"] });
+    if (typeof decoded === "string" || !decoded.sub) throw new Error("Malformed token");
+    userId = decoded.sub;
+  } catch {
+    throw new ApiError(StatusCodes.UNAUTHORIZED, "Unauthorized");
+  }
 
-    try {
-        const decoded = jwt.verify(token, config.jwt_secret as string);
-        const user = await db.user.findUnique({
-            where: {
-                id: decoded?.sub as string,
-            },
-        })
-        if (!user) {
-            throw new ApiError(StatusCodes.UNAUTHORIZED, "Unauthorized");
-        }
-        const authReq = req as authRequest;
-        authReq.user = user;
-        next();
-    } catch (error) {
-        throw new ApiError(StatusCodes.UNAUTHORIZED, "Unauthorized", error);
-    }
-}
+  // Never load the password hash into the request context.
+  const user = await db.user.findUnique({ where: { id: userId }, select: publicUserSelect });
+  if (!user) throw new ApiError(StatusCodes.UNAUTHORIZED, "Unauthorized");
 
-export const checkAdmin = (req: authRequest, res: Response, next: NextFunction) => {
-    try {
-        if (req.user?.role !== "ADMIN") {
-            throw new ApiError(StatusCodes.FORBIDDEN, "Access denied. User is not an admin.");
-        }
-        next();
-    } catch (error) {
-        throw new ApiError(StatusCodes.INTERNAL_SERVER_ERROR, "Failed to authenticate", error);
-    }
-}
+  (req as authRequest).user = user;
+  next();
+};
+
+export const checkAdmin = (req: authRequest, _res: Response, next: NextFunction) => {
+  if (req.user?.role !== "ADMIN") {
+    throw new ApiError(StatusCodes.FORBIDDEN, "Access denied. Admins only.");
+  }
+  next();
+};

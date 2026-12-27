@@ -47,6 +47,7 @@ model User {
   solvedProblems ProblemSolved[] // problems solved by this user
   submissions    Submission[] // submissions made by this user
   playlists      Playlist[] // playlists made by this user
+  tutorMessages  TutorMessage[]
 
   @@index([role])
 }
@@ -54,25 +55,30 @@ model User {
 model Problem {
   id                 String              @id @default(uuid())
   title              String              @unique
+  slug               String?             @unique // URL id for catalog problems (problems/<slug>)
+  position           Int? // display order in the catalog
   description        String              @db.Text
   difficulty         Difficulty          @default(EASY)
   tags               String[]
   userId             String // user who created this problem
   examples           Json
   constraints        String[]
-  hints              String?
+  hints              String[]            @default([]) // revealed one at a time in the UI
   editorial          String?
   submissions        Submission[] // submissions for this problem
   testCases          TestCase[] // test cases for this problem
   codeSnippets       Json
   referenceSolutions Json
+  signature          Json? // typed function signature; when set, code runs through a generated driver
   solvedBy           ProblemSolved[] // Users who have solved this problem
   createdAt          DateTime            @default(now())
   updatedAt          DateTime            @updatedAt
   user               User                @relation(fields: [userId], references: [id], onDelete: Cascade)
   ProblemInPlaylist  ProblemInPlaylist[]
+  tutorMessages      TutorMessage[]
 
   @@index([difficulty])
+  @@index([position])
 }
 
 model TestCase {
@@ -80,52 +86,75 @@ model TestCase {
   problemId String
   input     Json     @db.JsonB
   output    Json     @db.JsonB
+  isSample  Boolean  @default(false) // sample cases are visible to users; the rest are hidden
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   problem   Problem  @relation(fields: [problemId], references: [id], onDelete: Cascade)
-}
 
-model TestCaseResult {
-  id           String     @id @default(uuid())
-  submissionId String
-  testCase     Int
-  passed       Boolean
-  stdout       String?
-  expected     String
-  stderr       String?
-  compileOutput String?
-  status       String
-  memory       String?
-  time         String?
-
-  createdAt    DateTime   @default(now())
-
-  submission Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
-
-  @@index([submissionId])
+  @@index([problemId])
 }
 
 model Submission {
-  id           String   @id @default(uuid())
-  userId       String   // User who submitted the code
-  problemId    String   // Problem for which the code was submitted
-  sourceCode   Json     // Submitted code
-  language     String   // Programming language used
-  stdin        String?  // Input provided for execution
-  stdout       String?  // Output of the execution
-  stderr       String?  // Error messages (if any)
-  compileOutput String? // Compilation errors (if any)
-  status       String   // Execution status (e.g., Accepted, Wrong Answer, etc.)
-  memory       String?  // Memory usage
-  time         String?  // Execution time
-  createdAt    DateTime @default(now())
+  id           String           @id @default(uuid())
+  problemId    String
+  problem      Problem          @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  languageId   Int
+  languageName String
+  sourceCode   String           @db.Text
+  status       SubmissionStatus
+  results      Json?            @db.JsonB
+  runtimeMs    Int?
+  memoryKb     Int?
+  submittedAt  DateTime         @default(now())
 
-  // Relationships
+  @@index([problemId, userId])
+  @@index([status])
+}
+
+enum TutorRole {
+  USER
+  ASSISTANT
+}
+
+enum TutorAction {
+  HINT
+  DEBUG
+  EXPLAIN_PROBLEM
+  CONCEPT
+  REVIEW
+  SOLUTION
+  CHAT
+}
+
+// Every tutor exchange is persisted: conversation memory, abuse auditing and cost accounting.
+model TutorMessage {
+  id           String      @id @default(uuid())
+  userId       String
+  problemId    String
+  role         TutorRole
+  action       TutorAction
+  content      String      @db.Text
+  hintLevel    Int?
+  flagged      Boolean     @default(false)
+  flagReason   String?
+  blocked      Boolean     @default(false) // output guard stopped this reply
+  cached       Boolean     @default(false) // served from the shared response cache
+  model        String?
+  inputTokens  Int?
+  cachedTokens Int?
+  outputTokens Int?
+  costUsd      Float?
+  latencyMs    Int?
+  createdAt    DateTime    @default(now())
+
   user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   problem Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
-  testCases TestCaseResult[]
 
-  @@index([status])
+  @@index([userId, problemId, createdAt])
+  @@index([createdAt])
+  @@index([flagged])
 }
 
 model ProblemSolved {
@@ -146,17 +175,20 @@ model Playlist {
   title       String
   description String?
   userId      String
+  isPublic    Boolean             @default(false) // featured playlists, readable by everyone
   user        User                @relation(fields: [userId], references: [id], onDelete: Cascade)
   problems    ProblemInPlaylist[]
   createdAt   DateTime            @default(now())
   updatedAt   DateTime            @updatedAt
 
   @@unique([title, userId]) // ensure unique playlist names per user
+  @@index([isPublic])
 }
 
 model ProblemInPlaylist {
   id         String   @id @default(uuid())
   playlistId String
+  position   Int      @default(0)
   playlist   Playlist @relation(fields: [playlistId], references: [id], onDelete: Cascade)
   problemId  String
   problem    Problem  @relation(fields: [problemId], references: [id], onDelete: Cascade)

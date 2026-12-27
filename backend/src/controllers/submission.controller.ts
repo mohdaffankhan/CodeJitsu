@@ -1,192 +1,113 @@
-import { NextFunction, Response } from "express";
+import { Response } from "express";
+import { StatusCodes } from "http-status-codes";
 import { authRequest } from "../middlewares/authMiddleware";
 import { asyncHandler } from "../utils/asyncHandler";
 import { ApiError } from "../utils/apiError";
-import { StatusCodes } from "http-status-codes";
-import { getJudge0LanguageId, getTestCasesByProblemId, verifyRefSolutions } from "../libs/judge0.lib";
 import { ApiResponse } from "../utils/apiResponse";
-import { JsonValue } from "@prisma/client/runtime/library";
-import { Judge0Result } from "../types/judge0.types";
-import { SubmissionStatus } from "../generated/prisma";
-import { db } from "../libs/db";
-import { handleZodError } from "../utils/handleZodError";
-import { validateSubmission, validateSubmissionQuery } from "../validations/submission.validation";
 import { assertAuthenticated } from "../utils/auth";
 import { validateOrThrow } from "../utils/validation";
+import { validateSubmission, validateSubmissionQuery } from "../validations/submission.validation";
+import { getLanguage } from "../libs/codebox.lib";
+import { db } from "../libs/db";
+import { SubmissionStatus } from "../generated/prisma";
+import { aggregateUsage, judge, toPublicResults, verdictFor } from "../services/execution.service";
 
-type TestCase = {
-  input: JsonValue;
-  output: JsonValue;
-};
-const buildTestCases = async (stdin: any, expectedOutput: any, problemId: string): Promise<TestCase[]> => {
-  if (stdin && expectedOutput) {
-    return [{ input: stdin, output: expectedOutput }];
-  }
-  const cases = await getTestCasesByProblemId(problemId);
-  if (!cases || cases.length === 0) {
-    throw new ApiError(StatusCodes.NOT_FOUND, "Test cases related to this problem not found");
-  }
-  return cases;
-};
-
-const submitCode = asyncHandler(async (req: authRequest, res: Response): Promise<any> => {
+/** "Submit" runs against every test (sample + hidden) and persists the verdict. */
+const submitCode = asyncHandler(async (req: authRequest, res: Response) => {
   const userId = assertAuthenticated(req);
   const { sourceCode, language, problemId } = validateOrThrow(
-    validateSubmission({
-      sourceCode: req.body.sourceCode,
-      language: req.body.language,
-      problemId: req.params.problemId,
-      userId,
-    })
+    validateSubmission({ ...req.body, problemId: req.params.problemId })
   );
-  const problem = await db.problem.findUnique({
-    where: { id: problemId },
-  });
 
-  if (!problem) {
-    throw new ApiError(StatusCodes.NOT_FOUND, "Problem does not exist");
-  }
+  const [problem, tests] = await Promise.all([
+    db.problem.findUnique({ where: { id: problemId }, select: { signature: true, referenceSolutions: true } }),
+    db.testCase.findMany({
+      where: { problemId },
+      select: { input: true, output: true, isSample: true },
+      orderBy: { createdAt: "asc" },
+    }),
+  ]);
+  if (!problem || tests.length === 0) throw new ApiError(StatusCodes.NOT_FOUND, "Problem not found or has no test cases");
 
-  const { stdin, expectedOutput } = req.body;
+  const results = await judge(problem, language, sourceCode, tests);
+  const status = verdictFor(results);
+  const publicResults = toPublicResults(results, tests);
+  const lang = getLanguage(language)!;
 
-  const testCase = await buildTestCases(stdin, expectedOutput, problemId);
-
-  try {
-    const referenceSolutions: Record<string, string> = {
-      [language]: sourceCode,
-    };
-
-    let results: Judge0Result[];
-    try {
-      results = await verifyRefSolutions(referenceSolutions, testCase);
-    } catch (err: any) {
-      throw new ApiError(StatusCodes.INTERNAL_SERVER_ERROR, "Error running code", err);
-    }
-
-    const totalTime = results.reduce<number>((sum, r) => sum + Number(r.time), 0);
-    const totalMemory = results.reduce<number>((sum, r) => sum + Number(r.memory), 0);
-
-    const passedCount = results.filter((r) => r.status.id === 3).length;
-    const status = passedCount === testCase.length ? SubmissionStatus.ACCEPTED : SubmissionStatus.WRONG_ANSWER;
-
-    const avgRuntimeMs = results.length > 0 ? totalTime / results.length : 0;
-    const avgMemoryKb = results.length > 0 ? totalMemory / results.length : 0;
-
-    const newSubmission = await db.submission.create({
+  const submission = await db.$transaction(async (tx) => {
+    const created = await tx.submission.create({
       data: {
         problemId,
         userId,
-        languageId: getJudge0LanguageId(language),
-        languageName: language,
+        languageId: lang.id,
+        languageName: lang.key,
         sourceCode,
         status,
-        results, // Judge0 test outputs
-        runtimeMs: avgRuntimeMs,
-        memoryKb: avgMemoryKb,
+        results: publicResults, // only the redacted view is stored, so it can be served back safely
+        ...aggregateUsage(results),
       },
-      include: {
-        problem: {
-          select: { id: true, title: true },
-        },
-        user: {
-          select: { id: true, name: true },
-        },
-      },
+      include: { problem: { select: { id: true, title: true, slug: true } } },
     });
-
-    // Only upsert solved status if accepted
     if (status === SubmissionStatus.ACCEPTED) {
-      await db.problemSolved.upsert({
+      await tx.problemSolved.upsert({
         where: { userId_problemId: { userId, problemId } },
         create: { userId, problemId },
         update: {},
       });
     }
-    
-    return res.status(StatusCodes.OK).json(
-      new ApiResponse(StatusCodes.OK, "Submission recorded successfully", {
-        submission: newSubmission,
-        results,
-      })
-    );
-  } catch (error) {
-    throw new ApiError(StatusCodes.INTERNAL_SERVER_ERROR, "Error submitting code", error);
-  }
+    return created;
+  });
+
+  res
+    .status(StatusCodes.CREATED)
+    .json(new ApiResponse(StatusCodes.CREATED, status === "ACCEPTED" ? "Accepted" : "Submission recorded", { submission }));
 });
 
-const getAllSubmissions = asyncHandler(async (req: authRequest, res: Response): Promise<any> => {
-  try {
-    const userId = assertAuthenticated(req);
-    const submissions = await db.submission.findMany({
-      where: {
-        userId,
-      },
-    });
-
-    return res
-      .status(StatusCodes.OK)
-      .json(new ApiResponse(StatusCodes.OK, "Submissions fetched successfully", submissions));
-  } catch (error) {
-    throw new ApiError(StatusCodes.INTERNAL_SERVER_ERROR, "Error getting submissions", error);
-  }
+const getAllSubmissions = asyncHandler(async (req: authRequest, res: Response) => {
+  const userId = assertAuthenticated(req);
+  const submissions = await db.submission.findMany({
+    where: { userId },
+    orderBy: { submittedAt: "desc" },
+    take: 200,
+    select: {
+      id: true,
+      problemId: true,
+      languageName: true,
+      status: true,
+      runtimeMs: true,
+      memoryKb: true,
+      submittedAt: true,
+      problem: { select: { id: true, title: true, slug: true, difficulty: true } },
+    },
+  });
+  res.status(StatusCodes.OK).json(new ApiResponse(StatusCodes.OK, "Submissions fetched successfully", submissions));
 });
 
-const getSubmissionForProblem = asyncHandler(async (req: authRequest, res: Response): Promise<any> => {
-  try {
-    const { problemId } = req.params;
-    const userId = assertAuthenticated(req);
-
-    handleZodError(validateSubmissionQuery({ problemId }));
-    const problem = await db.problem.findUnique({
-      where: { id: problemId },
-    });
-
-    if (!problem) {
-      throw new ApiError(StatusCodes.NOT_FOUND, "Problem does not exist");
-    }
-
-    const submissions = await db.submission.findMany({
-      where: {
-        problemId,
-        userId,
-      },
-    });
-
-    return res
-      .status(StatusCodes.OK)
-      .json(new ApiResponse(StatusCodes.OK, `Submissions for problem:${problemId} fetched successfully`, submissions));
-  } catch (error) {
-    throw new ApiError(StatusCodes.INTERNAL_SERVER_ERROR, "Error getting submissions", error);
-  }
+const getSubmissionForProblem = asyncHandler(async (req: authRequest, res: Response) => {
+  const userId = assertAuthenticated(req);
+  const { problemId } = validateOrThrow(validateSubmissionQuery({ problemId: req.params.problemId }));
+  const submissions = await db.submission.findMany({
+    where: { problemId, userId },
+    orderBy: { submittedAt: "desc" },
+    take: 50,
+  });
+  res.status(StatusCodes.OK).json(new ApiResponse(StatusCodes.OK, "Submissions fetched successfully", submissions));
 });
 
-const getAllSubmissionForProblem = asyncHandler(async (req: authRequest, res: Response): Promise<any> => {
-  try {
-    const { problemId } = req.params;
-    assertAuthenticated(req);
-    handleZodError(validateSubmissionQuery({ problemId }));
-    const problem = await db.problem.findUnique({
-      where: { id: problemId },
-    });
-
-    if (!problem) {
-      throw new ApiError(StatusCodes.NOT_FOUND, "Problem does not exist");
-    }
-
-    const submissions = await db.submission.count({
-      where: {
-        problemId,
-      },
-    });
-
-    return res
-      .status(StatusCodes.OK)
-      .json(
-        new ApiResponse(StatusCodes.OK, `Submissions for problem:${problemId} fetched successfully`, { submissions })
-      );
-  } catch (error) {
-    throw new ApiError(StatusCodes.INTERNAL_SERVER_ERROR, "Error getting submissions", error);
-  }
+const getAllSubmissionForProblem = asyncHandler(async (req: authRequest, res: Response) => {
+  assertAuthenticated(req);
+  const { problemId } = validateOrThrow(validateSubmissionQuery({ problemId: req.params.problemId }));
+  const [total, accepted] = await Promise.all([
+    db.submission.count({ where: { problemId } }),
+    db.submission.count({ where: { problemId, status: SubmissionStatus.ACCEPTED } }),
+  ]);
+  res.status(StatusCodes.OK).json(
+    new ApiResponse(StatusCodes.OK, "Submission count fetched successfully", {
+      submissions: total,
+      accepted,
+      acceptanceRate: total ? Math.round((accepted / total) * 1000) / 10 : null,
+    })
+  );
 });
 
 export { submitCode, getAllSubmissions, getSubmissionForProblem, getAllSubmissionForProblem };
