@@ -17,6 +17,10 @@ import NotFound from "./pages/NotFound";
 const Workspace = lazy(() => import("./pages/Workspace"));
 const NewProblem = lazy(() => import("./pages/admin/NewProblem"));
 const TutorUsage = lazy(() => import("./pages/admin/TutorUsage"));
+// SQL lab: the hub is light; the workspace and playground pull in Monaco and PGlite.
+const SqlHub = lazy(() => import("./pages/sql/SqlHub"));
+const SqlWorkspace = lazy(() => import("./pages/sql/SqlWorkspace"));
+const SqlPlayground = lazy(() => import("./pages/sql/SqlPlayground"));
 
 function RequireAuth() {
   const authUser = useAuthStore((s) => s.authUser);
@@ -78,6 +82,7 @@ export default function App() {
               <Route path="/playlists" element={<Playlists />} />
               <Route path="/playlists/:id" element={<PlaylistPage />} />
               <Route path="/profile" element={<Profile />} />
+              <Route path="/sql" element={<SqlHub />} />
               <Route element={<RequireAdmin />}>
                 <Route path="/admin/problems/new" element={<NewProblem />} />
                 <Route path="/admin/tutor" element={<TutorUsage />} />
@@ -85,6 +90,8 @@ export default function App() {
             </Route>
             <Route path="/problems/:idOrSlug" element={<Workspace />} />
             <Route path="/problem/:idOrSlug" element={<Workspace />} />
+            <Route path="/sql/playground" element={<SqlPlayground />} />
+            <Route path="/sql/:idOrSlug" element={<SqlWorkspace />} />
           </Route>
 
           <Route path="*" element={<NotFound />} />

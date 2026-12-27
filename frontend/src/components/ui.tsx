@@ -7,30 +7,68 @@ import type { Belt, Difficulty, ProblemStatus } from "../lib/types";
 
 /* ── Brand ───────────────────────────────────────────────────────────────── */
 
-export function LogoMark({ className }: { className?: string }) {
-  // A hanko-style seal: an ember square holding a pair of code brackets.
+/**
+ * The cut: one katana stroke, wide at the hilt and tapering to a point,
+ * catching light along its edge. It stands in for the "/" in code/jitsu.
+ */
+function Blade({ className, id }: { className?: string; id: string }) {
   return (
-    <svg viewBox="0 0 32 32" className={cn("h-8 w-8", className)} aria-hidden>
-      <rect x="1" y="1" width="30" height="30" rx="8" fill="var(--color-ember-500)" />
-      <rect x="1" y="1" width="30" height="30" rx="8" fill="url(#cj-shine)" />
-      <path d="M12.5 10 7.5 16l5 6M19.5 10l5 6-5 6" fill="none" stroke="#0b0d11" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+    <svg viewBox="0 0 16 32" className={className} aria-hidden>
       <defs>
-        <linearGradient id="cj-shine" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fff" stopOpacity=".22" />
-          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        <linearGradient id={id} x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0" stopColor="var(--color-ember-700)" />
+          <stop offset=".55" stopColor="var(--color-ember-500)" />
+          <stop offset="1" stopColor="var(--color-ember-300)" />
         </linearGradient>
       </defs>
+      {/* blade: wide at the guard, tapering to the tip, with a bright cutting edge */}
+      <path d="M5.2 23.2 L8.2 24.4 L15.2 1 Z" fill={`url(#${id})`} />
+      <path d="M8.2 24.4 L15.2 1" stroke="var(--color-ember-300)" strokeWidth=".7" strokeLinecap="round" opacity=".9" />
+      {/* tsuba (guard) and tsuka (grip) */}
+      <path d="M3 22.6 L10.4 25.6" stroke="var(--color-ink-300)" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M6.6 24.6 L4.3 30.6" stroke="var(--color-ink-400)" strokeWidth="2.4" strokeLinecap="round" />
     </svg>
   );
 }
 
-export function Logo({ className }: { className?: string }) {
+/** Compact mark for tight spots (workspace headers, loaders): the cut through an open ensō ring. */
+export function LogoMark({ className }: { className?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-2.5", className)}>
-      <LogoMark className="h-7 w-7" />
-      <span className="text-[15px] font-semibold tracking-tight text-ink-100">
-        Code<span className="text-ember-500">Jitsu</span>
-      </span>
+    <svg viewBox="0 0 32 32" className={cn("h-8 w-8", className)} aria-hidden>
+      <defs>
+        <linearGradient id="cj-mark-blade" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0" stopColor="var(--color-ember-700)" />
+          <stop offset=".55" stopColor="var(--color-ember-500)" />
+          <stop offset="1" stopColor="var(--color-ember-300)" />
+        </linearGradient>
+      </defs>
+      {/* ensō: a brush circle left open where the blade exits */}
+      <path d="M22.6 5.6 A12 12 0 1 0 27.6 13" fill="none" stroke="currentColor" strokeOpacity=".55" strokeWidth="2.2" strokeLinecap="round" className="text-ink-200" />
+      <path d="M8.4 27.4 L11.6 27.4 L26.8 3.2 Z" fill="url(#cj-mark-blade)" />
+    </svg>
+  );
+}
+
+/** Wordmark: lowercase mono "code", the cut, "jitsu". No box, so it sits at the weight of the nav. */
+export function Logo({ className, size = "md" }: { className?: string; size?: "md" | "lg" }) {
+  return (
+    <span
+      className={cn(
+        "group/logo inline-flex items-center font-mono leading-none font-medium tracking-[-0.04em] select-none",
+        size === "lg" ? "text-[22px]" : "text-[16px]",
+        className
+      )}
+      aria-label="CodeJitsu"
+    >
+      <span className="text-ink-400 transition-colors group-hover/logo:text-ink-200">code</span>
+      <Blade
+        id={`cj-blade-${size}`}
+        className={cn(
+          "mx-[0.02em] w-auto shrink-0 -translate-y-[0.08em] transition-transform duration-300 group-hover/logo:-translate-y-[0.2em] group-hover/logo:rotate-[-8deg]",
+          size === "lg" ? "h-[1.55em]" : "h-[1.55em]"
+        )}
+      />
+      <span className="text-ink-100">jitsu</span>
     </span>
   );
 }

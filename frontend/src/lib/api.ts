@@ -6,6 +6,10 @@ import type {
   ProblemDetail,
   ProblemListItem,
   RunResult,
+  SqlDatabaseInfo,
+  SqlJudgeResult,
+  SqlProblem,
+  SqlTrack,
   Submission,
   TutorUsageReport,
   UserStats,
@@ -35,6 +39,12 @@ export const api = {
   addToPlaylist: (id: string, problemIds: string[]) => axiosInstance.post(`/playlist/add-problem/${id}`, { problemIds }),
   removeFromPlaylist: (id: string, problemIds: string[]) =>
     axiosInstance.patch(`/playlist/remove-problem/${id}`, { problemIds }),
+
+  sqlTrack: () => data<SqlTrack>(axiosInstance.get("/sql/track")),
+  sqlProblem: (idOrSlug: string) => data<SqlProblem>(axiosInstance.get(`/sql/problems/${idOrSlug}`)),
+  sqlSubmit: (problemId: string, sql: string) =>
+    data<{ submission: Submission; result: SqlJudgeResult }>(axiosInstance.post(`/sql/submit/${problemId}`, { sql })),
+  sqlDatabases: () => data<SqlDatabaseInfo[]>(axiosInstance.get("/sql/databases")),
 
   stats: () => data<UserStats>(axiosInstance.get("/stats/me")),
   tutorUsage: () => data<TutorUsageReport>(axiosInstance.get("/tutor/admin/usage")),

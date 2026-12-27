@@ -21,7 +21,7 @@ function ExampleBlock({ index, example }: { index: number; example: ProblemDetai
   );
 }
 
-function Hints({ hints }: { hints: string[] }) {
+export function Hints({ hints }: { hints: string[] }) {
   const [shown, setShown] = useState(0);
   if (!hints.length) return null;
   return (
@@ -80,7 +80,7 @@ export function DescriptionPanel({ problem }: { problem: ProblemDetail }) {
   );
 }
 
-export function EditorialPanel({ problem, onOpenTutor }: { problem: ProblemDetail; onOpenTutor: () => void }) {
+export function EditorialPanel({ problem, onOpenTutor }: { problem: Pick<ProblemDetail, "hasEditorial" | "editorial" | "progress">; onOpenTutor: () => void }) {
   if (!problem.hasEditorial) {
     return <p className="p-6 text-sm text-ink-400">No editorial has been written for this problem yet.</p>;
   }

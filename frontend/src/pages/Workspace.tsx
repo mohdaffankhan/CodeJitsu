@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import Editor, { type OnMount } from "@monaco-editor/react";
-import { Group, Panel, Separator, useDefaultLayout } from "react-resizable-panels";
 import toast from "react-hot-toast";
 import { BookmarkPlus, Bot, ChevronLeft, ChevronRight, CloudUpload, FileText, History, ListChecks, Lock, Play, RotateCcw, ScrollText } from "lucide-react";
 import { api } from "../lib/api";
@@ -18,45 +17,12 @@ import { SubmissionsPanel } from "../components/workspace/SubmissionsPanel";
 import { TutorPanel } from "../components/workspace/TutorPanel";
 import { AddToPlaylistModal } from "../components/playlists/AddToPlaylist";
 import { cn } from "../lib/cn";
+import { defineTheme, EDITOR_OPTIONS, useIsWide } from "../components/workspace/editor";
+import { WideLayout } from "../components/workspace/WideLayout";
 
 type LeftTab = "description" | "editorial" | "submissions";
 const isMac = typeof navigator !== "undefined" && /Mac/.test(navigator.platform);
 const MOD = isMac ? "⌘" : "Ctrl";
-
-function useIsWide() {
-  const [wide, setWide] = useState(() => window.matchMedia("(min-width: 1024px)").matches);
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1024px)");
-    const on = () => setWide(mq.matches);
-    mq.addEventListener("change", on);
-    return () => mq.removeEventListener("change", on);
-  }, []);
-  return wide;
-}
-
-const defineTheme: Parameters<typeof Editor>[0]["beforeMount"] = (monaco) => {
-  monaco.editor.defineTheme("codejitsu", {
-    base: "vs-dark",
-    inherit: true,
-    rules: [
-      { token: "comment", foreground: "6b7482", fontStyle: "italic" },
-      { token: "keyword", foreground: "ff8a5c" },
-      { token: "string", foreground: "9ece6a" },
-      { token: "number", foreground: "f5b83d" },
-      { token: "type", foreground: "7dcfff" },
-    ],
-    colors: {
-      "editor.background": "#101318",
-      "editor.lineHighlightBackground": "#151920",
-      "editorLineNumber.foreground": "#4a5361",
-      "editorLineNumber.activeForeground": "#c5cad2",
-      "editorCursor.foreground": "#ff6b35",
-      "editor.selectionBackground": "#ff6b3533",
-      "editorIndentGuide.background1": "#1f242c",
-      "editorGutter.background": "#101318",
-    },
-  });
-};
 
 export default function Workspace() {
   const { idOrSlug = "" } = useParams();
@@ -156,21 +122,7 @@ export default function Workspace() {
           beforeMount={defineTheme}
           onMount={onMount}
           loading={<Spinner className="text-ember-500" />}
-          options={{
-            fontFamily: "'JetBrains Mono Variable', ui-monospace, monospace",
-            fontSize: 13.5,
-            lineHeight: 21,
-            minimap: { enabled: false },
-            scrollBeyondLastLine: false,
-            smoothScrolling: true,
-            cursorSmoothCaretAnimation: "on",
-            padding: { top: 12 },
-            tabSize: 4,
-            automaticLayout: true,
-            renderLineHighlight: "all",
-            bracketPairColorization: { enabled: true },
-            scrollbar: { verticalScrollbarSize: 8, horizontalScrollbarSize: 8 },
-          }}
+          options={EDITOR_OPTIONS}
         />
       </div>
     </section>
@@ -230,31 +182,5 @@ export default function Workspace() {
       </div>
       <AddToPlaylistModal problemId={problem.id} open={saveOpen} onClose={() => setSaveOpen(false)} />
     </div>
-  );
-}
-
-/** Three columns (problem | editor over console | optional tutor), with sizes saved per arrangement. */
-function WideLayout({ tutorOpen, left, editor, consolePanel, tutor }: { tutorOpen: boolean; left: React.ReactNode; editor: React.ReactNode; consolePanel: React.ReactNode; tutor: React.ReactNode }) {
-  const panelIds = tutorOpen ? ["left", "right", "tutor"] : ["left", "right"];
-  const columns = useDefaultLayout({ id: "cj-workspace", panelIds, storage: localStorage });
-  const rows = useDefaultLayout({ id: "cj-workspace-editor", storage: localStorage });
-  return (
-    <Group key={tutorOpen ? "with-tutor" : "plain"} orientation="horizontal" defaultLayout={columns.defaultLayout} onLayoutChanged={columns.onLayoutChanged}>
-      <Panel id="left" defaultSize={tutorOpen ? "34" : "44"} minSize="22">{left}</Panel>
-      <Separator />
-      <Panel id="right" minSize="30">
-        <Group orientation="vertical" defaultLayout={rows.defaultLayout} onLayoutChanged={rows.onLayoutChanged}>
-          <Panel id="editor" defaultSize="64" minSize="25">{editor}</Panel>
-          <Separator />
-          <Panel id="console" defaultSize="36" minSize="15">{consolePanel}</Panel>
-        </Group>
-      </Panel>
-      {tutorOpen && (
-        <>
-          <Separator />
-          <Panel id="tutor" defaultSize="28" minSize="22">{tutor}</Panel>
-        </>
-      )}
-    </Group>
   );
 }

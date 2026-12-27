@@ -5,6 +5,7 @@ A self-hosted coding-practice platform (LeetCode-style) with an **AI tutor that 
 - **Judge:** multi-language execution on [Codebox](https://github.com/hiteshchoudhary/Codebox), a self-hosted Judge0-compatible sandbox; sample and hidden test cases.
 - **100-problem catalog:** the most commonly asked interview problems, written LeetCode-style (implement a function or a class) in Python, JavaScript, Java and C++. One typed signature per problem generates the starter code and the hidden I/O driver for every language.
 - **Training loop:** dashboard with belt ranks, streaks, an activity heatmap and topic progress; two featured playlists (Interview Essentials, Dynamic Programming Patterns) plus personal ones; an editorial that unlocks only after you solve the problem or make 5 attempts.
+- **SQL Lab:** 33 lessons and 39 interview challenges on a real PostgreSQL that runs in the browser (PGlite/WASM in a Web Worker). Submissions are graded server-side against hidden datasets, and a playground has an ER diagram, query plans and CSV import.
 - **AI tutor:** streaming sidebar with a server-controlled hint ladder and five layers of guardrails.
 - **Cost-engineered:** designed to run on a few dollars of API credit: ~$0.0015 per reply, shared response cache, prompt caching, and a hard daily spend breaker.
 - **Measured:** an eval suite of jailbreak and real-help cases runs in CI.
@@ -123,6 +124,41 @@ npm run dev                     # http://localhost:5173
 
 To use the real tutor, set `LLM_PROVIDER=openai` and `OPENAI_API_KEY` in `backend/.env`. Keep `TUTOR_GLOBAL_DAILY_BUDGET_USD` small.
 
+## SQL Lab
+
+The lab teaches and tests SQL on real PostgreSQL 19, compiled to WebAssembly ([PGlite](https://pglite.dev)), with no database server for learners to set up.
+
+- **Run happens in the browser.** PGlite runs inside a Web Worker, so even a runaway query never freezes the page (the longest main-thread stall measured during a 300M-row query was 59 ms). After 5 s the worker is killed and restarted. A run on warm PGlite takes about 1–3 ms.
+- **Submit is graded on the server.** A `worker_threads` pool keeps one warm PGlite per worker. `statement_timeout` does not fire in WASM, so a hard kill enforces the time limit (3 s by default). Every job is followed by a check that nothing leaked between jobs, and workers are recycled after that check fails or after 2,000 jobs.
+- **Every run is isolated and repeatable:** `BEGIN` → dataset setup → learner SQL → checks → `ROLLBACK`. Datasets are created inside the transaction, so sequences and ids are identical on every run.
+- **Grading can't be gamed:**
+  - Every problem has a sample dataset plus 3–5 hidden ones (ties, NULLs, empty tables, boundary dates), so an answer hard-coded to the sample fails.
+  - INSERT/UPDATE/DELETE problems are graded on the end state of the tables, so a do-nothing answer fails. A naive grader that diffs the answer against a hidden "expected query" run on the same database accepts it.
+- **One code path:** the policy (statement allow-list, banned functions such as `pg_read_file` and `pg_sleep`), result normalisation, comparison and grading live in `backend/src/sql/shared/`. That folder has no dependencies, and both the browser and the server import it, so Run and Submit can't disagree.
+- **Comparison rules:**
+  - Column names must match, in any order.
+  - Rows compare as multisets unless the problem grades order.
+  - Numbers are compared to 4 decimals, and NULL is distinct from `'NULL'`.
+  - DATE and TIMESTAMP values are kept as Postgres text, so grading never depends on the machine's time zone.
+- **Learning tools:**
+  - A row-level diff (missing, extra and wrong rows).
+  - Error squiggles at the position Postgres reports.
+  - Schema-aware autocomplete.
+  - A schema browser and an ER diagram.
+  - An `EXPLAIN ANALYZE` tree with time bars and notes on misestimates and repeated scans.
+  - Per-problem query history.
+  - The AI Sensei, which reads the schema and the sample diff.
+- **Playground:** practice databases (`shop`, `company`) or an empty one; multi-statement scripts; CSV import (parsed in the browser, column types inferred); share links that carry the query in the URL hash, which is never sent to the server.
+
+Problems live in `backend/sql/problems/<slug>/` (authoring guide: [`backend/sql/README.md`](backend/sql/README.md)). `npm run sql:build` computes the expected results and refuses a problem in four cases:
+
+- its reference solution fails;
+- its sample is empty;
+- its hidden datasets don't differ from the sample;
+- a do-nothing answer passes a data-changing problem.
+
+`npm run sql:verify` re-checks every problem.
+
 ### Scripts (backend)
 
 | Command | |
@@ -133,6 +169,7 @@ To use the real tutor, set `LLM_PROVIDER=openai` and `OPENAI_API_KEY` in `backen
 | `npm run eval:tutor` | tutor eval suite |
 | `npm run problems:build [-- --only two-sum]` | regenerate `tests.json` for problem packages (needs local Python 3) |
 | `npm run problems:verify [-- --only two-sum --lang CPP]` | run every reference solution on Codebox |
+| `npm run sql:build [-- --only <slug>]` / `sql:verify` / `sql:show <slug>` | build, verify or inspect SQL Lab problems |
 | `npm run db:seed` | upsert the catalog and featured playlists (idempotent) |
 | `npm run build && npm start` | production build |
 
@@ -148,8 +185,10 @@ To use the real tutor, set `LLM_PROVIDER=openai` and `OPENAI_API_KEY` in `backen
 | GET | `/api/v1/tutor/:problemId/status`, `/history` | hint level, quota, unlock progress |
 | GET | `/api/v1/tutor/admin/usage` | admin: spend, cache hits, guardrail events |
 | GET | `/api/v1/stats/me` | belt, streaks, heatmap, difficulty/topic/language breakdown |
+| GET | `/api/v1/sql/track`, `/sql/problems/:idOrSlug`, `/sql/databases` | SQL Lab chapters, progress, public problem specs (no hidden datasets) |
+| POST | `/api/v1/sql/submit/:problemId` | graded on every dataset in the worker pool; 20/min per user |
 | GET/POST | `/api/v1/playlist/...` | featured (public) and personal playlists with progress |
 
 ## Tech
 
-TypeScript · Express 5 · Prisma / PostgreSQL · Redis (ioredis) · Zod · OpenAI SDK · React 19 · Vite · Zustand · Monaco · Tailwind CSS v4 · react-resizable-panels · Vitest · Docker · GitHub Actions
+TypeScript · Express 5 · Prisma / PostgreSQL · Redis (ioredis) · Zod · OpenAI SDK · React 19 · Vite · Zustand · Monaco · PGlite (PostgreSQL/WASM) · sql-formatter · Tailwind CSS v4 · react-resizable-panels · Vitest · Docker · GitHub Actions

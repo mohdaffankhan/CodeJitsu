@@ -1,12 +1,12 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, CheckCircle2, Flame, Percent, Send, Target } from "lucide-react";
+import { ArrowRight, CheckCircle2, Database, Flame, Percent, Send, Target } from "lucide-react";
 import { api } from "../lib/api";
 import { useAsync } from "../lib/useAsync";
 import { useAuthStore } from "../store/useAuthStore";
 import { languageLabel, problemPath, timeAgo, VERDICT_LABEL } from "../lib/format";
 import { BeltCard, Heatmap, SolvedRing, StatTile, TopicBars } from "../components/stats/Stats";
 import { PlaylistCard } from "../components/playlists/PlaylistCard";
-import { DifficultyBadge, EmptyState, ErrorState, Skeleton } from "../components/ui";
+import { DifficultyBadge, EmptyState, ErrorState, ProgressBar, Skeleton } from "../components/ui";
 import { cn } from "../lib/cn";
 
 function greeting() {
@@ -65,6 +65,29 @@ export default function Dashboard() {
           Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-28" />)
         )}
       </section>
+
+      {s?.sql && s.sql.lesson.total + s.sql.challenge.total > 0 && (
+        <Link to="/sql" className="card card-hover relative flex flex-col gap-5 overflow-hidden p-5 sm:flex-row sm:items-center">
+          <div className="pointer-events-none absolute -top-16 -left-10 h-40 w-40 rounded-full bg-ember-500/10 blur-3xl" aria-hidden />
+          <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-ember-500/15 text-ember-400"><Database className="h-5 w-5" /></span>
+          <div className="relative min-w-0 flex-1">
+            <p className="eyebrow">SQL Lab</p>
+            <p className="mt-0.5 font-semibold text-ink-100">Real PostgreSQL in your browser — lessons, interview challenges and a playground</p>
+          </div>
+          <div className="relative grid w-full gap-2 sm:w-56">
+            {(["lesson", "challenge"] as const).map((k) => (
+              <div key={k}>
+                <div className="flex justify-between text-xs text-ink-400">
+                  <span>{k === "lesson" ? "Lessons" : "Challenges"}</span>
+                  <span className="tabular-nums">{s.sql[k].solved}/{s.sql[k].total}</span>
+                </div>
+                <ProgressBar value={s.sql[k].solved} max={s.sql[k].total} className="mt-1" />
+              </div>
+            ))}
+          </div>
+          <span className="btn btn-secondary btn-sm relative">Open <ArrowRight className="h-3.5 w-3.5" /></span>
+        </Link>
+      )}
 
       <section>
         <div className="mb-4 flex items-center justify-between">

@@ -18,7 +18,9 @@ export const LANGUAGES: { id: Language; label: string; monaco: string }[] = [
 ];
 export const languageLabel = (id: string) => LANGUAGES.find((l) => l.id === id)?.label ?? id;
 
-export const problemPath = (p: { id: string; slug?: string | null }) => `/problems/${p.slug ?? p.id}`;
+/** Where a problem opens: SQL problems live in the SQL lab. */
+export const problemPath = (p: { id: string; slug?: string | null; kind?: string }) =>
+  p.kind === "SQL" ? `/sql/${p.slug ?? p.id}` : `/problems/${p.slug ?? p.id}`;
 
 export const titleCase = (tag: string) => tag.split("-").map((w) => w[0]?.toUpperCase() + w.slice(1)).join(" ");
 

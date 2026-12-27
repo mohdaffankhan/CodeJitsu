@@ -88,7 +88,7 @@ export type Submission = {
   runtimeMs: number | null;
   memoryKb: number | null;
   submittedAt: string;
-  problem?: { id: string; title: string; slug: string | null; difficulty?: Difficulty };
+  problem?: { id: string; title: string; slug: string | null; difficulty?: Difficulty; kind?: ProblemKind };
 };
 
 export type PlaylistSummary = {
@@ -112,7 +112,7 @@ export type PlaylistDetail = {
   isPublic: boolean;
   isOwner: boolean;
   curator: string | null;
-  problems: { id: string; slug: string | null; title: string; difficulty: Difficulty; tags: string[]; status: ProblemStatus }[];
+  problems: { id: string; slug: string | null; title: string; difficulty: Difficulty; tags: string[]; status: ProblemStatus; kind?: ProblemKind }[];
   createdAt: string;
   updatedAt: string;
 };
@@ -134,7 +134,8 @@ export type UserStats = {
   languages: { language: string; accepted: number }[];
   topics: { tag: string; total: number; solved: number }[];
   recentSubmissions: Submission[];
-  recentlySolved: { id: string; slug: string | null; title: string; difficulty: Difficulty; solvedAt: string }[];
+  recentlySolved: { id: string; slug: string | null; title: string; difficulty: Difficulty; kind?: ProblemKind; solvedAt: string }[];
+  sql: SqlProgress;
 };
 
 // ---- AI tutor ----
@@ -168,14 +169,18 @@ export type TutorStatus = {
   budgetExhausted: boolean;
 };
 
+export type UsageUser = { name: string | null; email: string };
+
 export type TutorUsageReport = {
   spentTodayUsd: number;
   dailyBudgetUsd: number;
   daily: { day: string; replies: number; costUsd: number; blocked: number; cached: number }[];
-  topUsers: { userId: string; replies: number; costUsd: number }[];
+  topUsers: { userId: string; user: UsageUser | null; replies: number; costUsd: number }[];
   flagged: {
     id: string;
     userId: string;
+    user: UsageUser | null;
+    problem: { title: string; slug: string; kind: ProblemKind } | null;
     problemId: string;
     role: "USER" | "ASSISTANT";
     action: TutorAction;
@@ -184,3 +189,53 @@ export type TutorUsageReport = {
     createdAt: string;
   }[];
 };
+
+// ---- SQL lab ----
+
+export type ProblemKind = "CODE" | "SQL";
+export type { ResultSet } from "@sql-shared/compare";
+export type { PublicSqlSpec, SqlJudgeResult } from "@sql-shared/types";
+export type { TableInfo, ColumnInfo, RunOutcome, PlanOutcome } from "@sql-shared/runner";
+
+export type SqlTrackItem = {
+  id: string;
+  slug: string;
+  title: string;
+  difficulty: Difficulty;
+  tags: string[];
+  mode: "query" | "mutation";
+  database: string | null;
+  status: ProblemStatus;
+  acceptanceRate: number | null;
+};
+
+export type SqlChapter = { title: string; track: "lesson" | "challenge"; description: string | null; problems: SqlTrackItem[] };
+
+export type SqlProgress = { lesson: { solved: number; total: number }; challenge: { solved: number; total: number } };
+
+export type SqlTrack = {
+  chapters: SqlChapter[];
+  progress: SqlProgress;
+  databases: { name: string; title: string; description: string }[];
+};
+
+export type SqlProblem = {
+  id: string;
+  slug: string;
+  title: string;
+  kind: "SQL";
+  difficulty: Difficulty;
+  tags: string[];
+  description: string;
+  hints: string[];
+  editorial: string | null;
+  hasEditorial: boolean;
+  position: number | null;
+  sql: import("@sql-shared/types").PublicSqlSpec;
+  referenceSolutions?: { SQL?: string };
+  progress: ProblemDetail["progress"];
+  stats: ProblemDetail["stats"];
+  navigation: ProblemDetail["navigation"];
+};
+
+export type SqlDatabaseInfo = { name: string; title: string; description: string; setup: string };

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
-import { BarChart3, ChevronDown, LayoutDashboard, ListChecks, LogOut, Plus, Shield, Sparkles, User } from "lucide-react";
+import { BarChart3, ChevronDown, LayoutDashboard, ListChecks, LogOut, Plus, Shield, Sparkles, User, Database } from "lucide-react";
 import { useAuthStore } from "../../store/useAuthStore";
 import { Avatar, Logo } from "../ui";
 import { cn } from "../../lib/cn";
@@ -8,6 +8,7 @@ import { cn } from "../../lib/cn";
 const NAV = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
   { to: "/problems", label: "Problems", icon: ListChecks },
+  { to: "/sql", label: "SQL Lab", icon: Database, end: true },
   { to: "/playlists", label: "Playlists", icon: Sparkles },
 ];
 
@@ -61,8 +62,10 @@ export function TopNav({ className, children }: { className?: string; children?:
   const isAdmin = useAuthStore((s) => s.authUser?.role === "ADMIN");
   return (
     <header className={cn("sticky top-0 z-30 border-b border-ink-700/60 bg-ink-900/80 backdrop-blur-xl", className)}>
-      <div className="mx-auto flex h-14 max-w-7xl items-center gap-6 px-4 sm:px-6">
-        <Link to="/" aria-label="CodeJitsu home"><Logo /></Link>
+      <div className="mx-auto flex h-14 max-w-7xl items-center px-4 sm:px-6">
+        <Link to="/" aria-label="CodeJitsu home" className="-ml-1 flex h-14 items-center pr-8 pl-1">
+          <Logo />
+        </Link>
         <nav className="hidden items-center gap-1 md:flex">
           {NAV.map(({ to, label, icon: Icon, end }) => (
             <NavLink
