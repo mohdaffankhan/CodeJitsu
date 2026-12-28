@@ -1,0 +1,19 @@
+{
+  "title": "Levels of the Org Chart",
+  "difficulty": "MEDIUM",
+  "tags": [
+    "Recursive CTE",
+    "WITH RECURSIVE",
+    "Hierarchy"
+  ],
+  "description": "A self join climbs **one** level of a hierarchy. To walk a tree of any depth, use a **recursive CTE**. It has two parts glued with `UNION ALL`:\n\n```sql\nWITH RECURSIVE tree AS (\n  SELECT ...  FROM t WHERE <root condition>     -- anchor: the starting rows\n  UNION ALL\n  SELECT ...  FROM t JOIN tree ON t.parent = tree.id  -- step: children of rows found so far\n)\nSELECT * FROM tree;\n```\n\nThe database runs the anchor, then keeps running the step on the newly found rows until a step finds nothing.\n\nKumite Labs wants to know how far each person sits from the top. The CEO (the only employee with no manager) is at level `0`, their direct reports are at level `1`, those people's reports at level `2`, and so on.\n\nReturn every employee with columns `id`, `employee` (first and last name separated by a space) and `level`. Order by `level`, then `id`.",
+  "hints": [
+    "The anchor is the CEO: `WHERE manager_id IS NULL`, with `0 AS level`.",
+    "The recursive step joins `employees e` to the CTE itself on `e.manager_id = <cte>.id` and adds 1 to the level.",
+    "Remember the keyword: `WITH RECURSIVE`, and combine the two parts with `UNION ALL`."
+  ],
+  "editorial": "```sql\nWITH RECURSIVE chart AS (\n  SELECT id, first_name, last_name, 0 AS level\n  FROM employees\n  WHERE manager_id IS NULL\n  UNION ALL\n  SELECT e.id, e.first_name, e.last_name, c.level + 1\n  FROM employees e\n  JOIN chart c ON e.manager_id = c.id\n)\nSELECT id, first_name || ' ' || last_name AS employee, level\nFROM chart\nORDER BY level, id;\n```\n\nRound 1 finds the CEO at level 0. Each later round finds the employees whose manager was found in the previous round and gives them the manager's level plus one. When a round finds no new employees the recursion stops, and the CTE holds the whole company. It works for any depth, which a fixed number of self joins cannot promise.\n\n**Common mistake:** joining the wrong way round (`c.manager_id = e.id`) walks *up* the tree from the CEO and finds nobody. Also make sure every column of the step matches the anchor's columns in number and type.",
+  "mode": "query",
+  "ordered": true,
+  "database": "company"
+}

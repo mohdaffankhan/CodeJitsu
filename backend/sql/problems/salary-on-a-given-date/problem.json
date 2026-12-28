@@ -1,0 +1,19 @@
+{
+  "title": "Salary on a Given Date",
+  "difficulty": "MEDIUM",
+  "tags": [
+    "Temporal Data",
+    "Window Functions",
+    "DISTINCT ON"
+  ],
+  "description": "An auditor asks what everybody was paid on **2023-07-01**.\n\n`salary_history` stores one row per salary change: the new `salary` and the `effective_date` it started applying. A salary stays in effect until the employee's next change. A change dated exactly 2023-07-01 already counts.\n\nReturn, for every employee who had a salary on that date:\n\n- `employee_id`\n- `employee` — first and last name separated by a space\n- `salary` — the salary in effect on 2023-07-01\n\nEmployees whose first salary record starts after 2023-07-01 are not listed. Order by `employee_id`.",
+  "hints": [
+    "Throw away every history row that starts after the date first.",
+    "Among the remaining rows, each employee needs the one with the latest `effective_date`.",
+    "`DISTINCT ON (employee_id) ... ORDER BY employee_id, effective_date DESC` keeps exactly that row. `ROW_NUMBER()` works too."
+  ],
+  "editorial": "Filter to changes on or before the date, then keep the latest one per employee:\n\n```sql\nSELECT DISTINCT ON (h.employee_id)\n       h.employee_id,\n       e.first_name || ' ' || e.last_name AS employee,\n       h.salary\nFROM salary_history h\nJOIN employees e ON e.id = h.employee_id\nWHERE h.effective_date <= DATE '2023-07-01'\nORDER BY h.employee_id, h.effective_date DESC;\n```\n\n**Why it works:** after the `WHERE`, every remaining row was effective at some point before or on the date. The most recent of those is the one still in force. `DISTINCT ON (employee_id)` keeps the first row of each employee in the `ORDER BY`, which is the latest change because of `effective_date DESC`.\n\n**Common mistakes:**\n\n- Using `employees.salary`: that is today's salary, not the one on the audit date.\n- `MAX(salary)` instead of the salary of the latest change: salaries can go down.\n- Using `<` instead of `<=` and missing changes that start exactly on the date.\n\n**Alternative:** `ROW_NUMBER() OVER (PARTITION BY employee_id ORDER BY effective_date DESC)` in a CTE and keep `rn = 1` (portable to other databases). Or a correlated subquery: `effective_date = (SELECT MAX(effective_date) FROM salary_history WHERE employee_id = h.employee_id AND effective_date <= '2023-07-01')`.",
+  "mode": "query",
+  "ordered": true,
+  "database": "company"
+}

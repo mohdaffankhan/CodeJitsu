@@ -1,0 +1,19 @@
+{
+  "title": "Page Two of the Catalog",
+  "difficulty": "EASY",
+  "tags": [
+    "LIMIT",
+    "OFFSET",
+    "ORDER BY"
+  ],
+  "description": "`LIMIT n` keeps only the first `n` rows of a result, and `OFFSET k` skips `k` rows before that. Together they page through data — but only make sense after an `ORDER BY`, because without it the \"first\" rows are arbitrary:\n\n```sql\nSELECT name FROM customers ORDER BY signup_date LIMIT 3;\n```\n\nThe shop lists products from most to least expensive, **5 per page**. Return the products on **page 2** (positions 6 to 10) with columns `id`, `name`, `price`.\n\nSort by `price` descending; products with the same price are ordered by `id` ascending. Return the rows in that order.",
+  "hints": [
+    "First get the ordering right: `ORDER BY price DESC, id`.",
+    "Page 2 means skipping the 5 rows of page 1.",
+    "`LIMIT 5 OFFSET 5` goes after the `ORDER BY`."
+  ],
+  "editorial": "```sql\nSELECT id, name, price\nFROM products\nORDER BY price DESC, id\nLIMIT 5 OFFSET 5;\n```\n\nThe database sorts all rows, skips 5, then returns the next 5. The `id` tiebreaker matters: several products can share a price, and without it two runs could put them on different pages. A common mistake is `OFFSET 10` (that is page 3) or forgetting `DESC`, which pages from the cheapest product instead.",
+  "mode": "query",
+  "ordered": true,
+  "database": "shop"
+}

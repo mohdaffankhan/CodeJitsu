@@ -1,0 +1,24 @@
+{
+  "title": "Sort Colors",
+  "difficulty": "MEDIUM",
+  "tags": ["array", "two-pointers", "sorting"],
+  "description": "The array `nums` describes a row of balls, each painted red, white or blue, encoded as `0`, `1` and `2`.\n\nRearrange `nums` **in place** so that all `0`s come first, then all `1`s, then all `2`s. Do not use the language's built-in sort; try to do it in a single pass with O(1) extra memory. The judge reads `nums` after your function returns.",
+  "constraints": ["1 <= nums.length <= 300", "nums[i] is 0, 1 or 2"],
+  "hints": [
+    "Counting the 0s, 1s and 2s and rewriting the array takes two passes. Can you do it in one?",
+    "Keep three regions: 0s at the front, 2s at the back, and an unexplored middle. Where should each newly inspected value be swapped to?"
+  ],
+  "editorial": "## Approach: three-way partition (Dutch national flag)\n\nMaintain three pointers:\n\n- `low`: everything before it is `0`.\n- `mid`: everything between `low` and `mid` is `1`.\n- `high`: everything after it is `2`.\n\nWhile `mid <= high`, look at `nums[mid]`:\n\n- `0` → swap it with `nums[low]`, advance both `low` and `mid` (the value swapped in from `low` is a known `1`, or `mid == low`).\n- `1` → already in place; advance `mid`.\n- `2` → swap it with `nums[high]` and decrease `high`. Do **not** advance `mid`, because the value that just arrived from the back has not been inspected yet.\n\nEach step shrinks the unexplored region `[mid, high]` by one, so the loop ends after n steps with the three regions in order.\n\n**Complexity:** O(n) time, one pass, O(1) extra space.",
+  "signature": {
+    "kind": "function",
+    "name": "sortColors",
+    "params": [{ "name": "nums", "type": "int[]" }],
+    "returns": "void",
+    "output": "nums"
+  },
+  "examples": [
+    { "input": [[2, 0, 2, 1, 1, 0]] },
+    { "input": [[1, 2, 0]] },
+    { "input": [[2]] }
+  ]
+}

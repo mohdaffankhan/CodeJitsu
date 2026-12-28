@@ -1,0 +1,18 @@
+{
+  "title": "Catalog at a Glance",
+  "difficulty": "EASY",
+  "tags": [
+    "Aggregates",
+    "COUNT",
+    "AVG"
+  ],
+  "description": "Aggregate functions squeeze many rows into one value: `COUNT(*)` counts rows, `SUM` adds, `AVG` averages, `MIN`/`MAX` find the extremes. Without `GROUP BY`, the whole table becomes a **single row**:\n\n```sql\nSELECT COUNT(*) AS staff, MAX(salary) AS top_salary FROM employees;\n```\n\nGive the owner a one-row summary of `products` with these columns:\n\n- `product_count` — how many products there are\n- `cheapest` — the lowest price\n- `priciest` — the highest price\n- `average_price` — the average price, rounded to **2 decimals**\n- `total_stock` — the total number of units in stock",
+  "hints": [
+    "All five values come from aggregate functions in a single `SELECT` with no `WHERE`.",
+    "Round the average with `ROUND(AVG(price), 2)`."
+  ],
+  "editorial": "```sql\nSELECT COUNT(*) AS product_count,\n       MIN(price) AS cheapest,\n       MAX(price) AS priciest,\n       ROUND(AVG(price), 2) AS average_price,\n       SUM(stock) AS total_stock\nFROM products;\n```\n\nEach aggregate scans the whole table and returns one value, so the result is exactly one row. A common mistake is adding a plain column such as `name` to the list: Postgres rejects it, because it would not know *which* product's name to show next to the totals.",
+  "mode": "query",
+  "ordered": false,
+  "database": "shop"
+}

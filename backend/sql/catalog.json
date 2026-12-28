@@ -1,0 +1,153 @@
+{
+  "chapters": [
+    {
+      "title": "Querying basics",
+      "track": "lesson",
+      "description": "SELECT, choosing columns, DISTINCT, aliases and paging.",
+      "problems": [
+        "select-everything",
+        "product-names-and-prices",
+        "distinct-customer-countries",
+        "prices-with-sales-tax",
+        "products-page-two"
+      ]
+    },
+    {
+      "title": "Filtering rows",
+      "track": "lesson",
+      "description": "WHERE, AND/OR/NOT, IN, BETWEEN, LIKE and NULL checks.",
+      "problems": [
+        "salaries-over-threshold",
+        "products-to-promote",
+        "open-orders-in-date-range",
+        "search-product-names",
+        "running-projects"
+      ]
+    },
+    {
+      "title": "Sorting and expressions",
+      "track": "lesson",
+      "description": "ORDER BY, CASE, string and date functions.",
+      "problems": [
+        "bonus-leaderboard",
+        "product-price-bands",
+        "customer-display-labels",
+        "shipping-turnaround"
+      ]
+    },
+    {
+      "title": "Aggregation",
+      "track": "lesson",
+      "description": "COUNT, SUM, AVG, GROUP BY, HAVING and FILTER.",
+      "problems": [
+        "catalog-at-a-glance",
+        "headcount-per-department",
+        "repeat-customers",
+        "order-stats-one-row"
+      ]
+    },
+    {
+      "title": "Joining tables",
+      "track": "lesson",
+      "description": "INNER and LEFT joins, anti-joins, self joins and multi-table joins.",
+      "problems": [
+        "orders-with-customer-names",
+        "customers-who-never-ordered",
+        "employees-and-their-managers",
+        "order-lines-with-product-details"
+      ]
+    },
+    {
+      "title": "Subqueries and CTEs",
+      "track": "lesson",
+      "description": "Scalar subqueries, IN/EXISTS, WITH and WITH RECURSIVE.",
+      "problems": [
+        "salaries-above-average",
+        "five-star-products",
+        "big-spenders-cte",
+        "org-chart-levels"
+      ]
+    },
+    {
+      "title": "Window functions",
+      "track": "lesson",
+      "description": "Ranking, running totals and comparing with the previous row.",
+      "problems": [
+        "price-rank-within-category",
+        "running-revenue-total",
+        "days-between-orders"
+      ]
+    },
+    {
+      "title": "Modifying data",
+      "track": "lesson",
+      "description": "INSERT, UPDATE, DELETE and upserts \u2014 graded on the data you leave behind.",
+      "problems": [
+        "insert-a-customer",
+        "raise-audio-prices",
+        "purge-cancelled-orders",
+        "top-up-an-order-upsert"
+      ]
+    },
+    {
+      "title": "Warm-up classics",
+      "track": "challenge",
+      "description": "Short questions that check the fundamentals: anti-joins, self joins, HAVING and simple updates.",
+      "problems": [
+        "repeated-signup-emails",
+        "out-earning-the-boss",
+        "departments-without-staff",
+        "products-nobody-ordered",
+        "big-spenders",
+        "top-referrer",
+        "warmer-than-the-day-before",
+        "tidy-player-names"
+      ]
+    },
+    {
+      "title": "Core interview patterns",
+      "track": "challenge",
+      "description": "The patterns most SQL rounds are built from: ranking, pivots, first-per-group, running totals and dedup.",
+      "problems": [
+        "runner-up-salary",
+        "ratings-of-well-reviewed-products",
+        "monthly-delivered-revenue",
+        "order-status-by-month",
+        "remove-duplicate-signups",
+        "each-customers-first-order",
+        "revenue-share-by-category",
+        "managers-with-three-or-more-reports",
+        "project-staffing-summary",
+        "adjacent-free-seats",
+        "top-earner-per-department",
+        "swap-seat-neighbours",
+        "three-active-days-in-a-week",
+        "salary-on-a-given-date",
+        "headcount-by-tenure",
+        "running-account-balance",
+        "restock-from-deliveries",
+        "full-category-path",
+        "month-over-month-revenue-growth"
+      ]
+    },
+    {
+      "title": "Advanced patterns",
+      "track": "challenge",
+      "description": "Gaps and islands, sessionization, relational division, medians and recursive chains.",
+      "problems": [
+        "frequently-bought-together",
+        "top-three-pay-levels",
+        "median-salary-by-department",
+        "back-to-back-monthly-buyers",
+        "daily-ride-cancellation-rate",
+        "mutual-friends",
+        "org-chart-reporting-chains",
+        "order-value-histogram",
+        "reviewed-every-purchase",
+        "longest-winning-streak",
+        "login-streaks",
+        "sessionize-click-stream"
+      ]
+    }
+  ]
+}

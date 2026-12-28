@@ -1,0 +1,21 @@
+{
+  "title": "Remove Duplicate Sign-Ups",
+  "difficulty": "MEDIUM",
+  "tags": [
+    "DELETE",
+    "Self Join",
+    "Deduplication"
+  ],
+  "description": "The newsletter form accepted the same address more than once. Clean up `newsletter_signups` so that every email appears **exactly once**.\n\nWhen an email has several rows, keep the row with the **lowest `id`** and delete the others. Rows whose email appears only once must not be touched. Emails are stored in lowercase, so compare them exactly.\n\nYou are graded on the contents of `newsletter_signups` after your statements run.",
+  "hints": [
+    "A row should go if *another* row has the same email and a smaller id.",
+    "`DELETE FROM newsletter_signups a USING newsletter_signups b WHERE ...` lets you compare each row with the rest of the table.",
+    "The condition is `a.email = b.email AND a.id > b.id`: delete `a` whenever a lower-id twin `b` exists."
+  ],
+  "editorial": "Delete every row for which a row with the same email and a lower id exists:\n\n```sql\nDELETE FROM newsletter_signups a\nUSING newsletter_signups b\nWHERE a.email = b.email\n  AND a.id > b.id;\n```\n\nPostgres's `DELETE ... USING` joins the table to a second copy of itself. A row `a` is deleted when it has at least one partner `b` with the same email and a smaller id, which is true for every copy except the lowest-id one. With three copies the highest id matches two partners, but it is simply deleted once.\n\n**Alternative:** rank the copies and delete everything past the first:\n\n```sql\nDELETE FROM newsletter_signups\nWHERE id IN (\n  SELECT id FROM (\n    SELECT id, ROW_NUMBER() OVER (PARTITION BY email ORDER BY id) AS rn\n    FROM newsletter_signups\n  ) ranked\n  WHERE rn > 1\n);\n```\n\nThis version extends easily to other \"which one to keep\" rules (latest date, most complete row, and so on) by changing the window's `ORDER BY`.\n\n**Common mistake:** keeping the row with the earliest `signed_up_on`. The task says lowest `id`, and the two do not always agree.",
+  "mode": "mutation",
+  "ordered": false,
+  "checks": [
+    "SELECT id, email, signed_up_on FROM newsletter_signups ORDER BY id"
+  ]
+}

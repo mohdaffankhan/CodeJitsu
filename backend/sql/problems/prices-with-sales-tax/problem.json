@@ -1,0 +1,17 @@
+{
+  "title": "Prices With Sales Tax",
+  "difficulty": "EASY",
+  "tags": [
+    "Aliases",
+    "Expressions"
+  ],
+  "description": "A `SELECT` list can contain calculations, not just columns. Use `AS` to give a computed column (or any column) a readable name:\n\n```sql\nSELECT first_name, salary / 12 AS monthly_salary FROM employees;\n```\n\nThe store charges an **8% sales tax**. For every product return:\n\n- `name`\n- `price` — the list price\n- `price_with_tax` — the price multiplied by `1.08`, rounded to **2 decimal places** with `ROUND(x, 2)`",
+  "hints": [
+    "You can multiply a column directly in the `SELECT` list: `price * 1.08`.",
+    "Wrap it in `ROUND(..., 2)` and name it with `AS price_with_tax`."
+  ],
+  "editorial": "```sql\nSELECT name, price, ROUND(price * 1.08, 2) AS price_with_tax\nFROM products;\n```\n\nThe expression is evaluated once per row, and `AS` sets the output column name. Without the alias Postgres names the column `round`, which does not match the requested `price_with_tax`. Another common slip is adding tax as `price + 8` or `price * 0.08` — the first adds a flat amount, the second returns only the tax itself.",
+  "mode": "query",
+  "ordered": false,
+  "database": "shop"
+}

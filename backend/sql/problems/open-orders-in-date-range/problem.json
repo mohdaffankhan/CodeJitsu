@@ -1,0 +1,17 @@
+{
+  "title": "Open Orders in the Fiscal Year",
+  "difficulty": "EASY",
+  "tags": [
+    "IN",
+    "BETWEEN"
+  ],
+  "description": "`IN (...)` is shorthand for several `=` checks joined by `OR`, and `BETWEEN a AND b` checks a range **including both ends**. Both work with numbers, text and dates:\n\n```sql\nSELECT * FROM employees\nWHERE job_title IN ('Recruiter', 'HR Partner')\n  AND hire_date BETWEEN '2020-01-01' AND '2020-12-31';\n```\n\nCustomer support is auditing orders that are not finished yet. Return `id`, `customer_id`, `order_date`, `status` for orders whose status is **`pending` or `shipped`** and that were placed in the **fiscal year from 2024-07-01 to 2025-06-30**, both dates included.",
+  "hints": [
+    "`status IN ('pending', 'shipped')` replaces two `OR`ed equality checks.",
+    "`order_date BETWEEN '2024-07-01' AND '2025-06-30'` includes both boundary days."
+  ],
+  "editorial": "```sql\nSELECT id, customer_id, order_date, status\nFROM orders\nWHERE status IN ('pending', 'shipped')\n  AND order_date BETWEEN '2024-07-01' AND '2025-06-30';\n```\n\n`BETWEEN` is inclusive on both sides, which is exactly right for a `DATE` column. Be careful with timestamps though: `BETWEEN ... AND '2025-06-30'` would stop at midnight and miss the rest of that day — there, `>= start AND < next_day` is safer. A common mistake here is mixing `OR` and `AND` without parentheses instead of using `IN`.",
+  "mode": "query",
+  "ordered": false,
+  "database": "shop"
+}

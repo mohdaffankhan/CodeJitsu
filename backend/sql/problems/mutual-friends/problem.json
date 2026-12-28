@@ -1,0 +1,19 @@
+{
+  "title": "Mutual Friends",
+  "difficulty": "HARD",
+  "tags": [
+    "Self Join",
+    "UNION",
+    "Graphs",
+    "Aggregation"
+  ],
+  "description": "In a social app, friendship is mutual: if `(4, 2)` is in `friendships`, then 4 is a friend of 2 **and** 2 is a friend of 4. Each friendship is stored exactly once, but in no particular direction.\n\nFor **every pair of friends**, count their **mutual friends**: the users who are friends with both of them.\n\nReturn:\n\n- `user1_id` — the smaller id of the pair\n- `user2_id` — the larger id of the pair\n- `mutual_friends` — the number of mutual friends (`0` if there are none)\n\nOrder by `user1_id`, then `user2_id`.",
+  "hints": [
+    "Because the direction is arbitrary, first build a symmetric list with both directions: the table `UNION ALL` the table with the columns swapped. Now \"friends of X\" is simply `WHERE a = X`.",
+    "A mutual friend of `(p, q)` is a user `m` with `(p, m)` and `(q, m)` both in the symmetric list. That is a join of the list with itself on the friend column.",
+    "Start from the friend pairs (one row per friendship, smaller id first) and `LEFT JOIN` or use a correlated `COUNT` so pairs without mutual friends get 0."
+  ],
+  "editorial": "Make friendships symmetric, then count, for each friendship, the users adjacent to both ends:\n\n```sql\nWITH f AS (\n  SELECT user1_id AS a, user2_id AS b FROM friendships\n  UNION ALL\n  SELECT user2_id, user1_id FROM friendships\n), pairs AS (\n  SELECT a AS user1_id, b AS user2_id\n  FROM f\n  WHERE a < b\n)\nSELECT p.user1_id, p.user2_id, COUNT(f2.b) AS mutual_friends\nFROM pairs p\nLEFT JOIN f f1 ON f1.a = p.user1_id\nLEFT JOIN f f2 ON f2.a = p.user2_id AND f2.b = f1.b\nGROUP BY p.user1_id, p.user2_id\nORDER BY p.user1_id, p.user2_id;\n```\n\n**Why it works:** after the `UNION ALL`, every friendship appears in both directions, so the friends of a user are just the rows with `a = user`. For each pair, `f1` enumerates the friends of `user1_id`, and `f2` matches only when that same person is also a friend of `user2_id`. `COUNT(f2.b)` counts the matches and ignores the `NULL`s, so a pair with no mutual friends still appears with 0. Selecting pairs with `a < b` from the symmetric list gives every friendship once with the smaller id first.\n\n**Common mistakes:**\n\n- Querying `friendships` directly with `user1_id = X` misses friendships stored as `(other, X)`.\n- An inner join drops pairs with 0 mutual friends.\n- `COUNT(*)` after the left joins counts the unmatched `f1` rows.\n\n**Alternative:** a correlated subquery per pair, `(SELECT COUNT(*) FROM f x JOIN f y ON y.b = x.b WHERE x.a = p.user1_id AND y.a = p.user2_id)`, or intersecting the two friend lists with `INTERSECT` inside the subquery. Note that a pair's two members can never count as each other's mutual friend, since nobody is their own friend.",
+  "mode": "query",
+  "ordered": true
+}

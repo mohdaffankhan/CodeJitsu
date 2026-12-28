@@ -1,0 +1,22 @@
+{
+  "title": "Palindromic Substrings",
+  "difficulty": "MEDIUM",
+  "tags": ["string", "dynamic-programming", "two-pointers"],
+  "description": "Given a string `s`, return how many of its substrings are **palindromes** (read the same forwards and backwards).\n\nA substring is a contiguous, non-empty run of characters. Substrings taken from different positions are counted separately even if their text is the same.",
+  "constraints": ["1 <= s.length <= 1000", "s consists of lowercase English letters"],
+  "hints": [
+    "Every palindrome has a centre. How many possible centres does a string of length n have, counting both odd and even lengths?",
+    "From a centre, grow outwards one character on each side while the two ends match. Each successful step is one more palindrome."
+  ],
+  "editorial": "## Approach: expand around every centre\n\nA palindrome is symmetric about its centre, which is either a single character (odd length) or the gap between two neighbouring characters (even length). That gives `2n - 1` centres.\n\nFor each centre, set two pointers `l` and `r` on it and, while `s[l] == s[r]`, count one palindrome and move the pointers one step apart. Once the ends differ, any longer substring with the same centre contains this mismatch too, so we can stop.\n\nEvery palindromic substring has exactly one centre, so each is counted exactly once. Checking all O(n²) substrings separately would cost O(n³), which is too slow for `n = 1000` on repetitive strings.\n\nAn O(n²) DP table `pal[i][j] = s[i] == s[j] && pal[i+1][j-1]` works as well, and Manacher's algorithm reaches O(n).\n\n**Complexity:** O(n²) time, O(1) space.",
+  "signature": {
+    "kind": "function",
+    "name": "countSubstrings",
+    "params": [{ "name": "s", "type": "string" }],
+    "returns": "int"
+  },
+  "examples": [
+    { "input": ["abc"], "explanation": "Only the three single letters." },
+    { "input": ["aaa"], "explanation": "Three times \"a\", twice \"aa\" and once \"aaa\": 6." }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "title": "Product of Array Except Self",
+  "difficulty": "MEDIUM",
+  "tags": ["array", "prefix-sum"],
+  "description": "Given an integer array `nums`, build an array `answer` of the same length where `answer[i]` is the product of **every element of `nums` except `nums[i]`**.\n\nSolve it in O(n) time **without using division**. Every such product is guaranteed to fit in a 32-bit signed integer.",
+  "constraints": ["2 <= nums.length <= 10^5", "-30 <= nums[i] <= 30", "Every product of a subset of nums fits in a 32-bit signed integer"],
+  "hints": [
+    "answer[i] is (product of everything left of i) times (product of everything right of i).",
+    "Compute all the left products in one pass and all the right products in a second pass, going the other way.",
+    "You can store the left products directly in the output array and keep the right product in a single variable."
+  ],
+  "editorial": "## Approach: prefix and suffix products\n\nFor each index, the product of all other elements splits into the part before `i` and the part after `i`.\n\n1. Forward pass: `answer[i] = nums[0] · nums[1] · … · nums[i-1]` (an empty product is `1`).\n2. Backward pass: keep a running `suffix` product of the elements to the right; multiply `answer[i]` by it, then multiply `suffix` by `nums[i]`.\n\nNo division is involved, so zeros need no special handling: an index sees a zero exactly when some *other* position holds one.\n\n**Complexity:** O(n) time, O(1) extra space besides the output array.",
+  "signature": {
+    "kind": "function",
+    "name": "productExceptSelf",
+    "params": [{ "name": "nums", "type": "int[]" }],
+    "returns": "int[]"
+  },
+  "examples": [
+    { "input": [[2, 3, 4, 5]], "explanation": "For index 0 the product is 3 · 4 · 5 = 60; for index 1 it is 2 · 4 · 5 = 40, and so on." },
+    { "input": [[-2, 1, 0, 3, 3]], "explanation": "Only index 2 avoids the zero, so it alone gets a non-zero product." }
+  ]
+}

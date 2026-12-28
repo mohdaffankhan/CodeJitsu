@@ -1,0 +1,24 @@
+{
+  "title": "Coin Change",
+  "difficulty": "MEDIUM",
+  "tags": ["array", "dynamic-programming", "breadth-first-search"],
+  "description": "You have coins of the denominations listed in `coins`, with an **unlimited** supply of each, and a target `amount`.\n\nReturn the fewest coins whose values add up to exactly `amount`. If no combination reaches it, return `-1`. An amount of `0` needs no coins.",
+  "constraints": ["1 <= coins.length <= 12", "1 <= coins[i] <= 2^31 - 1", "All coin values are distinct", "0 <= amount <= 10^4"],
+  "hints": [
+    "Always grabbing the largest coin that fits does not always work. Try coins [1, 3, 4] and amount 6.",
+    "If you knew the fewest coins for every smaller amount, how would you get the answer for the current amount?",
+    "Fill an array best[0..amount] from small to large: best[a] = 1 + min(best[a - c]) over the coins c <= a."
+  ],
+  "editorial": "## Approach: bottom-up DP over amounts\n\nLet `best[a]` be the fewest coins that sum to `a`, with `best[0] = 0` and every other entry initialised to \"unreachable\" (for example `amount + 1`, which no real answer can reach).\n\nAn optimal way of paying `a` ends with some coin `c`, and the rest pays `a - c` optimally. So\n\n`best[a] = 1 + min(best[a - c])` over all coins `c <= a`.\n\nComputing `a` from `1` up to `amount` guarantees every smaller value is ready. At the end, `best[amount]` is the answer, or `-1` if it is still unreachable.\n\nGreedy choice fails (for `[1, 3, 4]` and `6`, greedy picks `4 + 1 + 1` while `3 + 3` is better), and plain recursion without memoisation explodes exponentially.\n\n**Complexity:** O(amount · k) time and O(amount) space, where k is the number of coin types.",
+  "signature": {
+    "kind": "function",
+    "name": "coinChange",
+    "params": [{ "name": "coins", "type": "int[]" }, { "name": "amount", "type": "int" }],
+    "returns": "int"
+  },
+  "examples": [
+    { "input": [[1, 2, 5], 11], "explanation": "5 + 5 + 1." },
+    { "input": [[2], 3], "explanation": "Only even totals can be made." },
+    { "input": [[1], 0] }
+  ]
+}

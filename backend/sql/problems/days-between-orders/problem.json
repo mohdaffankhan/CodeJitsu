@@ -1,0 +1,18 @@
+{
+  "title": "Days Between a Customer's Orders",
+  "difficulty": "MEDIUM",
+  "tags": [
+    "Window Functions",
+    "LAG"
+  ],
+  "description": "`LAG(col)` reads `col` from the **previous row** of the window, and `LEAD(col)` from the next one. They let a row compare itself with its neighbour:\n\n```sql\nscore - LAG(score) OVER (PARTITION BY player ORDER BY played_at) AS change\n```\n\nWhen there is no previous row (the first row of each partition), `LAG` returns `NULL`, and so does any arithmetic with it.\n\nThe shop wants to know how often customers come back. Ignore **cancelled** orders. For every remaining order, return:\n\n- `customer_id`\n- `order_id` — the order's id\n- `order_date`\n- `days_since_previous` — the number of days since the same customer's previous (non-cancelled) order, as an integer; `NULL` for a customer's first order. If two orders share a date, the one with the smaller id counts as earlier (so the later one gets `0`).\n\nOrder by `customer_id`, then `order_date`, then `order_id`.\n\n> In PostgreSQL, subtracting one `DATE` from another gives the number of days as an integer.",
+  "hints": [
+    "Each customer's orders form their own sequence: `PARTITION BY customer_id`.",
+    "`LAG(order_date) OVER (PARTITION BY customer_id ORDER BY order_date, id)` is the previous order's date.",
+    "Subtract it from `order_date`; filter out cancelled orders in `WHERE`, which runs before the window."
+  ],
+  "editorial": "```sql\nSELECT customer_id,\n       id AS order_id,\n       order_date,\n       order_date - LAG(order_date) OVER (PARTITION BY customer_id ORDER BY order_date, id) AS days_since_previous\nFROM orders\nWHERE status <> 'cancelled'\nORDER BY customer_id, order_date, order_id;\n```\n\n`WHERE` removes cancelled orders first; the window functions only see what is left. Within each customer, the orders are lined up by date (and id for same-day orders), and `LAG` fetches the date one step back. The first order has nothing before it, so the difference is `NULL`.\n\n**Common mistakes:** forgetting `PARTITION BY customer_id`, which compares an order with some *other* customer's order; and ordering the window by date alone, which leaves same-day orders in an arbitrary order.",
+  "mode": "query",
+  "ordered": true,
+  "database": "shop"
+}

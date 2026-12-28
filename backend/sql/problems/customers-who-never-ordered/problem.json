@@ -1,0 +1,19 @@
+{
+  "title": "Customers Who Never Ordered",
+  "difficulty": "EASY",
+  "tags": [
+    "Anti-Join",
+    "LEFT JOIN",
+    "NOT EXISTS"
+  ],
+  "description": "Marketing wants to send a first-purchase coupon to everyone who created an account but has **never placed a single order** (of any status).\n\nReturn these columns:\n\n- `id` — the customer's id\n- `name`\n\nOrder by `id`.",
+  "hints": [
+    "You are looking for customers that have *no matching row* in `orders`.",
+    "`NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id)` is true exactly when there is no such order.",
+    "Alternatively, `LEFT JOIN orders` and keep the rows where the order side came back `NULL`."
+  ],
+  "editorial": "This is an **anti-join**: keep the rows of one table that have no partner in another.\n\n```sql\nSELECT c.id, c.name\nFROM customers c\nWHERE NOT EXISTS (\n  SELECT 1 FROM orders o WHERE o.customer_id = c.id\n)\nORDER BY c.id;\n```\n\nFor each customer, the subquery looks for at least one order with their id. `NOT EXISTS` keeps the customer only when the search comes back empty.\n\n**Alternative:** `LEFT JOIN orders o ON o.customer_id = c.id WHERE o.id IS NULL`. The left join keeps every customer, padding the order columns with `NULL` when there is no match, and the `WHERE` keeps just those padded rows.\n\n**Common mistake:** `WHERE c.id NOT IN (SELECT customer_id FROM orders)`. It works here because `customer_id` can never be `NULL`, but if the subquery ever returns a `NULL`, `NOT IN` returns no rows at all. `NOT EXISTS` has no such trap, so it is the safer habit.",
+  "mode": "query",
+  "ordered": true,
+  "database": "shop"
+}

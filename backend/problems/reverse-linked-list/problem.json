@@ -1,0 +1,23 @@
+{
+  "title": "Reverse Linked List",
+  "difficulty": "EASY",
+  "tags": ["linked-list", "recursion"],
+  "description": "You are given the `head` of a singly linked list. Flip the direction of every link so that the old tail becomes the new head, and return that new head.\n\nLists are written as arrays of node values, from head to tail.",
+  "constraints": ["The list has between 0 and 5000 nodes", "-5000 <= Node.val <= 5000"],
+  "hints": [
+    "Walk the list once. Once you have visited a node, where should its `next` pointer end up pointing?",
+    "Overwriting `next` loses the rest of the list unless you saved it first. Keep three references: the previous node, the current node and the one after it."
+  ],
+  "editorial": "## Approach: iterative pointer reversal\n\nWalk the list keeping `prev` (the already-reversed part, initially empty) and `curr` (the next node to process). At each step remember `curr.next`, point `curr.next` back at `prev`, then advance: `prev = curr`, `curr = saved next`.\n\nWhen `curr` runs off the end, every link has been flipped and `prev` is the old tail, which is the new head.\n\nA recursive version reverses the rest of the list first and then hooks the current node onto the end of it; it is elegant but uses O(n) stack space.\n\n**Complexity:** O(n) time, O(1) extra space.",
+  "signature": {
+    "kind": "function",
+    "name": "reverseList",
+    "params": [{ "name": "head", "type": "ListNode" }],
+    "returns": "ListNode"
+  },
+  "examples": [
+    { "input": [[1, 2, 3, 4, 5]] },
+    { "input": [[1, 2]] },
+    { "input": [[]], "explanation": "An empty list stays empty." }
+  ]
+}

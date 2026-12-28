@@ -1,0 +1,19 @@
+{
+  "title": "Picking Products to Promote",
+  "difficulty": "EASY",
+  "tags": [
+    "AND",
+    "OR",
+    "NOT"
+  ],
+  "description": "Combine conditions with `AND` (both must be true), `OR` (at least one is true) and `NOT` (flips a condition). `AND` binds tighter than `OR`, so use **parentheses** to say what you mean:\n\n```sql\n-- Sales staff earning under 90k, plus every Design employee\nSELECT * FROM employees\nWHERE (department_id = 4 AND salary < 90000) OR department_id = 3;\n```\n\nThe shop wants to promote products that are **still sold** (`discontinued` is false) **and** are either **cheap** (`price` below 30) **or** **overstocked** (`stock` above 100).\n\nReturn `id`, `name`, `price`, `stock` for those products.",
+  "hints": [
+    "`discontinued` is a boolean: `NOT discontinued` is true for products still on sale.",
+    "Write the cheap-or-overstocked part as `(price < 30 OR stock > 100)`.",
+    "Without the parentheses, `A AND B OR C` means `(A AND B) OR C` — discontinued overstocked products would sneak in."
+  ],
+  "editorial": "```sql\nSELECT id, name, price, stock\nFROM products\nWHERE NOT discontinued\n  AND (price < 30 OR stock > 100);\n```\n\nThe parentheses group the two alternatives so that the \"not discontinued\" rule applies to both. Dropping them is the classic bug: `NOT discontinued AND price < 30 OR stock > 100` is read as `(NOT discontinued AND price < 30) OR stock > 100`, which lets discontinued products with a big stock through.",
+  "mode": "query",
+  "ordered": false,
+  "database": "shop"
+}

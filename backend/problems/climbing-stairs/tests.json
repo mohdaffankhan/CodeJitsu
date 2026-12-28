@@ -1,0 +1,52 @@
+[
+ {
+  "input": "2",
+  "output": "2",
+  "isSample": true
+ },
+ {
+  "input": "3",
+  "output": "3",
+  "isSample": true
+ },
+ {
+  "input": "1",
+  "output": "1",
+  "isSample": false
+ },
+ {
+  "input": "4",
+  "output": "5",
+  "isSample": false
+ },
+ {
+  "input": "5",
+  "output": "8",
+  "isSample": false
+ },
+ {
+  "input": "10",
+  "output": "89",
+  "isSample": false
+ },
+ {
+  "input": "20",
+  "output": "10946",
+  "isSample": false
+ },
+ {
+  "input": "38",
+  "output": "63245986",
+  "isSample": false
+ },
+ {
+  "input": "44",
+  "output": "1134903170",
+  "isSample": false
+ },
+ {
+  "input": "45",
+  "output": "1836311903",
+  "isSample": false
+ }
+]

@@ -1,0 +1,16 @@
+{
+  "title": "Where Our Customers Live",
+  "difficulty": "EASY",
+  "tags": [
+    "DISTINCT"
+  ],
+  "description": "Many rows can share the same value. `SELECT DISTINCT` removes duplicate rows from the result, so each different value (or combination of values) appears only once:\n\n```sql\nSELECT DISTINCT status FROM orders;\n```\n\nMarketing wants the list of countries the store has customers in. Return a single column `country` from `customers`, with **each country listed once**.",
+  "hints": [
+    "Selecting `country` alone gives one row per customer, with repeats.",
+    "Put `DISTINCT` right after `SELECT`."
+  ],
+  "editorial": "```sql\nSELECT DISTINCT country FROM customers;\n```\n\n`DISTINCT` applies to the whole selected row. With only `country` selected, duplicates collapse to one row per country. A common mistake is writing `SELECT DISTINCT country, name ...`: now the *pair* must be unique, so every customer comes back again. `GROUP BY country` would also work, but `DISTINCT` states the intent more directly.",
+  "mode": "query",
+  "ordered": false,
+  "database": "shop"
+}

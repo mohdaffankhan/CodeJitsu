@@ -1,0 +1,23 @@
+{
+  "title": "Missing Number",
+  "difficulty": "EASY",
+  "tags": ["array", "math", "bit-manipulation"],
+  "description": "The array `nums` holds `n` **distinct** integers, all taken from the range `0` to `n` inclusive. Since the range has `n + 1` values, exactly one of them is absent.\n\nReturn the absent value. Try to use only constant extra memory.",
+  "constraints": ["n == nums.length", "1 <= n <= 10^4", "0 <= nums[i] <= n", "All values in nums are distinct"],
+  "hints": [
+    "You know exactly which numbers should be there. What is the sum of 0 + 1 + ... + n?",
+    "Compare that expected sum with the actual sum. (XOR of indices and values is an overflow-free alternative.)"
+  ],
+  "editorial": "## Approach: expected sum minus actual sum\n\nThe full range `0..n` sums to `n · (n + 1) / 2`. The array contains all of those values except one, so subtracting the array's sum from the full sum leaves exactly the missing value.\n\nWith `n <= 10^4` the sums stay far below the 32-bit limit. An equivalent trick that never overflows is to XOR together every index `0..n` and every element: each present value cancels with its matching index, and only the missing value remains.\n\nSorting first works too but costs O(n log n); searching for each candidate value one by one is O(n²).\n\n**Complexity:** O(n) time, O(1) space.",
+  "signature": {
+    "kind": "function",
+    "name": "missingNumber",
+    "params": [{ "name": "nums", "type": "int[]" }],
+    "returns": "int"
+  },
+  "examples": [
+    { "input": [[3, 0, 1]], "explanation": "n = 3, so the range is 0..3 and 2 is absent." },
+    { "input": [[0, 1]], "explanation": "n = 2; the absent value is 2." },
+    { "input": [[9, 6, 4, 2, 3, 5, 7, 0, 1]] }
+  ]
+}

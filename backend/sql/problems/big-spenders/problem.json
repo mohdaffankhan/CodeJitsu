@@ -1,0 +1,19 @@
+{
+  "title": "Delivered Spend Over 3000",
+  "difficulty": "EASY",
+  "tags": [
+    "JOIN",
+    "GROUP BY",
+    "HAVING"
+  ],
+  "description": "The loyalty programme invites customers who have spent **more than 3000** on orders that were actually **delivered**.\n\nA customer's spend is the sum of `quantity * unit_price` over all line items of their delivered orders. Orders with any other status do not count.\n\nReturn these columns:\n\n- `customer_id`\n- `name`\n- `total_spent` — their delivered spend\n\nOnly include customers whose `total_spent` is strictly greater than 3000. Order by `total_spent` from highest to lowest, then by `customer_id`.",
+  "hints": [
+    "Money is on `order_items`, the status is on `orders`, the name is on `customers`: you need all three.",
+    "Filter `status = 'delivered'` in `WHERE`, then `GROUP BY` the customer and `SUM(oi.quantity * oi.unit_price)`.",
+    "The \"more than 3000\" test is on an aggregate, so it belongs in `HAVING`."
+  ],
+  "editorial": "Join customers to their orders and line items, keep delivered orders, and total per customer:\n\n```sql\nSELECT c.id AS customer_id,\n       c.name,\n       SUM(oi.quantity * oi.unit_price) AS total_spent\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nJOIN order_items oi ON oi.order_id = o.id\nWHERE o.status = 'delivered'\nGROUP BY c.id, c.name\nHAVING SUM(oi.quantity * oi.unit_price) > 3000\nORDER BY total_spent DESC, customer_id;\n```\n\n`WHERE` removes the non-delivered orders *before* grouping, so their lines never reach the sum. `HAVING` then filters the per-customer totals. Use `unit_price` (what was actually paid), not `products.price`, which is today's list price and may differ.\n\n**Common mistake:** writing `SUM(oi.unit_price)` and forgetting the quantity, or putting `SUM(...) > 3000` in `WHERE`, which Postgres rejects because aggregates are not allowed there.",
+  "mode": "query",
+  "ordered": true,
+  "database": "shop"
+}

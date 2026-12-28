@@ -1,0 +1,24 @@
+{
+  "title": "Task Scheduler",
+  "difficulty": "MEDIUM",
+  "tags": ["array", "greedy", "heap", "counting", "hash-table"],
+  "description": "A processor must run a list of tasks, given as the character array `tasks`. Each task is an uppercase letter, and several tasks may share a letter (the same kind of job).\n\nEvery time unit, the processor either runs exactly one task or stays **idle**. Tasks can run in any order, but two tasks with the **same letter** must be separated by at least `n` time units: if a task `\"A\"` runs at time `t`, the next `\"A\"` may run no earlier than time `t + n + 1`.\n\nReturn the minimum number of time units needed to finish all the tasks, idle units included.",
+  "constraints": ["1 <= tasks.length <= 10^4", "tasks[i] is an uppercase English letter", "0 <= n <= 100"],
+  "hints": [
+    "Only the count of each letter matters, not the order the tasks are given in.",
+    "The most frequent letter dictates the shape of the schedule: its copies must be spaced n + 1 apart, creating frames that the other tasks can fill.",
+    "If there are more tasks than idle slots to fill, no idling is ever needed."
+  ],
+  "editorial": "## Approach: count the frames\n\nLet `maxCount` be the highest frequency of any letter and `tied` the number of letters with that frequency.\n\nPlace the most frequent letter first: its `maxCount` copies form `maxCount - 1` **frames** of length `n + 1` (one copy plus `n` slots), followed by a final part that holds one copy of each of the `tied` most frequent letters. That gives a lower bound:\n\n```\nframes = (maxCount - 1) * (n + 1) + tied\n```\n\nNo schedule can be shorter: the most frequent letters alone need that much time.\n\nFill every other task into the frame slots, round-robin by letter. A letter with fewer than `maxCount` copies never lands twice in the same frame, so the cooldown is respected. If there are more tasks than slots, frames can be widened without breaking any cooldown, and then no idle time is needed at all; the answer is just `tasks.length`.\n\n```\nanswer = max(tasks.length, frames)\n```\n\nA simulation with a max-heap of remaining counts and a cooldown queue reaches the same answer in O(T log 26) time.\n\n**Complexity:** O(T) time to count, O(1) extra space (26 counters).",
+  "signature": {
+    "kind": "function",
+    "name": "leastInterval",
+    "params": [{ "name": "tasks", "type": "char[]" }, { "name": "n", "type": "int" }],
+    "returns": "int"
+  },
+  "examples": [
+    { "input": [["A", "A", "A", "B", "B", "B"], 2], "explanation": "One optimal order: A B idle A B idle A B, which takes 8 units." },
+    { "input": [["A", "C", "A", "B", "D", "B"], 1], "explanation": "A B A B C D needs no idle time." },
+    { "input": [["A", "A", "A", "B", "B", "B"], 0] }
+  ]
+}

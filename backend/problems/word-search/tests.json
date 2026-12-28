@@ -1,0 +1,77 @@
+[
+ {
+  "input": "[[\"A\",\"B\",\"C\",\"E\"],[\"S\",\"F\",\"C\",\"S\"],[\"A\",\"D\",\"E\",\"E\"]]\n\"ABCCED\"",
+  "output": "true",
+  "isSample": true
+ },
+ {
+  "input": "[[\"A\",\"B\",\"C\",\"E\"],[\"S\",\"F\",\"C\",\"S\"],[\"A\",\"D\",\"E\",\"E\"]]\n\"SEE\"",
+  "output": "true",
+  "isSample": true
+ },
+ {
+  "input": "[[\"A\",\"B\",\"C\",\"E\"],[\"S\",\"F\",\"C\",\"S\"],[\"A\",\"D\",\"E\",\"E\"]]\n\"ABCB\"",
+  "output": "false",
+  "isSample": true
+ },
+ {
+  "input": "[[\"a\"]]\n\"a\"",
+  "output": "true",
+  "isSample": false
+ },
+ {
+  "input": "[[\"a\"]]\n\"b\"",
+  "output": "false",
+  "isSample": false
+ },
+ {
+  "input": "[[\"a\"]]\n\"aa\"",
+  "output": "false",
+  "isSample": false
+ },
+ {
+  "input": "[[\"a\",\"b\"],[\"c\",\"d\"]]\n\"abdc\"",
+  "output": "true",
+  "isSample": false
+ },
+ {
+  "input": "[[\"a\",\"b\"],[\"c\",\"d\"]]\n\"abcd\"",
+  "output": "false",
+  "isSample": false
+ },
+ {
+  "input": "[[\"A\",\"a\"],[\"a\",\"A\"]]\n\"AaA\"",
+  "output": "true",
+  "isSample": false
+ },
+ {
+  "input": "[[\"A\",\"A\",\"A\",\"A\"],[\"A\",\"A\",\"A\",\"A\"],[\"A\",\"A\",\"A\",\"A\"],[\"A\",\"A\",\"A\",\"A\"]]\n\"AAAAAAAAAAAAAAA\"",
+  "output": "true",
+  "isSample": false
+ },
+ {
+  "input": "[[\"A\",\"A\",\"A\",\"A\"],[\"A\",\"A\",\"A\",\"A\"],[\"A\",\"A\",\"A\",\"A\"],[\"A\",\"A\",\"A\",\"A\"]]\n\"AAAAAAAAAAAAAAB\"",
+  "output": "false",
+  "isSample": false
+ },
+ {
+  "input": "[[\"a\",\"b\",\"b\",\"a\",\"b\",\"b\"],[\"b\",\"a\",\"a\",\"a\",\"b\",\"a\"],[\"b\",\"a\",\"b\",\"b\",\"b\",\"a\"],[\"b\",\"a\",\"a\",\"b\",\"b\",\"a\"],[\"b\",\"b\",\"b\",\"a\",\"b\",\"b\"],[\"a\",\"b\",\"b\",\"b\",\"b\",\"a\"]]\n\"bbabbbba\"",
+  "output": "true",
+  "isSample": false
+ },
+ {
+  "input": "[[\"b\",\"c\",\"c\",\"b\",\"b\",\"b\"],[\"c\",\"c\",\"a\",\"b\",\"c\",\"c\"],[\"c\",\"c\",\"c\",\"c\",\"a\",\"c\"],[\"b\",\"a\",\"a\",\"b\",\"b\",\"c\"],[\"a\",\"b\",\"a\",\"b\",\"a\",\"a\"],[\"c\",\"a\",\"c\",\"b\",\"a\",\"a\"]]\n\"ccaacaaacbba\"",
+  "output": "false",
+  "isSample": false
+ },
+ {
+  "input": "[[\"B\",\"A\",\"f\",\"D\",\"E\",\"b\"],[\"A\",\"C\",\"D\",\"B\",\"f\",\"C\"],[\"A\",\"e\",\"a\",\"D\",\"D\",\"D\"],[\"e\",\"c\",\"D\",\"F\",\"D\",\"A\"],[\"d\",\"B\",\"f\",\"d\",\"E\",\"F\"],[\"D\",\"e\",\"a\",\"A\",\"F\",\"a\"]]\n\"DfCbEDBDf\"",
+  "output": "true",
+  "isSample": false
+ },
+ {
+  "input": "[[\"A\",\"A\",\"A\",\"A\",\"A\",\"A\"],[\"A\",\"A\",\"A\",\"A\",\"A\",\"A\"],[\"A\",\"A\",\"A\",\"A\",\"A\",\"A\"],[\"A\",\"A\",\"A\",\"A\",\"A\",\"A\"],[\"A\",\"A\",\"A\",\"A\",\"A\",\"A\"],[\"A\",\"A\",\"A\",\"A\",\"A\",\"B\"]]\n\"BAAAAAAAAAAAAAA\"",
+  "output": "true",
+  "isSample": false
+ }
+]

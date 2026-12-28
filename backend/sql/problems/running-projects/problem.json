@@ -1,0 +1,15 @@
+{
+  "title": "Projects Still Running",
+  "difficulty": "EASY",
+  "tags": ["NULL", "IS NULL"],
+  "description": "`NULL` means \"no value\". It is not equal to anything — not even another `NULL` — so `col = NULL` is never true. To test for it, use `IS NULL` or `IS NOT NULL`:\n\n```sql\nSELECT name FROM customers WHERE city IS NULL;\n```\n\nAt Kumite Labs, a project's `end_date` stays `NULL` while the project is still running. Return `name`, `start_date` and `budget` of every project that **has not ended yet**.",
+  "hints": [
+    "A running project has no `end_date`.",
+    "`WHERE end_date = NULL` returns nothing — comparisons with `NULL` are never true.",
+    "Use `WHERE end_date IS NULL`."
+  ],
+  "editorial": "```sql\nSELECT name, start_date, budget\nFROM projects\nWHERE end_date IS NULL;\n```\n\nAny comparison with `NULL` (`=`, `<>`, `<`, ...) yields `NULL` — \"unknown\" — and `WHERE` only keeps rows where the condition is `TRUE`. That is why `end_date = NULL` silently returns an empty result instead of an error. `IS NULL` is the dedicated test; its opposite, `IS NOT NULL`, would list the finished projects.",
+  "mode": "query",
+  "ordered": false,
+  "database": "company"
+}

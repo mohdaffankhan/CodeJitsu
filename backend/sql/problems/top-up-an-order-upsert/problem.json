@@ -1,0 +1,22 @@
+{
+  "title": "Top Up an Order",
+  "difficulty": "MEDIUM",
+  "tags": [
+    "INSERT",
+    "Upsert",
+    "ON CONFLICT"
+  ],
+  "description": "Sometimes you want \"insert this row, or update it if it already exists\". PostgreSQL calls this an **upsert**:\n\n```sql\nINSERT INTO stock (sku, qty) VALUES ('A1', 5)\nON CONFLICT (sku)\nDO UPDATE SET qty = stock.qty + EXCLUDED.qty;\n```\n\n`ON CONFLICT (cols)` names a unique key (or primary key). When the new row would collide with an existing one, the `DO UPDATE` runs on the existing row instead. `EXCLUDED` refers to the row you tried to insert, and the table name refers to the row already stored.\n\nSupport is fixing **order 3**: the customer called because some items were left out of it. Add these to the order:\n\n| product_id | quantity |\n|---|---|\n| 1 | 2 |\n| 3 | 1 |\n\nFor each product: if order 3 already has a line for it, **add** the new quantity to that line and keep its existing `unit_price`; otherwise insert a new line with the given quantity and the product's **current** `price` from `products` as `unit_price`.\n\nDo it with `INSERT ... ON CONFLICT`. The primary key of `order_items` is `(order_id, product_id)`. You are graded on the contents of `order_items` afterwards; which lines already exist differs between datasets.",
+  "hints": [
+    "Build the rows to insert with `INSERT INTO order_items (...) SELECT ...`, taking `unit_price` from `products`.",
+    "`ON CONFLICT (order_id, product_id) DO UPDATE SET quantity = ...` handles lines that already exist.",
+    "In the update, `order_items.quantity` is the stored quantity and `EXCLUDED.quantity` is the one you tried to insert; add them. Leave `unit_price` out of the `SET` so it keeps its value."
+  ],
+  "editorial": "```sql\nINSERT INTO order_items (order_id, product_id, quantity, unit_price)\nSELECT 3, p.id, v.quantity, p.price\nFROM (VALUES (1, 2), (3, 1)) AS v(product_id, quantity)\nJOIN products p ON p.id = v.product_id\nON CONFLICT (order_id, product_id)\nDO UPDATE SET quantity = order_items.quantity + EXCLUDED.quantity;\n```\n\nThe `VALUES` list is a tiny inline table of the requested products; joining it to `products` supplies each one's current price. For a product that order 3 does not have yet, the row is simply inserted. For one it already has, the primary key would be violated, so PostgreSQL runs the `DO UPDATE` on the stored line instead: its quantity grows and, because `unit_price` is not in the `SET`, the price paid originally is kept. Two separate upsert statements with literal values work just as well.\n\n**Common mistakes:** `SET quantity = EXCLUDED.quantity` *replaces* the quantity instead of adding to it; and `ON CONFLICT DO NOTHING` silently ignores the products that were already in the order.",
+  "mode": "mutation",
+  "ordered": false,
+  "checks": [
+    "SELECT order_id, product_id, quantity, unit_price FROM order_items ORDER BY order_id, product_id"
+  ],
+  "database": "shop"
+}

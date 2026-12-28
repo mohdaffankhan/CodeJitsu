@@ -1,0 +1,18 @@
+{
+  "title": "Employees and Their Managers",
+  "difficulty": "MEDIUM",
+  "tags": [
+    "Self Join",
+    "LEFT JOIN"
+  ],
+  "description": "In `employees`, the `manager_id` column points at **another row of the same table**. To read the manager's name you join the table to itself, giving each copy its own alias:\n\n```sql\nFROM employees e              -- the employee\nJOIN employees m ON m.id = e.manager_id   -- their manager\n```\n\nThis is called a **self join**; nothing about it is special except that both sides are the same table.\n\nReturn one row per employee with these columns:\n\n- `id` — the employee's id\n- `employee` — first and last name separated by a space\n- `manager` — the manager's first and last name separated by a space, or `NULL` for someone with no manager (the CEO)\n\nEvery employee must appear. Order by `id`.",
+  "hints": [
+    "Use `employees` twice with two different aliases, one for the employee and one for the manager.",
+    "Join on `m.id = e.manager_id`. Which join type keeps the CEO, whose `manager_id` is `NULL`?",
+    "With a `LEFT JOIN`, `m.first_name || ' ' || m.last_name` is `NULL` for the CEO, which is exactly what is asked."
+  ],
+  "editorial": "```sql\nSELECT e.id,\n       e.first_name || ' ' || e.last_name AS employee,\n       m.first_name || ' ' || m.last_name AS manager\nFROM employees e\nLEFT JOIN employees m ON m.id = e.manager_id\nORDER BY e.id;\n```\n\nThe alias `e` plays the employee and `m` plays the manager. For each employee the join looks up the row whose `id` is their `manager_id`. The CEO has no manager, so the `LEFT JOIN` keeps them with `NULL` manager columns, and concatenating `NULL` with `||` gives `NULL`.\n\n**Common mistakes:** an `INNER JOIN` silently drops the CEO; and joining the wrong way round (`m.manager_id = e.id`) lists each employee's *reports* instead of their manager.",
+  "mode": "query",
+  "ordered": true,
+  "database": "company"
+}

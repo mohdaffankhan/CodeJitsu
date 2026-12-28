@@ -1,0 +1,23 @@
+{
+  "title": "Generate Parentheses",
+  "difficulty": "MEDIUM",
+  "tags": ["string", "backtracking", "recursion"],
+  "description": "Given an integer `n`, return **every** string made of `n` opening brackets `(` and `n` closing brackets `)` that is properly balanced: reading left to right, the number of `)` never exceeds the number of `(` seen so far, and the totals are equal at the end.\n\nReturn the strings in **any order**.",
+  "constraints": ["1 <= n <= 8"],
+  "hints": [
+    "Build the string one character at a time. When is it allowed to add `(`, and when is it allowed to add `)`?",
+    "Track how many opening and closing brackets you have used. A `)` is only safe if it closes something that is still open."
+  ],
+  "editorial": "## Approach: backtracking with counts\n\nBuild strings character by character, tracking `open` (number of `(` used) and `close` (number of `)` used).\n\n- Add `(` if `open < n`.\n- Add `)` if `close < open`, so there is an unmatched `(` for it to close.\n- When the length reaches `2n`, record the string.\n\n**Why it works:** the two rules are exactly the conditions for a prefix of a balanced string, so every branch leads to a valid result and every valid string is reached by exactly one path. Nothing is generated and then thrown away.\n\n**Complexity:** the number of results is the n-th Catalan number C(n) ≈ 4^n / (n^{3/2}·√π); the work is O(C(n) · n) time, O(n) extra space for the recursion besides the output.",
+  "signature": {
+    "kind": "function",
+    "name": "generateParenthesis",
+    "params": [{ "name": "n", "type": "int" }],
+    "returns": "list<string>",
+    "compare": "sorted"
+  },
+  "examples": [
+    { "input": [3], "explanation": "There are five balanced strings with three pairs." },
+    { "input": [1] }
+  ]
+}

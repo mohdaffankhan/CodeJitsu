@@ -1,0 +1,19 @@
+{
+  "title": "Org Chart with Reporting Chains",
+  "difficulty": "HARD",
+  "tags": [
+    "Recursive CTE",
+    "Hierarchies",
+    "String Aggregation"
+  ],
+  "description": "Kumite Labs wants a printable org chart. Every employee reports to a `manager_id`, except the CEO, whose `manager_id` is `NULL`.\n\nFor **every** employee return:\n\n- `employee_id`\n- `employee` — first and last name separated by a space\n- `level` — how many steps below the CEO they are (the CEO is `0`, people reporting directly to the CEO are `1`, and so on)\n- `chain` — the full names on the path from the CEO **down to the employee themself**, joined with `' > '` (for example `'Ada Ng > Kira Sato > Theo Park'`). The CEO's chain is just their own name.\n\nOrder by `employee_id`.",
+  "hints": [
+    "The depth of the tree is not fixed, so a fixed number of self-joins will not do. Look at `WITH RECURSIVE`.",
+    "Anchor: the row with `manager_id IS NULL` (level 0, chain = own name). Recursive step: join `employees` to the CTE on `e.manager_id = cte.id`.",
+    "Carry the chain along: `cte.chain || ' > ' || e.first_name || ' ' || e.last_name`, and `cte.level + 1`."
+  ],
+  "editorial": "Walk down the tree from the CEO, extending the level and the chain at each step:\n\n```sql\nWITH RECURSIVE org AS (\n  SELECT id, first_name || ' ' || last_name AS employee, 0 AS level,\n         (first_name || ' ' || last_name)::text AS chain\n  FROM employees\n  WHERE manager_id IS NULL\n  UNION ALL\n  SELECT e.id, e.first_name || ' ' || e.last_name, o.level + 1,\n         o.chain || ' > ' || e.first_name || ' ' || e.last_name\n  FROM employees e\n  JOIN org o ON e.manager_id = o.id\n)\nSELECT id AS employee_id, employee, level, chain\nFROM org\nORDER BY employee_id;\n```\n\n**Why it works:** the anchor query produces the CEO. Each pass of the recursive part finds the direct reports of the rows produced by the previous pass, so after `k` passes we have everyone at level `k`. Recursion stops when a pass finds no new rows. Because each row carries its parent's chain, the path is built top-down for free.\n\n**Common mistakes:**\n\n- Walking *up* from each employee instead works too, but then the chain must be built in reverse (`manager || ' > ' || chain`) and you need the start id to group by.\n- Forgetting the `::text` cast in the anchor: the recursive term's type must match, and a `varchar` concatenation in the anchor can clash with the `text` produced later.\n- Joining in the wrong direction (`e.id = o.manager_id`) climbs back up the tree.\n\n**Note:** with dirty data a reporting cycle would make the recursion run forever. Real systems guard against that by tracking visited ids in an array and stopping when an id repeats.",
+  "mode": "query",
+  "ordered": true,
+  "database": "company"
+}

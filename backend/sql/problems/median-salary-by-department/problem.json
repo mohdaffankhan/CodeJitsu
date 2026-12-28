@@ -1,0 +1,19 @@
+{
+  "title": "Median Salary by Department",
+  "difficulty": "HARD",
+  "tags": [
+    "Aggregation",
+    "Ordered-Set Aggregates",
+    "percentile_cont"
+  ],
+  "description": "Averages get dragged around by a few very high salaries, so HR prefers the **median**.\n\nFor every department that has at least one employee, return:\n\n- `department` — the department's name\n- `headcount` — number of employees in it\n- `median_salary` — the median salary, **rounded to 2 decimals**\n\nThe median is the middle salary when the department's salaries are sorted. With an even number of employees it is the **average of the two middle salaries**. Departments with no employees are left out, as are employees without a department.\n\nOrder by `department`.",
+  "hints": [
+    "Postgres has ordered-set aggregates that work like `AVG`, but need a sort order: `aggregate(...) WITHIN GROUP (ORDER BY col)`.",
+    "`percentile_cont(0.5)` interpolates between the two middle values, which is exactly the even-count rule. `percentile_disc` would pick one of them instead.",
+    "`percentile_cont` returns `double precision`; cast to `numeric` before `ROUND(x, 2)`."
+  ],
+  "editorial": "Use the continuous percentile at 0.5, grouped by department:\n\n```sql\nSELECT d.name AS department,\n       COUNT(*) AS headcount,\n       ROUND((percentile_cont(0.5) WITHIN GROUP (ORDER BY e.salary))::numeric, 2) AS median_salary\nFROM employees e\nJOIN departments d ON d.id = e.department_id\nGROUP BY d.name\nORDER BY department;\n```\n\n**Why it works:** `percentile_cont(0.5)` sorts each group's salaries and returns the value at the 50% position, interpolating linearly when that position falls between two rows. For an even count that is the average of the two middle salaries.\n\n**Common mistakes:**\n\n- `percentile_disc(0.5)` returns an actual row value (the lower middle one), not the average, so it is wrong for even-sized departments.\n- `ROUND(double precision, 2)` does not exist in Postgres; cast to `numeric` first.\n- `AVG(salary)` is the mean, not the median.\n\n**Alternative (portable SQL):** number the rows with `ROW_NUMBER()` and `COUNT(*) OVER` per department and average the rows whose position is `(n + 1) / 2` or `(n + 2) / 2` (integer division). This works on databases without ordered-set aggregates.",
+  "mode": "query",
+  "ordered": true,
+  "database": "company"
+}

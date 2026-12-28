@@ -1,0 +1,18 @@
+{
+  "title": "Searching Names With Patterns",
+  "difficulty": "EASY",
+  "tags": [
+    "LIKE",
+    "ILIKE"
+  ],
+  "description": "`LIKE` matches text against a pattern: `%` stands for any sequence of characters (even none) and `_` for exactly one character. `LIKE` is case-sensitive; Postgres also has `ILIKE`, which ignores case:\n\n```sql\nSELECT email FROM employees WHERE email LIKE '%@kumite.dev';  -- ends with\nSELECT name FROM departments WHERE name ILIKE 's%';          -- starts with s or S\n```\n\nThe store's own brand is named after martial arts. Return `id` and `name` of every product whose name contains the word **\"kata\"** or the word **\"dojo\"** anywhere, in **any letter case** (so `Kata Laptop 14` and `Moonlit Dojo` both count).",
+  "hints": [
+    "Wrap the word in `%` on both sides to mean \"anywhere in the name\".",
+    "`LIKE '%kata%'` would miss `Kata Laptop` because of the capital K — use `ILIKE`.",
+    "Combine two pattern checks with `OR`."
+  ],
+  "editorial": "```sql\nSELECT id, name\nFROM products\nWHERE name ILIKE '%kata%' OR name ILIKE '%dojo%';\n```\n\n`%kata%` matches the word at the start, middle or end, and `ILIKE` makes `Kata` and `kata` equal. The usual mistakes are using `LIKE` (which misses capitalised names) or forgetting one of the `%` signs, which turns \"contains\" into \"starts with\" or \"ends with\". `LOWER(name) LIKE '%kata%'` is an equivalent portable alternative.",
+  "mode": "query",
+  "ordered": false,
+  "database": "shop"
+}

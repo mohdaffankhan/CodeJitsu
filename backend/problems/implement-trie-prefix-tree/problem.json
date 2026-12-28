@@ -1,0 +1,28 @@
+{
+  "title": "Implement Trie (Prefix Tree)",
+  "difficulty": "MEDIUM",
+  "tags": ["design", "trie", "string", "hash-table"],
+  "description": "A **trie** (prefix tree) stores a set of strings so that both whole-word lookups and prefix lookups take time proportional to the length of the query, independent of how many words are stored.\n\nImplement the `Trie` class:\n\n- `Trie()` creates an empty trie.\n- `insert(word)` adds `word` to the set.\n- `search(word)` returns `true` if `word` was inserted earlier, `false` otherwise.\n- `startsWith(prefix)` returns `true` if at least one inserted word begins with `prefix`.\n\nThe input is a list of operations and a list of their arguments. The output is the result of each operation (`null` for the constructor and for `insert`).",
+  "constraints": ["1 <= word.length, prefix.length <= 100", "word and prefix contain only lowercase English letters", "At most 10^4 calls in total to insert, search and startsWith"],
+  "hints": [
+    "Words that share a beginning can share storage for that beginning. What structure branches once per letter?",
+    "Give each node up to 26 children and a flag saying whether a word ends at that node. A prefix query and a word query walk the same path; they differ only in what they check at the end."
+  ],
+  "editorial": "## Approach: a tree of letters\n\nEach node has a map (or 26-slot array) of children and a boolean `end` flag. The root represents the empty string; the path from the root to any node spells a prefix.\n\n- `insert`: walk from the root, creating each missing child along the way, then set `end = true` on the last node.\n- `search`: walk the path; if a child is missing, return `false`. Otherwise return the last node's `end` flag.\n- `startsWith`: the same walk, but reaching the last node at all is enough to return `true`, since every node lies on the path of some inserted word.\n\nWhy `search` must check the flag: after inserting `\"apple\"`, the path for `\"app\"` exists, but `\"app\"` itself was never inserted.\n\n**Complexity:** O(L) time per operation for a string of length L; O(total inserted characters) space.",
+  "signature": {
+    "kind": "design",
+    "className": "Trie",
+    "constructorParams": [],
+    "methods": [
+      { "name": "insert", "params": [{ "name": "word", "type": "string" }], "returns": "void" },
+      { "name": "search", "params": [{ "name": "word", "type": "string" }], "returns": "bool" },
+      { "name": "startsWith", "params": [{ "name": "prefix", "type": "string" }], "returns": "bool" }
+    ]
+  },
+  "examples": [
+    {
+      "input": [["Trie", "insert", "search", "search", "startsWith", "insert", "search"], [[], ["apple"], ["apple"], ["app"], ["app"], ["app"], ["app"]]],
+      "explanation": "\"app\" is only a prefix of \"apple\" until it is inserted on its own."
+    }
+  ]
+}

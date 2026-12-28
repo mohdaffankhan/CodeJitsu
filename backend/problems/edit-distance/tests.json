@@ -1,0 +1,67 @@
+[
+ {
+  "input": "\"horse\"\n\"ros\"",
+  "output": "3",
+  "isSample": true
+ },
+ {
+  "input": "\"intention\"\n\"execution\"",
+  "output": "5",
+  "isSample": true
+ },
+ {
+  "input": "\"\"\n\"abc\"",
+  "output": "3",
+  "isSample": true
+ },
+ {
+  "input": "\"\"\n\"\"",
+  "output": "0",
+  "isSample": false
+ },
+ {
+  "input": "\"abc\"\n\"\"",
+  "output": "3",
+  "isSample": false
+ },
+ {
+  "input": "\"a\"\n\"a\"",
+  "output": "0",
+  "isSample": false
+ },
+ {
+  "input": "\"a\"\n\"b\"",
+  "output": "1",
+  "isSample": false
+ },
+ {
+  "input": "\"kitten\"\n\"sitting\"",
+  "output": "3",
+  "isSample": false
+ },
+ {
+  "input": "\"sunday\"\n\"saturday\"",
+  "output": "3",
+  "isSample": false
+ },
+ {
+  "input": "\"abbaaaabbaabbabababbaaaaaaaaabaabaaaaaab\"\n\"aaaaaababaabbaaaaabbbababbbaaaabbaa\"",
+  "output": "15",
+  "isSample": false
+ },
+ {
+  "input": "\"sgypcaroaojqbfrjqbdrimglxcqtfmqaeogqunaegfpfzcmyjwfgbwaigwitcyspiedbisjuedeyseneuzjdteifzvdfzhenapmmreqpvwsmtrxowjnmmrthzhojgxsoppfgfgohoghuwvqclzsmeydusfndrdyqokpqwupixyoxraiasiqlghkcmprnkwxugvakieqkgbdgvyqicswgqhjidhjqfwfvqavunhrrsxhprntdrjnhyhnkdzlqbsgcageiobvlrmxrzfflwkgwzsexwezfubetdyeazmeeritcazrhpuylzdabhaeokcvfjlskfgqvcrbllvmwnfvbefuyeabxgxrwngrmgiqcphocsakbufbfigbmuojifzkaoloattkmtkniaqnyqyfwjwttnoirujqlznxnxrulrwvwoikxbethvxcuxbsycpjhvoqipyccsgnlufslsqndydyzjrzttghkdqfliwwnhzcvxtmfwmwy\"\n\"qesnvouvhgdesfswshwwxsjbxprywvbftklhxghsxutohydunoiytjhjhnjzoylhswjyqtymbrcbwozcsseywberykhzryjvliowbxvmzivkejhybgxwvpxqdteqlwmddolwuggpoddtieoaublhqjcqjwnmhqitcuynfglfbtqdxcmufthudqznlodvvnsgpgfzkdoznsxskfmwndhdhjvsdcpsbvqgqqawkplcbltupanfmmtocdcwpltvvuygffjyqrguzzoopuzatadrkmeprctogeicactutcszetdgidplmxcqhxizvnypasxjocjeeivwrnkcpixubswrrmmarwnhhyjcvpeigixagxgjggqlljvpsljjlwgmaqrirbqjnxxukpqjflufqnqehstulbwsnaadahscgvdktfivylzkowuxjtuaqsvritpjcrjfskttowthwpoyhuqjynkshavzigkohtqbqdujfbioksvsqnri\"",
+  "output": "452",
+  "isSample": false
+ },
+ {
+  "input": "\"aacaacbbccccbbccacacaabaccabababacccacccabbcbacccaacbabbccbaccbccbcccbbbbabbcccaaaacacbbbcbbabbcaaaacbcaabacbccbcacacbbbabcbabacabacbacacbcbcababbbbbaaaaabccaacaaacaacaaabccacabbaabcccabaababccacaaccbacbbaaabbababcaaaaaabcbcaaabccccacbbaababacbccabbccbbbabaccbbcacaacacbabbacabacabbababcabaccbcaabccabbacacbaccaacbbccacababcbaaccccbabbcccacbbbbcccbaabaccbcabaabaccacaabcabcbbaabcabcacccccabbbacbaccabcacaaaccbccabbabbbacabacaaabbbcabbcbabbacacbacbcbbcbcacccbbbbcbcaabcccabccbbbbaacabaabcacabcbbaaaaca\"\n\"baccccccbabcbabcccbbaaccccacbabcbbabaccbbcabcbbacbbbcaacaaccbccbbaabbcccbcbcbbcabcbabbbcaacbcabcccbcccacbccaacbbbaaabcacacbcbbccccaccacbbcaaaccacbacbaacbacccbababcabbbabaccbcaabaabcacabcacabaccccbbbbbcaabcbcbcbaccabacaacbbaabcbbccabbcbabbcaaaccbaaccbbabbaccbcbcbcccbacbaacaacbacaacaccabaabbcbacccbbccbcacbabcbcaabbcaacbcbcbcacacaabbcabbccccaaacacabaaccacccabcccbacbbbbcaacacbbbccacbcbcabcbccccbbcbabccacaacbbccbbbccbbaccbbcaaacbcaaaabcbabaaabbacababbbccbabcaaaaacaaabccaccbabbcbbb\"",
+  "output": "219",
+  "isSample": false
+ },
+ {
+  "input": "\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\n\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"",
+  "output": "250",
+  "isSample": false
+ }
+]

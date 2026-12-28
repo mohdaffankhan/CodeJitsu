@@ -1,0 +1,23 @@
+{
+  "title": "Search in Rotated Sorted Array",
+  "difficulty": "MEDIUM",
+  "tags": ["array", "binary-search"],
+  "description": "An array of **distinct** integers was sorted in increasing order and then possibly **rotated** at an unknown pivot, so `[0, 1, 2, 4, 5, 6, 7]` might have become `[4, 5, 6, 7, 0, 1, 2]`.\n\nGiven the rotated array `nums` and an integer `target`, return the index of `target` in `nums`, or `-1` if it is not present.\n\nYour algorithm should run in **O(log n)** time.",
+  "constraints": ["1 <= nums.length <= 10^4", "-10^4 <= nums[i], target <= 10^4", "All values in nums are distinct", "nums is a sorted array that may have been rotated"],
+  "hints": [
+    "Split the range at `mid`. At least one of the two halves is sorted in the usual way. How can you tell which one?",
+    "Once you know a half is sorted, checking whether `target` lies between its endpoints tells you which half to keep."
+  ],
+  "editorial": "## Approach: binary search, using the sorted half\n\nKeep a range `[lo, hi]`. At each step, if `nums[mid] == target` you are done. Otherwise one of the halves `[lo, mid]` or `[mid, hi]` is in plain increasing order, because the rotation point can be in only one of them:\n\n- If `nums[lo] <= nums[mid]`, the left half is sorted. If `nums[lo] <= target < nums[mid]`, search the left half (`hi = mid - 1`); otherwise search the right half (`lo = mid + 1`).\n- Otherwise the right half is sorted. If `nums[mid] < target <= nums[hi]`, search the right half; otherwise the left.\n\nIf the range empties, return `-1`.\n\n**Why it works:** inside a sorted half, a range check decides membership exactly, so each step discards a half that cannot contain the target.\n\n**Complexity:** O(log n) time, O(1) extra space.",
+  "signature": {
+    "kind": "function",
+    "name": "search",
+    "params": [{ "name": "nums", "type": "int[]" }, { "name": "target", "type": "int" }],
+    "returns": "int"
+  },
+  "examples": [
+    { "input": [[4, 5, 6, 7, 0, 1, 2], 0], "explanation": "0 is at index 4." },
+    { "input": [[4, 5, 6, 7, 0, 1, 2], 3] },
+    { "input": [[1], 0] }
+  ]
+}

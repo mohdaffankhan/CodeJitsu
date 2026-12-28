@@ -1,0 +1,20 @@
+{
+  "title": "Top Three Pay Levels per Department",
+  "difficulty": "HARD",
+  "tags": [
+    "Window Functions",
+    "DENSE_RANK",
+    "Ties",
+    "JOIN"
+  ],
+  "description": "Compensation review time. For every department, leadership wants to see the people paid at the department's **three highest distinct salary levels**.\n\nA \"pay level\" is a distinct salary value inside a department. If two people earn the same amount they share a level, and the next lower salary is still the *next* level (levels are never skipped). A department with fewer than three distinct salaries simply returns everyone.\n\nReturn these columns:\n\n- `department` — the department's name\n- `employee` — first and last name separated by a space\n- `salary`\n\nEmployees without a department are ignored.\n\nOrder by `department`, then `salary` descending, then `employee`.",
+  "hints": [
+    "Rank salaries inside each department. Which ranking function gives tied salaries the same rank *without* leaving a gap after them?",
+    "`DENSE_RANK() OVER (PARTITION BY department_id ORDER BY salary DESC)` numbers the distinct salary levels 1, 2, 3, ...",
+    "Compute the rank in a CTE, then keep rows with rank <= 3 and join `departments` for the name."
+  ],
+  "editorial": "Number the distinct salary levels per department with `DENSE_RANK`, then keep the first three:\n\n```sql\nWITH ranked AS (\n  SELECT e.first_name, e.last_name, e.salary, e.department_id,\n         DENSE_RANK() OVER (PARTITION BY e.department_id ORDER BY e.salary DESC) AS lvl\n  FROM employees e\n  WHERE e.department_id IS NOT NULL\n)\nSELECT d.name AS department,\n       r.first_name || ' ' || r.last_name AS employee,\n       r.salary\nFROM ranked r\nJOIN departments d ON d.id = r.department_id\nWHERE r.lvl <= 3\nORDER BY department, r.salary DESC, employee;\n```\n\n**Why it works:** `DENSE_RANK` gives equal salaries the same number and continues with the next integer, so ranks 1-3 are exactly the three highest *distinct* salaries.\n\n**Common mistakes:**\n\n- `RANK()` skips numbers after a tie (1, 1, 3), so a department with two people tied at the top would only show two levels.\n- `ROW_NUMBER()` (or `LIMIT 3` per group) counts people, not salary levels, and drops tied colleagues arbitrarily.\n\n**Alternative:** without window functions, keep an employee when fewer than three distinct salaries in the same department are higher than theirs:\n\n```sql\nWHERE (SELECT COUNT(DISTINCT e2.salary) FROM employees e2\n       WHERE e2.department_id = e.department_id AND e2.salary > e.salary) < 3\n```\n\nIt is correct but runs a subquery per row.",
+  "mode": "query",
+  "ordered": true,
+  "database": "company"
+}

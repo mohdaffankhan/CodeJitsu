@@ -1,0 +1,19 @@
+{
+  "title": "Running Revenue Total",
+  "difficulty": "MEDIUM",
+  "tags": [
+    "Window Functions",
+    "Running Total",
+    "SUM OVER"
+  ],
+  "description": "An aggregate such as `SUM` becomes a window function when you add `OVER (...)`. With an `ORDER BY` inside the window, each row sums **everything up to and including itself**, which is a running total:\n\n```sql\nSUM(amount) OVER (ORDER BY paid_at, id) AS running_total\n```\n\nCareful with ties: by default, rows with the *same* `ORDER BY` value are added together in one step. Ordering by a unique combination (here a date plus an id) makes the total grow one row at a time.\n\nFinance wants to watch revenue accumulate over time. Consider only **delivered** orders. An order's total is the sum of `quantity * unit_price` over its lines. Return one row per delivered order with:\n\n- `order_id`\n- `order_date`\n- `order_total`\n- `running_total` — the sum of `order_total` over this order and all delivered orders before it, where \"before\" means an earlier `order_date`, or the same date and a smaller `order_id`\n\nOrder by `order_date`, then `order_id`.",
+  "hints": [
+    "First compute one row per delivered order with its total (a `GROUP BY` in a CTE works well).",
+    "Then add `SUM(order_total) OVER (ORDER BY ...)` on top of that result.",
+    "Order the window by `order_date, order_id`, not just `order_date`, so two orders on the same day get different running totals."
+  ],
+  "editorial": "```sql\nWITH totals AS (\n  SELECT o.id AS order_id, o.order_date, SUM(oi.quantity * oi.unit_price) AS order_total\n  FROM orders o\n  JOIN order_items oi ON oi.order_id = o.id\n  WHERE o.status = 'delivered'\n  GROUP BY o.id, o.order_date\n)\nSELECT order_id, order_date, order_total,\n       SUM(order_total) OVER (ORDER BY order_date, order_id) AS running_total\nFROM totals\nORDER BY order_date, order_id;\n```\n\nThe CTE collapses order lines into one total per order. The window then walks the orders in date order and, for each one, adds up every total seen so far. Unlike `GROUP BY`, the window keeps every row.\n\n**Common mistake:** `OVER (ORDER BY order_date)` alone. The default frame is `RANGE`, which treats all orders of the same day as peers, so they all show the day's final total instead of growing one by one. Adding `order_id` (or writing `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` with a deterministic order) fixes it.",
+  "mode": "query",
+  "ordered": true,
+  "database": "shop"
+}

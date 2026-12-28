@@ -1,0 +1,17 @@
+{
+  "title": "Repeated Sign-Up Emails",
+  "difficulty": "EASY",
+  "tags": [
+    "GROUP BY",
+    "HAVING"
+  ],
+  "description": "Our sign-up form forgot to check whether an email was already registered, so some people created several accounts with the same address.\n\nEvery email in `accounts` is stored in lowercase. Find each email that belongs to **more than one** account.\n\nReturn these columns:\n\n- `email`\n- `account_count` — how many accounts use it\n\nEach email appears once. Order by `email`.",
+  "hints": [
+    "You need one row per email, so start by grouping on `email`.",
+    "`COUNT(*)` tells you how many accounts share each address.",
+    "A condition on an aggregate goes in `HAVING`, not `WHERE`."
+  ],
+  "editorial": "Group the accounts by address and keep the groups with more than one row:\n\n```sql\nSELECT email, COUNT(*) AS account_count\nFROM accounts\nGROUP BY email\nHAVING COUNT(*) > 1\nORDER BY email;\n```\n\n`GROUP BY email` collapses every account with the same address into one row, and `COUNT(*)` counts the rows in each group. `WHERE` runs before grouping, so it cannot see `COUNT(*)`; `HAVING` filters the groups after they are formed.\n\n**Common mistake:** self-joining `accounts` to itself on `email` and `id <> id`. That works, but returns an email once per *pair* of accounts, so an address used three times shows up six times unless you add `DISTINCT`, and you still have no count.",
+  "mode": "query",
+  "ordered": true
+}

@@ -1,0 +1,11 @@
+{
+  "title": "Meet the Customers",
+  "difficulty": "EASY",
+  "tags": ["SELECT"],
+  "description": "Welcome to the **Dojo Supply Co.** database. Before writing anything clever, get to know the data.\n\nReturn **every column** of **every row** in the `customers` table.\n\n> `SELECT *` means \"all columns\". It is perfect for exploring a table, but in real code you usually list the columns you need.",
+  "hints": ["The shape is `SELECT <columns> FROM <table>;`", "`*` stands for all columns."],
+  "editorial": "`SELECT * FROM customers;` returns all columns in their declared order. Row order is not graded here because the task does not ask for one: without `ORDER BY`, SQL promises no particular order at all.",
+  "mode": "query",
+  "ordered": false,
+  "database": "shop"
+}

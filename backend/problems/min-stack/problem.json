@@ -1,0 +1,29 @@
+{
+  "title": "Min Stack",
+  "difficulty": "MEDIUM",
+  "tags": ["stack", "design"],
+  "description": "Design a stack of integers that can also report its **smallest element** at any moment.\n\nImplement the `MinStack` class:\n\n- `MinStack()` creates an empty stack.\n- `push(val)` puts `val` on top of the stack.\n- `pop()` removes the top element.\n- `top()` returns the top element without removing it.\n- `getMin()` returns the smallest element currently in the stack.\n\nEvery operation must run in **O(1)** time. `pop`, `top` and `getMin` are only called when the stack is not empty.\n\nThe input is a list of operations and a list of their arguments. The output is the result of each operation (`null` for the constructor, `push` and `pop`).",
+  "constraints": ["-2^31 <= val <= 2^31 - 1", "pop, top and getMin are only called on a non-empty stack", "At most 10^4 calls in total"],
+  "hints": [
+    "A single variable holding the current minimum breaks as soon as that minimum is popped. What would you need to know to restore the previous minimum?",
+    "The minimum of the stack depends only on the elements below and including the top. Could each stack entry remember the minimum at the moment it was pushed?"
+  ],
+  "editorial": "## Approach: store the running minimum with each entry\n\nPush pairs `(value, minSoFar)`, where `minSoFar = min(value, min of the entry below)` (or just `value` for the first entry).\n\n- `push(val)`: push `(val, min(val, top.minSoFar))`.\n- `pop()`: pop the top pair.\n- `top()`: return the top pair's value.\n- `getMin()`: return the top pair's `minSoFar`.\n\n**Why it works:** a stack only changes at the top, so the elements below an entry are exactly the elements that were there when it was pushed. Its stored minimum therefore stays correct for as long as that entry is on top.\n\nA variant uses a second stack that only receives a value when it is `<=` the current minimum, saving space when minima change rarely.\n\n**Complexity:** O(1) per operation, O(n) space.",
+  "signature": {
+    "kind": "design",
+    "className": "MinStack",
+    "constructorParams": [],
+    "methods": [
+      { "name": "push", "params": [{ "name": "val", "type": "int" }], "returns": "void" },
+      { "name": "pop", "params": [], "returns": "void" },
+      { "name": "top", "params": [], "returns": "int" },
+      { "name": "getMin", "params": [], "returns": "int" }
+    ]
+  },
+  "examples": [
+    {
+      "input": [["MinStack", "push", "push", "push", "getMin", "pop", "top", "getMin"], [[], [-2], [0], [-3], [], [], [], []]],
+      "explanation": "After pushing -2, 0, -3 the minimum is -3. Popping -3 leaves 0 on top and the minimum goes back to -2."
+    }
+  ]
+}

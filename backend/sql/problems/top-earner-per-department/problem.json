@@ -1,0 +1,11 @@
+{
+  "title": "Top Earner per Department",
+  "difficulty": "MEDIUM",
+  "tags": ["Window Functions", "JOIN", "Ties"],
+  "description": "HR wants to know who earns the most in each department.\n\nReturn one row per **top earner** with these columns:\n\n- `department` — the department's name\n- `employee` — first and last name separated by a space\n- `salary`\n\nIf several people share a department's highest salary, return **all of them**. Employees without a department are ignored.\n\nOrder by `department`, then `employee`.",
+  "hints": ["Ties matter: think about which ranking function keeps them.", "`RANK() OVER (PARTITION BY department_id ORDER BY salary DESC)` restarts the ranking for each department.", "You cannot filter on a window function in the same `WHERE` — wrap it in a CTE or subquery."],
+  "editorial": "Rank salaries inside each department, then keep rank 1:\n\n```sql\nWITH ranked AS (\n  SELECT e.*, RANK() OVER (PARTITION BY e.department_id ORDER BY e.salary DESC) AS rnk\n  FROM employees e\n  WHERE e.department_id IS NOT NULL\n)\nSELECT d.name AS department, r.first_name || ' ' || r.last_name AS employee, r.salary\nFROM ranked r\nJOIN departments d ON d.id = r.department_id\nWHERE r.rnk = 1\nORDER BY department, employee;\n```\n\n`RANK` gives tied salaries the same rank, so every tied top earner survives. `ROW_NUMBER` would silently drop all but one. An alternative without window functions compares each salary with the department's `MAX(salary)` from a grouped subquery.",
+  "mode": "query",
+  "ordered": true,
+  "database": "company"
+}

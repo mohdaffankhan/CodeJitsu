@@ -1,0 +1,16 @@
+{
+  "title": "Salaries of 120k and Up",
+  "difficulty": "EASY",
+  "tags": [
+    "WHERE"
+  ],
+  "description": "`WHERE` keeps only the rows for which a condition is true. Conditions use comparison operators: `=`, `<>` (not equal), `<`, `<=`, `>`, `>=`:\n\n```sql\nSELECT name FROM products WHERE stock = 0;\n```\n\nWelcome to **Kumite Labs**. Finance is reviewing high salaries. From `employees`, return `first_name`, `last_name` and `salary` of everyone whose salary is **120000 or more** (120000 itself counts).",
+  "hints": [
+    "Add a `WHERE` clause after `FROM employees`.",
+    "\"Or more\" means the boundary is included: use `>=`, not `>`."
+  ],
+  "editorial": "```sql\nSELECT first_name, last_name, salary\nFROM employees\nWHERE salary >= 120000;\n```\n\n`WHERE` is checked row by row before anything is returned. Salaries sit on a round grid, so some datasets contain people earning exactly 120000 — using `>` silently drops them, which is the most common mistake on this problem.",
+  "mode": "query",
+  "ordered": false,
+  "database": "company"
+}

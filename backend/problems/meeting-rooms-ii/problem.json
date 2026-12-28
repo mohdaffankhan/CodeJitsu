@@ -1,0 +1,23 @@
+{
+  "title": "Meeting Rooms II",
+  "difficulty": "MEDIUM",
+  "tags": ["array", "heap", "sorting", "greedy", "prefix-sum"],
+  "description": "You are given the schedule of a day's meetings, where `intervals[i] = [start_i, end_i]` means meeting `i` occupies a room from time `start_i` up to (but not including) time `end_i`.\n\nReturn the minimum number of rooms needed so that every meeting can be held. A room that is freed at time `t` can host a meeting that starts at time `t`.",
+  "constraints": ["1 <= intervals.length <= 10^4", "0 <= start_i < end_i <= 10^6"],
+  "hints": [
+    "The answer is the largest number of meetings that are in progress at the same moment.",
+    "Process meetings by start time. When a new one starts, can a room whose meeting has already ended be reused? A min-heap of end times tells you the earliest free room.",
+    "Alternatively, sort all start times and all end times separately and sweep through both with two pointers."
+  ],
+  "editorial": "## Approach 1: min-heap of end times\n\nSort meetings by start time. Keep a min-heap with the end time of the meeting in each room in use.\n\nFor each meeting `[s, e]`: if the heap's smallest end time is `<= s`, that room is free now, so pop it. Then push `e`. The heap's maximum size during the scan is the answer.\n\n## Approach 2: sweep over events\n\nSort the start times and the end times separately. Walk through the starts in order with a pointer `j` into the ends: for each start `s`, if `ends[j] <= s`, a meeting finished in time and its room is reused (`j++`); otherwise a new room is opened.\n\nWhy it works: at any instant, the number of rooms in use equals the number of meetings started but not yet finished. Both methods track this count at every start time, the only moments it can grow, and the peak is the fewest rooms that can work. Comparing with `<=` makes a meeting ending at `t` release its room before one starting at `t` needs it.\n\n**Complexity:** O(n log n) time, O(n) space.",
+  "signature": {
+    "kind": "function",
+    "name": "minMeetingRooms",
+    "params": [{ "name": "intervals", "type": "int[][]" }],
+    "returns": "int"
+  },
+  "examples": [
+    { "input": [[[0, 30], [5, 10], [15, 20]]], "explanation": "[0, 30] overlaps both others, but [5, 10] and [15, 20] can share a room." },
+    { "input": [[[7, 10], [2, 4]]] }
+  ]
+}

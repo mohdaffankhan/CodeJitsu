@@ -1,0 +1,24 @@
+{
+  "title": "Longest Common Subsequence",
+  "difficulty": "MEDIUM",
+  "tags": ["string", "dynamic-programming"],
+  "description": "Given two strings `text1` and `text2`, return the length of their longest **common subsequence**: the longest string that can be obtained from both of them by deleting zero or more characters without reordering the rest.\n\nIf the strings share no character, return `0`.",
+  "constraints": ["1 <= text1.length, text2.length <= 1000", "Both strings consist of lowercase English letters"],
+  "hints": [
+    "Compare the last characters of the two strings. If they are equal, can they both be part of an optimal answer?",
+    "If they differ, at least one of them is not used. Which two smaller problems does that leave?",
+    "Store the answer for every pair of prefix lengths (i, j) in a table and fill it in order."
+  ],
+  "editorial": "## Approach: 2D DP over prefixes\n\nLet `dp[i][j]` be the LCS length of the prefixes `text1[0..i)` and `text2[0..j)`; a prefix of length 0 gives `0`.\n\n- If `text1[i-1] == text2[j-1]`, matching these two characters is always safe (any common subsequence can be adjusted to use them), so `dp[i][j] = dp[i-1][j-1] + 1`.\n- Otherwise at least one of the two last characters is unused, so `dp[i][j] = max(dp[i-1][j], dp[i][j-1])`.\n\nThe answer is `dp[n][m]`. Each row only reads the previous row, so two rows of length `m + 1` are enough.\n\nRecursion without memoisation branches twice at every mismatch and becomes exponential.\n\n**Complexity:** O(n · m) time, O(m) space.",
+  "signature": {
+    "kind": "function",
+    "name": "longestCommonSubsequence",
+    "params": [{ "name": "text1", "type": "string" }, { "name": "text2", "type": "string" }],
+    "returns": "int"
+  },
+  "examples": [
+    { "input": ["abcde", "ace"], "explanation": "\"ace\" appears in both." },
+    { "input": ["abc", "abc"] },
+    { "input": ["abc", "def"] }
+  ]
+}

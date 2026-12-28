@@ -1,0 +1,23 @@
+{
+  "title": "Min Cost to Connect All Points",
+  "difficulty": "MEDIUM",
+  "tags": ["graph", "minimum-spanning-tree", "array"],
+  "description": "You are given `points`, where `points[i] = [x, y]` is a distinct point on a 2D grid.\n\nLinking two points `[x1, y1]` and `[x2, y2]` costs their **Manhattan distance** `|x1 - x2| + |y1 - y2|`.\n\nReturn the smallest total cost of a set of links such that every point can reach every other point through the links.",
+  "constraints": ["1 <= points.length <= 1000", "-10^6 <= x, y <= 10^6", "All points are distinct", "The answer fits in a 32-bit signed integer"],
+  "hints": [
+    "The cheapest way to connect everything never contains a cycle: a cycle always has an edge you could drop. What structure is left?",
+    "This is a minimum spanning tree on a complete graph. With up to 1000 points, how many candidate edges are there?",
+    "On a dense graph, Prim's algorithm with a plain array of best-known distances runs in O(n^2) without building the edge list."
+  ],
+  "editorial": "## Approach: Prim's algorithm on the complete graph\n\nEvery pair of points can be linked, so we need a **minimum spanning tree** of the complete graph whose edge weights are Manhattan distances.\n\nPrim's algorithm grows the tree one point at a time. Keep `best[i]`, the cheapest known link from point `i` to the tree so far. Start with point 0 in the tree. Repeatedly pick the point outside the tree with the smallest `best`, add that cost to the answer, put the point in the tree, and lower `best[j]` for every remaining point `j` using the distance to the newly added point.\n\nThe cut property makes this correct: the cheapest edge crossing between the tree and the rest always belongs to some minimum spanning tree.\n\nBecause the graph is dense (about n²/2 edges), the array version is preferable to a heap or to sorting all edges for Kruskal, though Kruskal with union-find also fits in time here.\n\n**Complexity:** O(n²) time and O(n) extra space.",
+  "signature": {
+    "kind": "function",
+    "name": "minCostConnectPoints",
+    "params": [{ "name": "points", "type": "int[][]" }],
+    "returns": "int"
+  },
+  "examples": [
+    { "input": [[[0, 0], [2, 2], [3, 10], [5, 2], [7, 0]]], "explanation": "Linking [0,0]-[2,2] (4), [2,2]-[5,2] (3), [5,2]-[7,0] (4) and [2,2]-[3,10] (9) costs 20 in total." },
+    { "input": [[[3, 12], [-2, 5], [-4, 1]]] }
+  ]
+}

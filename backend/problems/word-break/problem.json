@@ -1,0 +1,24 @@
+{
+  "title": "Word Break",
+  "difficulty": "MEDIUM",
+  "tags": ["string", "dynamic-programming", "hash-table"],
+  "description": "Given a string `s` and a list of dictionary words `wordDict`, return `true` if `s` can be cut into a sequence of one or more pieces where **every piece is a dictionary word**, and `false` otherwise.\n\nThe same dictionary word may be used any number of times.",
+  "constraints": ["1 <= s.length <= 300", "1 <= wordDict.length <= 1000", "1 <= wordDict[i].length <= 20", "s and every word consist of lowercase English letters", "All words in wordDict are distinct"],
+  "hints": [
+    "If the prefix s[0..j) can be split into words and s[j..i) is a word, what can you say about the prefix s[0..i)?",
+    "Trying every way to cut the string recursively revisits the same suffixes many times. Remember the answer per position.",
+    "Words are at most 20 letters long, so for each end position you only need to look back a short distance."
+  ],
+  "editorial": "## Approach: DP over prefixes\n\nLet `ok[i]` be `true` when the prefix `s[0..i)` can be split into dictionary words, with `ok[0] = true` for the empty prefix.\n\nThe prefix `s[0..i)` is splittable exactly when its last piece `s[j..i)` is a word and the part before it, `s[0..j)`, is splittable. So\n\n`ok[i] = OR over j of (ok[j] and s[j..i) in dict)`.\n\nPut the words in a hash set, and only try `j` with `i - j` no longer than the longest word. The answer is `ok[n]`.\n\nThe naive recursion that tries every first word and recurses on the rest without memoisation is exponential: a string like `\"aaa...ab\"` with words `\"a\"`, `\"aa\"`, `\"aaa\"` forces it to explore every split before failing.\n\n**Complexity:** O(n · L) substring checks, each costing O(L), where L is the maximum word length (at most 20); O(n + total dictionary size) space.",
+  "signature": {
+    "kind": "function",
+    "name": "wordBreak",
+    "params": [{ "name": "s", "type": "string" }, { "name": "wordDict", "type": "string[]" }],
+    "returns": "bool"
+  },
+  "examples": [
+    { "input": ["leetcode", ["leet", "code"]], "explanation": "\"leet\" + \"code\"." },
+    { "input": ["applepenapple", ["apple", "pen"]], "explanation": "\"apple\" + \"pen\" + \"apple\"; a word may be reused." },
+    { "input": ["catsandog", ["cats", "dog", "sand", "and", "cat"]] }
+  ]
+}

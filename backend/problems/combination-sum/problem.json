@@ -1,0 +1,25 @@
+{
+  "title": "Combination Sum",
+  "difficulty": "MEDIUM",
+  "tags": ["array", "backtracking"],
+  "description": "You are given an array of **distinct** positive integers `candidates` and a positive integer `target`.\n\nReturn every distinct combination of candidates whose values add up to `target`. Each candidate may be used **any number of times** in a combination. Two combinations are the same if they use every value the same number of times, regardless of order.\n\nThe combinations may be returned in **any order**, and the numbers inside each combination may be in any order. The tests guarantee fewer than 150 combinations.",
+  "constraints": ["1 <= candidates.length <= 30", "2 <= candidates[i] <= 40", "All values in candidates are distinct", "1 <= target <= 40", "The answer has fewer than 150 combinations"],
+  "hints": [
+    "To avoid producing [2, 3] and [3, 2] separately, decide the candidates in a fixed order and never go back to an earlier one.",
+    "At index i you may take candidates[i] again (stay at i) or move on to i + 1. Stop a branch as soon as the remaining target drops below zero.",
+    "Sorting the candidates lets you stop a whole loop early once a value exceeds the remaining target."
+  ],
+  "editorial": "## Approach: backtracking with a start index\n\nSort `candidates`. Define `build(start, remaining)` with a shared list `current`:\n\n- If `remaining == 0`, record a copy of `current`.\n- Otherwise, for each index `i` from `start` onward: if `candidates[i] > remaining`, stop (every later value is larger, too). Else push `candidates[i]`, call `build(i, remaining - candidates[i])`, and pop it.\n\nPassing `i` rather than `i + 1` allows the same value to be reused. Never revisiting indices before `start` means every combination is generated in non-decreasing order exactly once, so there are no duplicates.\n\n**Complexity:** exponential in the worst case. The search tree has depth at most `target / min(candidates)`, and each leaf that succeeds costs O(target / min) to copy. Space is O(target / min) for the recursion and current list, plus the output.",
+  "signature": {
+    "kind": "function",
+    "name": "combinationSum",
+    "params": [{ "name": "candidates", "type": "int[]" }, { "name": "target", "type": "int" }],
+    "returns": "list<list<int>>",
+    "compare": "sorted_nested"
+  },
+  "examples": [
+    { "input": [[2, 3, 6, 7], 7], "explanation": "2 + 2 + 3 = 7 and 7 = 7. No other multiset of these values sums to 7." },
+    { "input": [[2, 3, 5], 8] },
+    { "input": [[2], 1] }
+  ]
+}

@@ -1,0 +1,62 @@
+[
+ {
+  "input": "\"23\"",
+  "output": "[\"ad\",\"ae\",\"af\",\"bd\",\"be\",\"bf\",\"cd\",\"ce\",\"cf\"]",
+  "isSample": true
+ },
+ {
+  "input": "\"\"",
+  "output": "[]",
+  "isSample": true
+ },
+ {
+  "input": "\"2\"",
+  "output": "[\"a\",\"b\",\"c\"]",
+  "isSample": true
+ },
+ {
+  "input": "\"7\"",
+  "output": "[\"p\",\"q\",\"r\",\"s\"]",
+  "isSample": false
+ },
+ {
+  "input": "\"9\"",
+  "output": "[\"w\",\"x\",\"y\",\"z\"]",
+  "isSample": false
+ },
+ {
+  "input": "\"22\"",
+  "output": "[\"aa\",\"ab\",\"ac\",\"ba\",\"bb\",\"bc\",\"ca\",\"cb\",\"cc\"]",
+  "isSample": false
+ },
+ {
+  "input": "\"79\"",
+  "output": "[\"pw\",\"px\",\"py\",\"pz\",\"qw\",\"qx\",\"qy\",\"qz\",\"rw\",\"rx\",\"ry\",\"rz\",\"sw\",\"sx\",\"sy\",\"sz\"]",
+  "isSample": false
+ },
+ {
+  "input": "\"234\"",
+  "output": "[\"adg\",\"adh\",\"adi\",\"aeg\",\"aeh\",\"aei\",\"afg\",\"afh\",\"afi\",\"bdg\",\"bdh\",\"bdi\",\"beg\",\"beh\",\"bei\",\"bfg\",\"bfh\",\"bfi\",\"cdg\",\"cdh\",\"cdi\",\"ceg\",\"ceh\",\"cei\",\"cfg\",\"cfh\",\"cfi\"]",
+  "isSample": false
+ },
+ {
+  "input": "\"777\"",
+  "output": "[\"ppp\",\"ppq\",\"ppr\",\"pps\",\"pqp\",\"pqq\",\"pqr\",\"pqs\",\"prp\",\"prq\",\"prr\",\"prs\",\"psp\",\"psq\",\"psr\",\"pss\",\"qpp\",\"qpq\",\"qpr\",\"qps\",\"qqp\",\"qqq\",\"qqr\",\"qqs\",\"qrp\",\"qrq\",\"qrr\",\"qrs\",\"qsp\",\"qsq\",\"qsr\",\"qss\",\"rpp\",\"rpq\",\"rpr\",\"rps\",\"rqp\",\"rqq\",\"rqr\",\"rqs\",\"rrp\",\"rrq\",\"rrr\",\"rrs\",\"rsp\",\"rsq\",\"rsr\",\"rss\",\"spp\",\"spq\",\"spr\",\"sps\",\"sqp\",\"sqq\",\"sqr\",\"sqs\",\"srp\",\"srq\",\"srr\",\"srs\",\"ssp\",\"ssq\",\"ssr\",\"sss\"]",
+  "isSample": false
+ },
+ {
+  "input": "\"5678\"",
+  "output": "[\"jmpt\",\"jmpu\",\"jmpv\",\"jmqt\",\"jmqu\",\"jmqv\",\"jmrt\",\"jmru\",\"jmrv\",\"jmst\",\"jmsu\",\"jmsv\",\"jnpt\",\"jnpu\",\"jnpv\",\"jnqt\",\"jnqu\",\"jnqv\",\"jnrt\",\"jnru\",\"jnrv\",\"jnst\",\"jnsu\",\"jnsv\",\"jopt\",\"jopu\",\"jopv\",\"joqt\",\"joqu\",\"joqv\",\"jort\",\"joru\",\"jorv\",\"jost\",\"josu\",\"josv\",\"kmpt\",\"kmpu\",\"kmpv\",\"kmqt\",\"kmqu\",\"kmqv\",\"kmrt\",\"kmru\",\"kmrv\",\"kmst\",\"kmsu\",\"kmsv\",\"knpt\",\"knpu\",\"knpv\",\"knqt\",\"knqu\",\"knqv\",\"knrt\",\"knru\",\"knrv\",\"knst\",\"knsu\",\"knsv\",\"kopt\",\"kopu\",\"kopv\",\"koqt\",\"koqu\",\"koqv\",\"kort\",\"koru\",\"korv\",\"kost\",\"kosu\",\"kosv\",\"lmpt\",\"lmpu\",\"lmpv\",\"lmqt\",\"lmqu\",\"lmqv\",\"lmrt\",\"lmru\",\"lmrv\",\"lmst\",\"lmsu\",\"lmsv\",\"lnpt\",\"lnpu\",\"lnpv\",\"lnqt\",\"lnqu\",\"lnqv\",\"lnrt\",\"lnru\",\"lnrv\",\"lnst\",\"lnsu\",\"lnsv\",\"lopt\",\"lopu\",\"lopv\",\"loqt\",\"loqu\",\"loqv\",\"lort\",\"loru\",\"lorv\",\"lost\",\"losu\",\"losv\"]",
+  "isSample": false
+ },
+ {
+  "input": "\"9797\"",
+  "output": "[\"wpwp\",\"wpwq\",\"wpwr\",\"wpws\",\"wpxp\",\"wpxq\",\"wpxr\",\"wpxs\",\"wpyp\",\"wpyq\",\"wpyr\",\"wpys\",\"wpzp\",\"wpzq\",\"wpzr\",\"wpzs\",\"wqwp\",\"wqwq\",\"wqwr\",\"wqws\",\"wqxp\",\"wqxq\",\"wqxr\",\"wqxs\",\"wqyp\",\"wqyq\",\"wqyr\",\"wqys\",\"wqzp\",\"wqzq\",\"wqzr\",\"wqzs\",\"wrwp\",\"wrwq\",\"wrwr\",\"wrws\",\"wrxp\",\"wrxq\",\"wrxr\",\"wrxs\",\"wryp\",\"wryq\",\"wryr\",\"wrys\",\"wrzp\",\"wrzq\",\"wrzr\",\"wrzs\",\"wswp\",\"wswq\",\"wswr\",\"wsws\",\"wsxp\",\"wsxq\",\"wsxr\",\"wsxs\",\"wsyp\",\"wsyq\",\"wsyr\",\"wsys\",\"wszp\",\"wszq\",\"wszr\",\"wszs\",\"xpwp\",\"xpwq\",\"xpwr\",\"xpws\",\"xpxp\",\"xpxq\",\"xpxr\",\"xpxs\",\"xpyp\",\"xpyq\",\"xpyr\",\"xpys\",\"xpzp\",\"xpzq\",\"xpzr\",\"xpzs\",\"xqwp\",\"xqwq\",\"xqwr\",\"xqws\",\"xqxp\",\"xqxq\",\"xqxr\",\"xqxs\",\"xqyp\",\"xqyq\",\"xqyr\",\"xqys\",\"xqzp\",\"xqzq\",\"xqzr\",\"xqzs\",\"xrwp\",\"xrwq\",\"xrwr\",\"xrws\",\"xrxp\",\"xrxq\",\"xrxr\",\"xrxs\",\"xryp\",\"xryq\",\"xryr\",\"xrys\",\"xrzp\",\"xrzq\",\"xrzr\",\"xrzs\",\"xswp\",\"xswq\",\"xswr\",\"xsws\",\"xsxp\",\"xsxq\",\"xsxr\",\"xsxs\",\"xsyp\",\"xsyq\",\"xsyr\",\"xsys\",\"xszp\",\"xszq\",\"xszr\",\"xszs\",\"ypwp\",\"ypwq\",\"ypwr\",\"ypws\",\"ypxp\",\"ypxq\",\"ypxr\",\"ypxs\",\"ypyp\",\"ypyq\",\"ypyr\",\"ypys\",\"ypzp\",\"ypzq\",\"ypzr\",\"ypzs\",\"yqwp\",\"yqwq\",\"yqwr\",\"yqws\",\"yqxp\",\"yqxq\",\"yqxr\",\"yqxs\",\"yqyp\",\"yqyq\",\"yqyr\",\"yqys\",\"yqzp\",\"yqzq\",\"yqzr\",\"yqzs\",\"yrwp\",\"yrwq\",\"yrwr\",\"yrws\",\"yrxp\",\"yrxq\",\"yrxr\",\"yrxs\",\"yryp\",\"yryq\",\"yryr\",\"yrys\",\"yrzp\",\"yrzq\",\"yrzr\",\"yrzs\",\"yswp\",\"yswq\",\"yswr\",\"ysws\",\"ysxp\",\"ysxq\",\"ysxr\",\"ysxs\",\"ysyp\",\"ysyq\",\"ysyr\",\"ysys\",\"yszp\",\"yszq\",\"yszr\",\"yszs\",\"zpwp\",\"zpwq\",\"zpwr\",\"zpws\",\"zpxp\",\"zpxq\",\"zpxr\",\"zpxs\",\"zpyp\",\"zpyq\",\"zpyr\",\"zpys\",\"zpzp\",\"zpzq\",\"zpzr\",\"zpzs\",\"zqwp\",\"zqwq\",\"zqwr\",\"zqws\",\"zqxp\",\"zqxq\",\"zqxr\",\"zqxs\",\"zqyp\",\"zqyq\",\"zqyr\",\"zqys\",\"zqzp\",\"zqzq\",\"zqzr\",\"zqzs\",\"zrwp\",\"zrwq\",\"zrwr\",\"zrws\",\"zrxp\",\"zrxq\",\"zrxr\",\"zrxs\",\"zryp\",\"zryq\",\"zryr\",\"zrys\",\"zrzp\",\"zrzq\",\"zrzr\",\"zrzs\",\"zswp\",\"zswq\",\"zswr\",\"zsws\",\"zsxp\",\"zsxq\",\"zsxr\",\"zsxs\",\"zsyp\",\"zsyq\",\"zsyr\",\"zsys\",\"zszp\",\"zszq\",\"zszr\",\"zszs\"]",
+  "isSample": false
+ },
+ {
+  "input": "\"2345\"",
+  "output": "[\"adgj\",\"adgk\",\"adgl\",\"adhj\",\"adhk\",\"adhl\",\"adij\",\"adik\",\"adil\",\"aegj\",\"aegk\",\"aegl\",\"aehj\",\"aehk\",\"aehl\",\"aeij\",\"aeik\",\"aeil\",\"afgj\",\"afgk\",\"afgl\",\"afhj\",\"afhk\",\"afhl\",\"afij\",\"afik\",\"afil\",\"bdgj\",\"bdgk\",\"bdgl\",\"bdhj\",\"bdhk\",\"bdhl\",\"bdij\",\"bdik\",\"bdil\",\"begj\",\"begk\",\"begl\",\"behj\",\"behk\",\"behl\",\"beij\",\"beik\",\"beil\",\"bfgj\",\"bfgk\",\"bfgl\",\"bfhj\",\"bfhk\",\"bfhl\",\"bfij\",\"bfik\",\"bfil\",\"cdgj\",\"cdgk\",\"cdgl\",\"cdhj\",\"cdhk\",\"cdhl\",\"cdij\",\"cdik\",\"cdil\",\"cegj\",\"cegk\",\"cegl\",\"cehj\",\"cehk\",\"cehl\",\"ceij\",\"ceik\",\"ceil\",\"cfgj\",\"cfgk\",\"cfgl\",\"cfhj\",\"cfhk\",\"cfhl\",\"cfij\",\"cfik\",\"cfil\"]",
+  "isSample": false
+ }
+]

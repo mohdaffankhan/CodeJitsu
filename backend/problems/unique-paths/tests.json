@@ -1,0 +1,67 @@
+[
+ {
+  "input": "3\n7",
+  "output": "28",
+  "isSample": true
+ },
+ {
+  "input": "3\n2",
+  "output": "3",
+  "isSample": true
+ },
+ {
+  "input": "1\n1",
+  "output": "1",
+  "isSample": false
+ },
+ {
+  "input": "1\n100",
+  "output": "1",
+  "isSample": false
+ },
+ {
+  "input": "100\n1",
+  "output": "1",
+  "isSample": false
+ },
+ {
+  "input": "2\n2",
+  "output": "2",
+  "isSample": false
+ },
+ {
+  "input": "7\n3",
+  "output": "28",
+  "isSample": false
+ },
+ {
+  "input": "10\n10",
+  "output": "48620",
+  "isSample": false
+ },
+ {
+  "input": "2\n100",
+  "output": "100",
+  "isSample": false
+ },
+ {
+  "input": "3\n100",
+  "output": "5050",
+  "isSample": false
+ },
+ {
+  "input": "17\n18",
+  "output": "1166803110",
+  "isSample": false
+ },
+ {
+  "input": "18\n17",
+  "output": "1166803110",
+  "isSample": false
+ },
+ {
+  "input": "16\n18",
+  "output": "565722720",
+  "isSample": false
+ }
+]

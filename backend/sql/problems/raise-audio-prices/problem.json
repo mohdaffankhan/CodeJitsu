@@ -1,0 +1,20 @@
+{
+  "title": "Price Hike for Audio Gear",
+  "difficulty": "EASY",
+  "tags": [
+    "UPDATE"
+  ],
+  "description": "`UPDATE` changes existing rows. `SET` gives the new values (they can be computed from the old ones), and `WHERE` chooses which rows change:\n\n```sql\nUPDATE accounts SET balance = balance - 10 WHERE id = 7;\n```\n\nWithout a `WHERE`, **every row** in the table is updated, so always double-check it.\n\nThe supplier of audio gear raised its prices. Increase the `price` of every product in the category named **Audio** by **10%**, rounded to 2 decimal places. No other product may change.\n\nYou are graded on the contents of `products` after your statement runs. Product ids differ between datasets, so pick the rows by their category, not by product id.",
+  "hints": [
+    "The shape is `UPDATE products SET price = ... WHERE ...;`",
+    "The new price is `ROUND(price * 1.10, 2)`.",
+    "Products only store `category_id`. Look it up with a subquery: `WHERE category_id = (SELECT id FROM categories WHERE name = 'Audio')`."
+  ],
+  "editorial": "```sql\nUPDATE products\nSET price = ROUND(price * 1.10, 2)\nWHERE category_id = (SELECT id FROM categories WHERE name = 'Audio');\n```\n\nThe right-hand side of `SET` is evaluated with each row's *old* values, so every audio product gets its own price times 1.10. The scalar subquery turns the category name into its id, and only rows in that category are touched.\n\n**Common mistakes:** forgetting the `WHERE` clause (every product gets 10% pricier), or hard-coding the products' ids you see in the sample, which are different in the hidden datasets. `price * 1.1` without `ROUND` would be rounded by the column type anyway here, but say what you mean: rounding is part of the rule.",
+  "mode": "mutation",
+  "ordered": false,
+  "checks": [
+    "SELECT id, name, category_id, price FROM products ORDER BY id"
+  ],
+  "database": "shop"
+}

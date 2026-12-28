@@ -1,0 +1,23 @@
+{
+  "title": "Lowest Common Ancestor of a Binary Search Tree",
+  "difficulty": "MEDIUM",
+  "tags": ["tree", "binary-search-tree", "depth-first-search"],
+  "description": "You are given the `root` of a binary search tree (BST) with distinct values, and two different values `p` and `q` that both appear in the tree.\n\nThe **lowest common ancestor** of two nodes is the deepest node that has both of them in its subtree. A node counts as part of its own subtree, so a node can be the ancestor of itself.\n\nReturn the **value** of the lowest common ancestor of the nodes holding `p` and `q`.\n\n*Note:* in this judge `p` and `q` are passed as integer values rather than node references, and the answer is returned as an integer value as well.\n\nTrees are written in level order, with `null` marking a missing child.",
+  "constraints": ["The number of nodes is in the range [2, 10^4]", "-10^9 <= Node.val <= 10^9", "All values are distinct and the tree is a valid BST", "p != q, and both p and q are values in the tree"],
+  "hints": [
+    "In a BST, comparing a value with the current node tells you which subtree it lives in.",
+    "If `p` and `q` are on the same side of the current node, the answer is on that side too. What happens at the first node where they split, or where one of them equals the node?"
+  ],
+  "editorial": "## Approach: walk down from the root\n\nStart at the root. The BST ordering tells us where both targets are:\n\n- if both `p` and `q` are smaller than `node.val`, both nodes are in the left subtree, and so is their lowest common ancestor: move left;\n- if both are larger, move right;\n- otherwise they split here (one on each side) or one of them *is* this node. Either way no deeper node contains both, so this node is the answer.\n\nOnly one root-to-node path is followed, and the walk needs no recursion or extra memory. Unlike the general binary tree version, there is no need to search both subtrees.\n\n**Complexity:** O(h) time where h is the tree height (O(log n) for a balanced tree, O(n) in the worst case), O(1) extra space.",
+  "signature": {
+    "kind": "function",
+    "name": "lowestCommonAncestor",
+    "params": [{ "name": "root", "type": "TreeNode" }, { "name": "p", "type": "int" }, { "name": "q", "type": "int" }],
+    "returns": "int"
+  },
+  "examples": [
+    { "input": [[6, 2, 8, 0, 4, 7, 9, null, null, 3, 5], 2, 8], "explanation": "2 is in the left subtree of 6 and 8 in the right, so they meet at the root." },
+    { "input": [[6, 2, 8, 0, 4, 7, 9, null, null, 3, 5], 2, 4], "explanation": "4 lies below 2, and a node is an ancestor of itself, so the answer is 2." },
+    { "input": [[2, 1], 2, 1] }
+  ]
+}

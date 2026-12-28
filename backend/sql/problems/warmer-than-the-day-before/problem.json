@@ -1,0 +1,17 @@
+{
+  "title": "Warmer Than the Day Before",
+  "difficulty": "EASY",
+  "tags": [
+    "Self Join",
+    "Dates"
+  ],
+  "description": "A weather station logs one reading per day in `daily_temps`, but the station is sometimes offline, so **some dates are missing**.\n\nFind every date whose temperature is **strictly higher** than the temperature on the **previous calendar day**. A date only counts if there is a reading for the day right before it: when yesterday is missing, there is nothing to compare with, and the date is left out.\n\nReturn one column, `reading_date`, ordered by `reading_date`.",
+  "hints": [
+    "\"The previous calendar day\" of `d` is `d - 1` (subtracting an integer from a `date` gives a `date`).",
+    "Join the table to itself: `JOIN daily_temps y ON y.reading_date = t.reading_date - 1`.",
+    "Be careful with `LAG()`: it returns the previous *row*, which is not yesterday when a day is missing."
+  ],
+  "editorial": "Pair each reading with the reading from exactly one day earlier, then compare:\n\n```sql\nSELECT t.reading_date\nFROM daily_temps t\nJOIN daily_temps y ON y.reading_date = t.reading_date - 1\nWHERE t.temp_c > y.temp_c\nORDER BY t.reading_date;\n```\n\nThe join condition only matches when the previous calendar day exists, so a date after a gap finds no partner and drops out of the inner join on its own. Date arithmetic handles month and year boundaries: `DATE '2025-03-01' - 1` is `2025-02-28`.\n\n**Common mistake:** `LAG(temp_c) OVER (ORDER BY reading_date)`. After a missing day, `LAG` compares with the last day that *does* exist, which might be a week earlier. If you like the window version, also fetch the previous date and require that it is exactly one day back:\n\n```sql\nSELECT reading_date\nFROM (\n  SELECT reading_date, temp_c,\n         LAG(reading_date) OVER (ORDER BY reading_date) AS prev_date,\n         LAG(temp_c)       OVER (ORDER BY reading_date) AS prev_temp\n  FROM daily_temps\n) x\nWHERE prev_date = reading_date - 1 AND temp_c > prev_temp\nORDER BY reading_date;\n```",
+  "mode": "query",
+  "ordered": true
+}

@@ -1,0 +1,23 @@
+{
+  "title": "Invert Binary Tree",
+  "difficulty": "EASY",
+  "tags": ["tree", "depth-first-search", "breadth-first-search"],
+  "description": "Given the `root` of a binary tree, mirror it: every node's left and right children swap places, at every level. Return the root of the mirrored tree.\n\nTrees are written in level order, with `null` marking a missing child.",
+  "constraints": ["The number of nodes is in the range [0, 100]", "-100 <= Node.val <= 100"],
+  "hints": [
+    "What does the mirrored version of a single node with two leaf children look like?",
+    "If both subtrees are already mirrored, what is left to do at the current node?"
+  ],
+  "editorial": "## Approach: recursion\n\nMirroring a tree means mirroring both subtrees and then swapping them. Recurse into the left and right children, then exchange the two pointers. An empty tree mirrors to itself.\n\nAn iterative version does the same with a queue: pop a node, swap its children, push the non-null children.\n\n**Complexity:** O(n) time; O(h) space for the recursion stack, where h is the tree height.",
+  "signature": {
+    "kind": "function",
+    "name": "invertTree",
+    "params": [{ "name": "root", "type": "TreeNode" }],
+    "returns": "TreeNode"
+  },
+  "examples": [
+    { "input": [[4, 2, 7, 1, 3, 6, 9]] },
+    { "input": [[2, 1, 3]] },
+    { "input": [[]] }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "title": "Ratings of Well-Reviewed Products",
+  "difficulty": "MEDIUM",
+  "tags": [
+    "GROUP BY",
+    "HAVING",
+    "Aggregates",
+    "ROUND"
+  ],
+  "description": "An average rating based on one or two reviews is not very trustworthy. Build a rating summary for products that have **at least 3 reviews**.\n\nReturn these columns:\n\n- `product` — the product's name\n- `review_count` — how many reviews it has\n- `avg_rating` — the average rating, rounded to **2 decimal places**\n\nOrder by `avg_rating` from highest to lowest, then by `product` alphabetically.",
+  "hints": [
+    "Group `reviews` by product and count them; join `products` for the name.",
+    "Keep only groups with `COUNT(*) >= 3` using `HAVING`.",
+    "`ratings` are integers, but `AVG` of integers returns a `numeric` in Postgres, so `ROUND(AVG(r.rating), 2)` keeps the decimals."
+  ],
+  "editorial": "Group the reviews per product, keep the groups that are big enough, and round the average:\n\n```sql\nSELECT p.name AS product,\n       COUNT(*) AS review_count,\n       ROUND(AVG(r.rating), 2) AS avg_rating\nFROM reviews r\nJOIN products p ON p.id = r.product_id\nGROUP BY p.id, p.name\nHAVING COUNT(*) >= 3\nORDER BY avg_rating DESC, product;\n```\n\nGroup by `p.id` (not just the name) so two products that happened to share a name would never be merged; including `p.name` in the `GROUP BY` lets you select it.\n\n**Common mistakes:**\n\n- Rounding too early, for example averaging already-rounded values. Round once, at the end.\n- In some databases, averaging an integer column does integer division (`AVG` of 4 and 5 becoming 4). Postgres returns `numeric`, but if you ever compute `SUM(rating) / COUNT(*)` by hand you *do* get integer division; cast first with `SUM(rating)::numeric`.",
+  "mode": "query",
+  "ordered": true,
+  "database": "shop"
+}

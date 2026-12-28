@@ -1,0 +1,19 @@
+{
+  "title": "Full Category Path",
+  "difficulty": "MEDIUM",
+  "tags": [
+    "Recursive CTE",
+    "Hierarchies",
+    "Strings"
+  ],
+  "description": "Categories form a tree: `categories.parent_id` points to the parent category, and top-level categories have `parent_id = NULL`. The tree can be any number of levels deep.\n\nThe storefront shows breadcrumbs, so for **every product** return:\n\n- `product_id`\n- `product` — the product's name\n- `category_path` — the names of the categories from the top-level category down to the product's own category, joined with `' > '`, for example `'Electronics > Audio'`. A product in a top-level category just gets that category's name.\n\nOrder by `product_id`.",
+  "hints": [
+    "You do not know how deep the tree is, so a fixed number of self-joins is not enough. `WITH RECURSIVE` can walk it.",
+    "Start the recursion at the top-level categories (`parent_id IS NULL`) with `path = name`, and at each step append a child: `parent.path || ' > ' || child.name`.",
+    "Once every category has its full path, join `products` to it on `category_id`."
+  ],
+  "editorial": "Build the path of every category top-down, then look up each product's category:\n\n```sql\nWITH RECURSIVE paths AS (\n  SELECT id, name::text AS path\n  FROM categories\n  WHERE parent_id IS NULL\n  UNION ALL\n  SELECT c.id, p.path || ' > ' || c.name\n  FROM categories c\n  JOIN paths p ON c.parent_id = p.id\n)\nSELECT pr.id AS product_id, pr.name AS product, pa.path AS category_path\nFROM products pr\nJOIN paths pa ON pa.id = pr.category_id\nORDER BY product_id;\n```\n\n**Why it works:** the anchor produces every root category with a path equal to its name. Each recursive pass adds the children of the previous pass and extends their parent's path, so after the recursion stops every category appears once with its full breadcrumb. Joining products on `category_id` then picks the right path.\n\n**Common mistakes:**\n\n- Joining `categories` to itself once (`parent.name || ' > ' || child.name`) only works for two levels and breaks for top-level categories or deeper trees; the hidden datasets have deeper trees.\n- Forgetting the `::text` cast in the anchor. The anchor's `varchar(60)` would fix the column type while the recursive part produces longer `text`.\n\n**Alternative:** walk *upwards* from each product's category, prepending the parent's name (`parent.name || ' > ' || path`) until `parent_id IS NULL`. It does the same work per product instead of once per category.",
+  "mode": "query",
+  "ordered": true,
+  "database": "shop"
+}

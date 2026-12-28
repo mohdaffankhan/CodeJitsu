@@ -1,4 +1,186 @@
 @import "tailwindcss";
-@plugin "daisyui" {
-  themes: all;
+@plugin "@tailwindcss/typography";
+
+/* ── Design tokens ─────────────────────────────────────────────────────────
+   "Dojo at night": near-black ink surfaces, an ember accent, and the three
+   difficulty colours used consistently everywhere. */
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --color-ink-950: #07080a;
+  --color-ink-900: #0b0d11;
+  --color-ink-850: #101318;
+  --color-ink-800: #151920;
+  --color-ink-750: #1a1f27;
+  --color-ink-700: #212731;
+  --color-ink-600: #2b323d;
+  --color-ink-500: #4a5361;
+  --color-ink-400: #6b7482;
+  --color-ink-300: #9aa2ae;
+  --color-ink-200: #c5cad2;
+  --color-ink-100: #e8eaee;
+
+  --color-ember-300: #ffb08f;
+  --color-ember-400: #ff8a5c;
+  --color-ember-500: #ff6b35;
+  --color-ember-600: #e8531c;
+  --color-ember-700: #b93d10;
+
+  --color-easy: #3dd68c;
+  --color-medium: #f5b83d;
+  --color-hard: #f2555a;
+  --color-info: #5b9dff;
+
+  --radius-xl: 0.875rem;
+  --radius-2xl: 1.125rem;
+
+  --animate-fade-in: fade-in 0.25s ease-out both;
+  --animate-rise: rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-blink: blink 1s steps(1) infinite;
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-ink-900);
+  }
+  body {
+    @apply bg-ink-900 font-sans text-ink-100 antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--color-ember-500) 35%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ember-500);
+    outline-offset: 2px;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-ink-600) transparent;
+  }
+  code, kbd, pre {
+    @apply font-mono;
+  }
+}
+
+@layer components {
+  /* Surfaces */
+  .card {
+    @apply rounded-2xl border border-ink-700/70 bg-ink-850;
+  }
+  .card-hover {
+    @apply transition-colors hover:border-ink-600 hover:bg-ink-800;
+  }
+
+  /* Buttons */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 h-9 text-sm font-medium whitespace-nowrap
+      transition-[background-color,border-color,color,box-shadow,transform] duration-150 select-none
+      disabled:pointer-events-none disabled:opacity-50 active:translate-y-px;
+  }
+  .btn-sm { @apply h-8 px-2.5 text-[13px] rounded-md; }
+  .btn-lg { @apply h-11 px-5 text-[15px] rounded-xl; }
+  .btn-icon { @apply h-8 w-8 px-0; }
+  .btn-primary {
+    @apply bg-ember-500 text-ink-950 hover:bg-ember-400 shadow-[0_0_0_1px_rgba(255,107,53,0.4),0_8px_24px_-8px_rgba(255,107,53,0.55)];
+  }
+  .btn-secondary {
+    @apply bg-ink-750 text-ink-100 border border-ink-600 hover:bg-ink-700 hover:border-ink-500;
+  }
+  .btn-ghost {
+    @apply text-ink-300 hover:text-ink-100 hover:bg-ink-750;
+  }
+  .btn-success {
+    @apply bg-easy/90 text-ink-950 hover:bg-easy;
+  }
+  .btn-danger {
+    @apply text-hard hover:bg-hard/10;
+  }
+
+  /* Form controls */
+  .input {
+    @apply h-9 w-full rounded-lg border border-ink-600 bg-ink-900 px-3 text-sm text-ink-100 placeholder:text-ink-500
+      transition-colors focus:border-ember-500/70 focus:outline-none focus:ring-2 focus:ring-ember-500/20;
+  }
+  .textarea {
+    @apply w-full rounded-lg border border-ink-600 bg-ink-900 px-3 py-2 text-sm text-ink-100 placeholder:text-ink-500
+      transition-colors focus:border-ember-500/70 focus:outline-none focus:ring-2 focus:ring-ember-500/20;
+  }
+  .label {
+    @apply mb-1.5 block text-xs font-medium tracking-wide text-ink-300;
+  }
+
+  /* Small things */
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full border border-ink-600 bg-ink-800 px-2.5 py-0.5 text-xs text-ink-300;
+  }
+  .kbd {
+    @apply inline-flex h-5 min-w-5 items-center justify-center rounded border border-ink-600 bg-ink-800 px-1 font-mono text-[11px] text-ink-300;
+  }
+  .eyebrow {
+    @apply text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-400;
+  }
+  .divider {
+    @apply h-px w-full bg-ink-700/70;
+  }
+
+  /* Subtle grid backdrop used on hero/auth screens */
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, rgb(255 255 255 / 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+  .glow-ember {
+    background: radial-gradient(60% 60% at 50% 0%, rgb(255 107 53 / 0.18), transparent 70%);
+  }
+}
+
+/* Markdown (problem statements, editorials, tutor replies) */
+.prose-cj {
+  @apply prose prose-invert max-w-none text-[14.5px] leading-relaxed
+    prose-p:text-ink-200 prose-li:text-ink-200 prose-strong:text-ink-100 prose-headings:text-ink-100
+    prose-headings:font-semibold prose-h2:mt-6 prose-h2:mb-2 prose-h2:text-lg prose-h3:text-base
+    prose-a:text-ember-400 prose-code:text-ember-300 prose-code:font-normal
+    prose-pre:bg-ink-950 prose-pre:border prose-pre:border-ink-700 prose-pre:rounded-xl
+    prose-th:text-ink-200 prose-td:text-ink-200 prose-hr:border-ink-700;
+}
+.prose-cj :where(code):not(:where(pre *)) {
+  @apply rounded-md bg-ink-750 px-1.5 py-0.5 text-[0.86em];
+}
+.prose-cj :where(code):not(:where(pre *))::before,
+.prose-cj :where(code):not(:where(pre *))::after {
+  content: none;
+}
+
+/* react-resizable-panels v4 separators */
+[data-separator] {
+  @apply relative bg-transparent outline-none;
+}
+[data-separator]::after {
+  content: "";
+  @apply absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink-600 transition-colors;
+}
+[data-separator][aria-orientation="vertical"] { @apply w-2; }
+[data-separator][aria-orientation="vertical"]::after { @apply h-8 w-0.5; }
+[data-separator][aria-orientation="horizontal"] { @apply h-2; }
+[data-separator][aria-orientation="horizontal"]::after { @apply h-0.5 w-8; }
+[data-separator="hover"]::after,
+[data-separator="active"]::after,
+[data-separator="focus"]::after {
+  @apply bg-ember-500;
 }

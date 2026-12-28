@@ -1,0 +1,22 @@
+{
+  "title": "Purge Cancelled Orders",
+  "difficulty": "MEDIUM",
+  "tags": [
+    "DELETE",
+    "Foreign Keys"
+  ],
+  "description": "`DELETE` removes the rows matched by its `WHERE` clause:\n\n```sql\nDELETE FROM sessions WHERE expires_at < CURRENT_DATE;\n```\n\nForeign keys protect relationships: you cannot delete a row while other rows still reference it. `order_items.order_id` references `orders.id`, so an order can only be deleted once its line items are gone. When data spans several tables, delete the **children first**, then the parents.\n\nClean up the database by removing every **cancelled** order (`status = 'cancelled'`) together with all of its line items. Orders with any other status, and their items, must stay untouched.\n\nYou may use several statements. You are graded on the contents of `orders` and `order_items` afterwards.",
+  "hints": [
+    "Try `DELETE FROM orders WHERE status = 'cancelled'` first and read the error: something still points at those orders.",
+    "Delete the line items whose `order_id` belongs to a cancelled order before deleting the orders.",
+    "`DELETE FROM order_items WHERE order_id IN (SELECT id FROM orders WHERE status = 'cancelled');` then delete the orders."
+  ],
+  "editorial": "```sql\nDELETE FROM order_items\nWHERE order_id IN (SELECT id FROM orders WHERE status = 'cancelled');\n\nDELETE FROM orders\nWHERE status = 'cancelled';\n```\n\nThe first statement removes the child rows: line items whose order is cancelled. The subquery still finds those orders because they have not been deleted yet. Once no line item references them, the second statement can delete the orders themselves.\n\n**Common mistake:** running the statements in the opposite order. Deleting the orders first violates the foreign key from `order_items`, and the whole statement fails. (Real schemas sometimes declare `ON DELETE CASCADE` to do this automatically; this one does not, which keeps accidental mass deletions from spreading.)",
+  "mode": "mutation",
+  "ordered": false,
+  "checks": [
+    "SELECT id, customer_id, order_date, status, shipped_date FROM orders ORDER BY id",
+    "SELECT order_id, product_id, quantity, unit_price FROM order_items ORDER BY order_id, product_id"
+  ],
+  "database": "shop"
+}

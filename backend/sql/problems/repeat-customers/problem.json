@@ -1,0 +1,18 @@
+{
+  "title": "Repeat Customers",
+  "difficulty": "MEDIUM",
+  "tags": [
+    "HAVING",
+    "GROUP BY"
+  ],
+  "description": "`WHERE` filters **rows before** grouping; `HAVING` filters **groups after** grouping, so it can use aggregates:\n\n```sql\nSELECT department_id, AVG(salary)\nFROM employees\nGROUP BY department_id\nHAVING COUNT(*) > 5;\n```\n\nFind the loyal customers. Ignoring **cancelled** orders, return every customer with **at least 3** orders:\n\n- `customer_id`\n- `order_count` — their number of non-cancelled orders",
+  "hints": [
+    "Cancelled orders should not be counted at all — that is a row filter, so it belongs in `WHERE`.",
+    "Group by `customer_id` and count the rows of each group.",
+    "Keep only big groups with `HAVING COUNT(*) >= 3`."
+  ],
+  "editorial": "```sql\nSELECT customer_id, COUNT(*) AS order_count\nFROM orders\nWHERE status <> 'cancelled'\nGROUP BY customer_id\nHAVING COUNT(*) >= 3;\n```\n\nThe query runs in this order: `WHERE` drops cancelled rows, `GROUP BY` forms one group per customer, then `HAVING` keeps the groups with 3+ rows. Writing `WHERE COUNT(*) >= 3` is an error, because aggregates do not exist yet when `WHERE` runs. Forgetting the status filter counts cancelled orders and lets extra customers in.",
+  "mode": "query",
+  "ordered": false,
+  "database": "shop"
+}

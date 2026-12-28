@@ -1,0 +1,19 @@
+{
+  "title": "Departments Without Staff",
+  "difficulty": "EASY",
+  "tags": [
+    "Anti-Join",
+    "NOT EXISTS",
+    "NULL Handling"
+  ],
+  "description": "Some departments were created ahead of a hiring push and nobody has joined them yet.\n\nFind every department that has **no employees** at all.\n\nReturn these columns:\n\n- `id` — the department's id\n- `name`\n\nOrder by `id`.\n\nNote: some employees (the CEO, for one) have no department, so `employees.department_id` can be `NULL`.",
+  "hints": [
+    "You want departments with no matching row in `employees`.",
+    "`NOT EXISTS` with a correlated subquery on `department_id` expresses that directly.",
+    "Be careful with `NOT IN (SELECT department_id FROM employees)`: what does it do when that list contains a `NULL`?"
+  ],
+  "editorial": "Keep the departments for which no employee row points at them:\n\n```sql\nSELECT d.id, d.name\nFROM departments d\nWHERE NOT EXISTS (\n  SELECT 1 FROM employees e WHERE e.department_id = d.id\n)\nORDER BY d.id;\n```\n\n**Common mistake:** `WHERE d.id NOT IN (SELECT department_id FROM employees)`. The CEO's `department_id` is `NULL`, and `x NOT IN (1, 2, NULL)` is never true: it evaluates to `NULL` because the database cannot rule out that `x` equals the unknown value. The query silently returns nothing. If you prefer `NOT IN`, add `WHERE department_id IS NOT NULL` to the subquery.\n\n**Alternative:** `LEFT JOIN employees e ON e.department_id = d.id WHERE e.id IS NULL`.",
+  "mode": "query",
+  "ordered": true,
+  "database": "company"
+}

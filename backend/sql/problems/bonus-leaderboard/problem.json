@@ -1,0 +1,18 @@
+{
+  "title": "Bonus Leaderboard",
+  "difficulty": "EASY",
+  "tags": [
+    "ORDER BY",
+    "NULLS LAST"
+  ],
+  "description": "`ORDER BY` can take several columns: rows are sorted by the first, and the next ones only break ties. Each column can be `ASC` (default) or `DESC`. In Postgres, `NULL` counts as larger than every value, so it comes **first** in a `DESC` sort — add `NULLS LAST` (or `NULLS FIRST`) to choose:\n\n```sql\nSELECT name, city FROM customers ORDER BY city NULLS FIRST, name;\n```\n\nList every employee with `first_name`, `last_name`, `bonus_pct`, `salary`, sorted by:\n\n1. `bonus_pct` from highest to lowest, with employees who have **no bonus (`NULL`) at the end**;\n2. then `salary`, highest first;\n3. then `last_name`, then `first_name`, alphabetically.",
+  "hints": [
+    "Separate the sort keys with commas: `ORDER BY a DESC, b DESC, c, d`.",
+    "A plain `bonus_pct DESC` puts the `NULL`s at the top.",
+    "Write `bonus_pct DESC NULLS LAST`."
+  ],
+  "editorial": "```sql\nSELECT first_name, last_name, bonus_pct, salary\nFROM employees\nORDER BY bonus_pct DESC NULLS LAST, salary DESC, last_name, first_name;\n```\n\nEach key only matters when all the earlier keys are equal, and `DESC` applies to a single key, not the whole list. The most common mistake is `ORDER BY bonus_pct, salary DESC`, which sorts bonuses ascending; the second is leaving out `NULLS LAST`, which lists the employees without a bonus first.",
+  "mode": "query",
+  "ordered": true,
+  "database": "company"
+}

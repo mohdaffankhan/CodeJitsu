@@ -1,0 +1,23 @@
+{
+  "title": "Daily Temperatures",
+  "difficulty": "MEDIUM",
+  "tags": ["array", "stack", "monotonic-stack"],
+  "description": "You are given an array `temperatures` where `temperatures[i]` is the temperature recorded on day `i`.\n\nReturn an array `answer` of the same length where `answer[i]` is the number of days you must wait after day `i` until a **strictly warmer** day. If no later day is warmer, `answer[i]` is `0`.",
+  "constraints": ["1 <= temperatures.length <= 10^5", "30 <= temperatures[i] <= 100"],
+  "hints": [
+    "Scanning forward from every day is O(n^2) when the temperatures keep falling. Can a single pass resolve several days at once?",
+    "Keep the days that are still waiting for a warmer day. When a warm day arrives, which of the waiting days does it answer, and in what order are they stored?"
+  ],
+  "editorial": "## Approach: monotonic stack of waiting days\n\nWalk through the days in order, keeping a stack of indices of days that have **not yet** found a warmer day. Their temperatures are non-increasing from bottom to top.\n\nFor day `i`, while the stack is non-empty and the day on top is colder than `temperatures[i]`, pop it: its answer is `i - top`. Then push `i`.\n\nDays still on the stack at the end never see a warmer day, so their answers stay `0`.\n\n**Why it works:** a day only leaves the stack when the first strictly warmer day arrives. Because the stack is non-increasing, all days answered by day `i` sit together at the top.\n\nEach index is pushed and popped at most once.\n\n**Complexity:** O(n) time, O(n) extra space.",
+  "signature": {
+    "kind": "function",
+    "name": "dailyTemperatures",
+    "params": [{ "name": "temperatures", "type": "int[]" }],
+    "returns": "int[]"
+  },
+  "examples": [
+    { "input": [[73, 74, 75, 71, 69, 72, 76, 73]], "explanation": "Day 2 (75) waits four days for 76. Days 6 and 7 never see a warmer day." },
+    { "input": [[30, 40, 50, 60]] },
+    { "input": [[30, 60, 90]] }
+  ]
+}

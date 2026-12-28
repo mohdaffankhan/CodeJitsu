@@ -1,0 +1,29 @@
+{
+  "title": "Merge Sorted Array",
+  "difficulty": "EASY",
+  "tags": ["array", "two-pointers", "sorting"],
+  "description": "You are given two integer arrays sorted in **non-decreasing** order:\n\n- `nums1`, whose first `m` entries are real values and whose last `n` entries are `0` placeholders (so its length is `m + n`), and\n- `nums2`, which holds exactly `n` values.\n\nMerge `nums2` into `nums1` so that all `m + n` values end up in `nums1` in non-decreasing order. Do it **in place** in `nums1`; the function returns nothing and the judge reads `nums1` afterwards.",
+  "constraints": ["nums1.length == m + n", "nums2.length == n", "0 <= m, n <= 200", "1 <= m + n <= 200", "-10^9 <= nums1[i], nums2[j] <= 10^9"],
+  "hints": [
+    "Merging from the front would overwrite values of nums1 you still need. Where is there free space?",
+    "Fill nums1 from the back: the largest remaining value of either array goes into the last free slot."
+  ],
+  "editorial": "## Approach: merge from the back\n\nUse three indices: `i = m - 1` (last real value of `nums1`), `j = n - 1` (last value of `nums2`) and `k = m + n - 1` (the slot to fill). While `j >= 0`, put the larger of `nums1[i]` (if `i >= 0`) and `nums2[j]` into `nums1[k]`, and step that index and `k` back.\n\nThe write position `k` always equals `i + j + 1`, so it never overtakes an unread value of `nums1`. When `nums2` runs out, the remaining prefix of `nums1` is already in place.\n\n**Complexity:** O(m + n) time, O(1) extra space.",
+  "signature": {
+    "kind": "function",
+    "name": "merge",
+    "params": [
+      { "name": "nums1", "type": "int[]" },
+      { "name": "m", "type": "int" },
+      { "name": "nums2", "type": "int[]" },
+      { "name": "n", "type": "int" }
+    ],
+    "returns": "void",
+    "output": "nums1"
+  },
+  "examples": [
+    { "input": [[1, 4, 7, 0, 0, 0], 3, [2, 4, 9], 3], "explanation": "Merging [1, 4, 7] and [2, 4, 9] gives [1, 2, 4, 4, 7, 9]." },
+    { "input": [[5], 1, [], 0], "explanation": "nums2 is empty, so nums1 is already the answer." },
+    { "input": [[0, 0], 0, [-3, 8], 2], "explanation": "nums1 has no real values; it simply receives nums2." }
+  ]
+}

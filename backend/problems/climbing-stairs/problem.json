@@ -1,0 +1,23 @@
+{
+  "title": "Climbing Stairs",
+  "difficulty": "EASY",
+  "tags": ["dynamic-programming", "math", "memoization"],
+  "description": "A staircase has `n` steps. With each move you climb either **1** or **2** steps.\n\nReturn the number of different move sequences that take you from the bottom to exactly the top step.",
+  "constraints": ["1 <= n <= 45"],
+  "hints": [
+    "Think about your very last move. From which steps could you have reached step n?",
+    "ways(n) = ways(n - 1) + ways(n - 2). A plain recursion recomputes the same values exponentially often; store them, or build up from the bottom.",
+    "You only ever need the previous two values."
+  ],
+  "editorial": "## Approach: bottom-up recurrence\n\nThe final move onto step `n` comes either from step `n - 1` (a 1-step) or from step `n - 2` (a 2-step). These two groups of sequences do not overlap and together cover everything, so\n\n`ways(n) = ways(n - 1) + ways(n - 2)`, with `ways(0) = 1` and `ways(1) = 1`.\n\nThis is the Fibonacci sequence shifted by one. Computing it recursively without memoisation repeats work exponentially (about 1.6^n calls), which is far too slow for `n = 45`. Iterate from the bottom instead, keeping only the last two values.\n\n**Complexity:** O(n) time, O(1) space.",
+  "signature": {
+    "kind": "function",
+    "name": "climbStairs",
+    "params": [{ "name": "n", "type": "int" }],
+    "returns": "int"
+  },
+  "examples": [
+    { "input": [2], "explanation": "1+1 or 2." },
+    { "input": [3], "explanation": "1+1+1, 1+2 or 2+1." }
+  ]
+}

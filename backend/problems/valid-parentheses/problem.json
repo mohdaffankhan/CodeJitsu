@@ -1,0 +1,24 @@
+{
+  "title": "Valid Parentheses",
+  "difficulty": "EASY",
+  "tags": ["string", "stack"],
+  "description": "You are given a string `s` made only of the bracket characters `(`, `)`, `[`, `]`, `{` and `}`.\n\nReturn `true` if the brackets are **properly balanced**:\n\n- every opening bracket is closed by a closing bracket of the same kind,\n- brackets close in the reverse order in which they were opened (so `\"([)]\"` is not balanced), and\n- every closing bracket has a matching opening bracket before it.\n\nOtherwise return `false`.",
+  "constraints": ["1 <= s.length <= 10^5", "s consists only of the characters ()[]{}"],
+  "hints": [
+    "When you read a closing bracket, which opening bracket must it match?",
+    "The most recently opened bracket that is still unclosed must be closed first. Which data structure gives you the most recent item?"
+  ],
+  "editorial": "## Approach: stack\n\nScan the string left to right with a stack of opening brackets that are still waiting to be closed.\n\n- On an opening bracket, push it.\n- On a closing bracket, the stack must be non-empty and its top must be the matching opening bracket; pop it. Otherwise the string is invalid.\n\nAt the end the string is valid only if the stack is empty (nothing left unclosed).\n\n**Why it works:** proper nesting means each closing bracket pairs with the latest unmatched opener, which is exactly the top of the stack.\n\n**Complexity:** O(n) time, O(n) extra space in the worst case (all openers).",
+  "signature": {
+    "kind": "function",
+    "name": "isValid",
+    "params": [{ "name": "s", "type": "string" }],
+    "returns": "bool"
+  },
+  "examples": [
+    { "input": ["()"] },
+    { "input": ["()[]{}"] },
+    { "input": ["(]"], "explanation": "A round bracket cannot be closed by a square one." },
+    { "input": ["([)]"], "explanation": "The square bracket was opened last, so it must close before the round one." }
+  ]
+}

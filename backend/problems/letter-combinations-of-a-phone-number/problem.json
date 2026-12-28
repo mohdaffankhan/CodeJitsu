@@ -1,0 +1,24 @@
+{
+  "title": "Letter Combinations of a Phone Number",
+  "difficulty": "MEDIUM",
+  "tags": ["string", "backtracking", "hash-table"],
+  "description": "On an old phone keypad, each digit from `2` to `9` is printed with a few letters:\n\n| Digit | Letters |\n|---|---|\n| 2 | abc |\n| 3 | def |\n| 4 | ghi |\n| 5 | jkl |\n| 6 | mno |\n| 7 | pqrs |\n| 8 | tuv |\n| 9 | wxyz |\n\nGiven a string `digits`, return every string that can be formed by picking one letter for each digit, keeping the digits' order. If `digits` is empty, return an empty list.\n\nThe strings may be returned in **any order**.",
+  "constraints": ["0 <= digits.length <= 4", "digits[i] is a digit from '2' to '9'"],
+  "hints": [
+    "With k digits, each output string has exactly k letters, one chosen from each digit's group.",
+    "Choose a letter for the first digit, then recursively complete the rest. Alternatively, extend a list of partial strings one digit at a time."
+  ],
+  "editorial": "## Approach: backtracking (or iterative expansion)\n\nMap each digit to its letters. Build strings position by position:\n\n- If the current prefix has the same length as `digits`, record it.\n- Otherwise, for each letter of `digits[len(prefix)]`, append it and recurse.\n\nThe iterative version starts from `[\"\"]` and, for each digit, replaces the list with every existing string extended by each of that digit's letters.\n\nHandle the empty input separately: the answer is `[]`, not `[\"\"]`.\n\nEvery output is produced exactly once, because two different strings differ at their first differing position, where the search chose different letters.\n\n**Complexity:** O(k · 4^k) time and output size for k digits; O(k) extra space for the recursion.",
+  "signature": {
+    "kind": "function",
+    "name": "letterCombinations",
+    "params": [{ "name": "digits", "type": "string" }],
+    "returns": "list<string>",
+    "compare": "sorted"
+  },
+  "examples": [
+    { "input": ["23"], "explanation": "Pick one of a, b, c and then one of d, e, f: nine strings." },
+    { "input": [""] },
+    { "input": ["2"] }
+  ]
+}

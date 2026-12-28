@@ -1,0 +1,24 @@
+{
+  "title": "Move Zeroes",
+  "difficulty": "EASY",
+  "tags": ["array", "two-pointers"],
+  "description": "Given an integer array `nums`, move every `0` to the end of the array while keeping the **relative order** of the non-zero elements unchanged.\n\nWork **in place**: modify `nums` directly without making a copy of the array. The judge reads `nums` after your function returns.",
+  "constraints": ["1 <= nums.length <= 10^4", "-2^31 <= nums[i] <= 2^31 - 1"],
+  "hints": [
+    "Removing each zero and shifting everything after it is O(n^2). Can you place each non-zero element directly where it belongs?",
+    "Keep a write index for the next non-zero slot. After all non-zero values are written, what goes in the remaining slots?"
+  ],
+  "editorial": "## Approach: write pointer\n\nKeep an index `write` that marks where the next non-zero value should go. Scan the array with `read`: whenever `nums[read]` is non-zero, swap it into `nums[write]` and advance `write`.\n\nNon-zero values are written in the order they are read, so their relative order is preserved. Every swap sends a zero (or the value itself, when `read == write`) backwards, so after the scan all zeros sit after position `write`.\n\nAn equivalent two-pass version copies non-zero values forward and then fills the tail with zeros.\n\n**Complexity:** O(n) time, O(1) extra space.",
+  "signature": {
+    "kind": "function",
+    "name": "moveZeroes",
+    "params": [{ "name": "nums", "type": "int[]" }],
+    "returns": "void",
+    "output": "nums"
+  },
+  "examples": [
+    { "input": [[0, 5, 0, 2, 9]], "explanation": "The non-zero values 5, 2, 9 keep their order; the two zeros go to the end." },
+    { "input": [[0]] },
+    { "input": [[4, -1, 0, 0, 3]] }
+  ]
+}

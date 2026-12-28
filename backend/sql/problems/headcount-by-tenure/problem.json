@@ -1,0 +1,20 @@
+{
+  "title": "Headcount by Tenure",
+  "difficulty": "MEDIUM",
+  "tags": [
+    "CASE",
+    "Dates",
+    "LEFT JOIN",
+    "Aggregation"
+  ],
+  "description": "HR is preparing a retention report **as of 2025-01-01**. Tenure is the number of **full years** an employee has worked between their `hire_date` and 2025-01-01 (someone hired on 2023-01-01 has exactly 2 full years; someone hired on 2023-01-02 has only 1).\n\nPut every employee hired on or before 2025-01-01 into one bucket:\n\n| bucket | rule |\n|---|---|\n| `< 2 years` | fewer than 2 full years |\n| `2-5 years` | at least 2 and fewer than 5 full years |\n| `5+ years` | 5 or more full years |\n\nReturn the columns `bucket` (the label exactly as written above) and `headcount`. **All three buckets must appear**, with `0` when nobody falls into one.\n\nOrder the rows as in the table: `< 2 years`, then `2-5 years`, then `5+ years`.",
+  "hints": [
+    "`age(DATE '2025-01-01', hire_date)` returns an interval in years, months and days; `EXTRACT(YEAR FROM ...)` gives the full years. Dividing a day count by 365 gets leap years wrong.",
+    "A plain `GROUP BY` cannot produce a bucket that has no rows. Start from a small list of the three buckets (a `VALUES` list works) and `LEFT JOIN` the employees to it.",
+    "Give each bucket a sort position in that list, and count a column from the employee side so empty buckets count as 0."
+  ],
+  "editorial": "List the buckets explicitly so empty ones survive, then attach employees by their full years of tenure:\n\n```sql\nWITH buckets (bucket, min_years, max_years, pos) AS (\n  VALUES ('< 2 years', 0, 2, 1),\n         ('2-5 years', 2, 5, 2),\n         ('5+ years', 5, 1000, 3)\n), tenure AS (\n  SELECT EXTRACT(YEAR FROM age(DATE '2025-01-01', hire_date))::int AS years\n  FROM employees\n  WHERE hire_date <= DATE '2025-01-01'\n)\nSELECT b.bucket, COUNT(t.years) AS headcount\nFROM buckets b\nLEFT JOIN tenure t ON t.years >= b.min_years AND t.years < b.max_years\nGROUP BY b.bucket, b.pos\nORDER BY b.pos;\n```\n\n**Why it works:** `age(end, start)` counts calendar years, months and days, so its year part is exactly the number of completed years, anniversaries included. The `buckets` list guarantees one output row per bucket, and `COUNT(t.years)` ignores the `NULL` produced by the `LEFT JOIN` when no employee matches, giving 0.\n\n**Common mistakes:**\n\n- `(DATE '2025-01-01' - hire_date) / 365` drifts by a day per leap year: someone hired on 2020-01-02 has 1826 days of service, which is \"5 years\" by that formula but only 4 full years.\n- `GROUP BY CASE ... END` alone silently drops empty buckets.\n- `COUNT(*)` after the `LEFT JOIN` counts the empty bucket's single `NULL` row as 1.\n- `ORDER BY bucket` sorts the labels alphabetically (`2-5 years`, `5+ years`, `< 2 years`), not in the order asked.\n\n**Alternative:** compute the label with a `CASE` expression and group by it, then `RIGHT JOIN` that result to the `VALUES` list with `COALESCE(headcount, 0)`.",
+  "mode": "query",
+  "ordered": true,
+  "database": "company"
+}

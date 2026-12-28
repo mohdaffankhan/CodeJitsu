@@ -1,0 +1,24 @@
+{
+  "title": "Trapping Rain Water",
+  "difficulty": "HARD",
+  "tags": ["array", "two-pointers", "stack", "dynamic-programming"],
+  "description": "An elevation map is given as an array `height` of non-negative integers, where each entry is a column of width `1`.\n\nAfter heavy rain, water collects in the dips between taller columns; water above the lowest side of a dip spills off. Return the total number of unit squares of water that remain trapped.",
+  "constraints": ["1 <= height.length <= 2 * 10^4", "0 <= height[i] <= 10^5"],
+  "hints": [
+    "Think about one column at a time. How high can the water above column i rise?",
+    "The water level at i is min(tallest column to its left, tallest column to its right). The water there is that level minus height[i], if positive.",
+    "Precomputing both maxima takes two extra arrays. With two pointers you can tell which side is the limiting one without storing them."
+  ],
+  "editorial": "## Approach: two pointers with running maxima\n\nThe water above column `i` is `min(maxLeft[i], maxRight[i]) - height[i]`, where the maxima include column `i` itself. Computing both arrays and summing works in O(n) time and O(n) space.\n\nTo drop the arrays, move two pointers inward from both ends while tracking `leftMax` (highest seen from the left) and `rightMax` (highest seen from the right):\n\n- If `height[left] < height[right]`, the right side already has a wall at least as tall as anything on the left so far, so the level at `left` is decided by `leftMax`. Update `leftMax`, add `leftMax - height[left]`, and move `left` right.\n- Otherwise do the mirror image on the right side.\n\nEach column is settled exactly once, using the side that is guaranteed to be the lower bound.\n\n**Complexity:** O(n) time, O(1) extra space.",
+  "signature": {
+    "kind": "function",
+    "name": "trap",
+    "params": [{ "name": "height", "type": "int[]" }],
+    "returns": "int"
+  },
+  "examples": [
+    { "input": [[0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1]], "explanation": "Six squares of water are held: 1 at index 2, 1 + 2 + 1 at indices 4-6, and 1 at index 9." },
+    { "input": [[4, 2, 0, 3, 2, 5]], "explanation": "Between the walls of height 4 and 5 the water level is 4: 2 + 4 + 1 + 2 = 9." },
+    { "input": [[3, 2, 1]], "explanation": "The ground only slopes down, so everything drains away." }
+  ]
+}

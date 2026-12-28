@@ -1,0 +1,20 @@
+{
+  "title": "Reviewed Every Purchase",
+  "difficulty": "HARD",
+  "tags": [
+    "Relational Division",
+    "NOT EXISTS",
+    "Subqueries"
+  ],
+  "description": "The community team wants to thank customers who leave feedback on **everything** they buy.\n\nA customer qualifies when:\n\n- they bought at least one product in an order that was **not cancelled**, and\n- for **every distinct product** they bought in non-cancelled orders, they wrote at least one review.\n\nProducts that appear only in cancelled orders are not considered bought. Reviews of products a customer never bought do not matter either way. A customer may have reviewed the same product more than once.\n\nReturn `customer_id` and `name`, ordered by `customer_id`.",
+  "hints": [
+    "This is *relational division*: \"customers such that no bought product lacks a review\". Rephrasing a \"for every\" as a double negative is the classic trick.",
+    "`NOT EXISTS (a bought product such that NOT EXISTS (a review of it by this customer))`. Don't forget the separate \"bought at least one product\" condition, or customers who bought nothing qualify trivially.",
+    "If you prefer counting: compare `COUNT(DISTINCT product_id)` of purchases with the number of those purchased products that have a review. Be careful to count distinct products on both sides."
+  ],
+  "editorial": "Express \"every purchased product has a review\" as \"there is no purchased product without a review\":\n\n```sql\nSELECT c.id AS customer_id, c.name\nFROM customers c\nWHERE EXISTS (\n  SELECT 1\n  FROM orders o\n  JOIN order_items oi ON oi.order_id = o.id\n  WHERE o.customer_id = c.id AND o.status <> 'cancelled'\n)\nAND NOT EXISTS (\n  SELECT 1\n  FROM orders o\n  JOIN order_items oi ON oi.order_id = o.id\n  WHERE o.customer_id = c.id\n    AND o.status <> 'cancelled'\n    AND NOT EXISTS (\n      SELECT 1 FROM reviews r\n      WHERE r.customer_id = c.id AND r.product_id = oi.product_id\n    )\n)\nORDER BY customer_id;\n```\n\n**Why it works:** SQL has no \"for all\" quantifier, but \"for every bought product there is a review\" is equivalent to \"there is no bought product without a review\". The inner `NOT EXISTS` finds purchased line items lacking a review; the outer `NOT EXISTS` keeps customers for whom there is none. The first `EXISTS` excludes customers who bought nothing, who would otherwise pass vacuously.\n\n**Common mistakes:**\n\n- Comparing `COUNT(*)` of purchases with `COUNT(*)` of reviews: buying a product twice or reviewing it twice skews the counts, and a review of a product never bought can make up for a missing one.\n- Forgetting to ignore cancelled orders.\n- Dropping the \"bought at least one product\" check.\n\n**Alternative (counting):**\n\n```sql\nWITH bought AS (\n  SELECT DISTINCT o.customer_id, oi.product_id\n  FROM orders o JOIN order_items oi ON oi.order_id = o.id\n  WHERE o.status <> 'cancelled'\n)\nSELECT c.id AS customer_id, c.name\nFROM bought b\nJOIN customers c ON c.id = b.customer_id\nLEFT JOIN (SELECT DISTINCT customer_id, product_id FROM reviews) r\n  ON r.customer_id = b.customer_id AND r.product_id = b.product_id\nGROUP BY c.id, c.name\nHAVING COUNT(*) = COUNT(r.product_id)\nORDER BY customer_id;\n```\n\nDeduplicating both sides is what makes the counts meaningful.",
+  "mode": "query",
+  "ordered": true,
+  "database": "shop",
+  "seeds": []
+}

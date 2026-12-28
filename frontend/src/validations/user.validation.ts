@@ -3,8 +3,8 @@ import { z } from "zod";
 export const registerSchema = z.object({
     name: z
         .string()
-        .min(3, { message: "Username must be at least 3 characters long" })
-        .max(20, { message: "Username must be at most 20 characters long" }),
+        .min(3, { message: "Name must be at least 3 characters" })
+        .max(20, { message: "Name must be at most 20 characters" }),
 
     email: z.email({ message: "Invalid email address" }),
 
@@ -14,7 +14,7 @@ export const registerSchema = z.object({
         .max(16, { message: "Password must be at most 16 characters long" })
         .regex(/^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[a-zA-Z]).{6,}$/, {
             message:
-                "Password must include at least one uppercase letter, one lowercase letter, one number, and one special character.",
+                "Use at least one uppercase letter, one lowercase letter and one number.",
         }),
 
     avatar: z.string().optional(),

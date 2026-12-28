@@ -1,0 +1,24 @@
+{
+  "title": "Products Nobody Ordered",
+  "difficulty": "EASY",
+  "tags": [
+    "Anti-Join",
+    "LEFT JOIN"
+  ],
+  "description": "The buying team is reviewing the catalogue. Find every product that has **never appeared on any order** (whatever the order's status).\n\nReturn these columns:\n\n- `id` — the product's id\n- `name`\n\nOrder by `id`.",
+  "hints": [
+    "Order lines live in `order_items`, which references `products` through `product_id`.",
+    "You need the products with *no* matching row in `order_items`.",
+    "`LEFT JOIN order_items` and keep the rows where the joined side is `NULL`, or use `NOT EXISTS`."
+  ],
+  "editorial": "A left join keeps every product and fills the `order_items` columns with `NULL` when there is no match:\n\n```sql\nSELECT p.id, p.name\nFROM products p\nLEFT JOIN order_items oi ON oi.product_id = p.id\nWHERE oi.product_id IS NULL\nORDER BY p.id;\n```\n\nFiltering on `oi.product_id IS NULL` keeps exactly the unmatched products. Test a column that can never be `NULL` in a real match (here part of the primary key), so a genuine match can never be mistaken for a missing one.\n\n**Alternative:** `WHERE NOT EXISTS (SELECT 1 FROM order_items oi WHERE oi.product_id = p.id)` reads closer to the English and never produces duplicates.\n\n**Common mistake:** using an inner `JOIN` and then looking for `NULL`s. An inner join has already thrown away the unmatched products, so there is nothing left to find.",
+  "mode": "query",
+  "ordered": true,
+  "database": "shop",
+  "seeds": [
+    1,
+    0,
+    18,
+    26
+  ]
+}

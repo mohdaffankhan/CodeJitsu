@@ -1,0 +1,24 @@
+{
+  "title": "Valid Anagram",
+  "difficulty": "EASY",
+  "tags": ["hash-table", "string", "sorting"],
+  "description": "Two strings are **anagrams** when one can be turned into the other by rearranging its characters: they contain exactly the same letters, each the same number of times.\n\nGiven strings `s` and `t`, return `true` if `t` is an anagram of `s`, otherwise `false`.",
+  "constraints": ["1 <= s.length, t.length <= 10^5", "s and t contain only lowercase English letters"],
+  "hints": [
+    "If the lengths differ, can they possibly be anagrams?",
+    "Count how often each of the 26 letters appears in s, then use t to undo those counts."
+  ],
+  "editorial": "## Approach: letter counting\n\nStrings of different lengths can never be anagrams. Otherwise keep an array of 26 counters: add one for every letter of `s` and subtract one for every letter of `t`. The strings are anagrams exactly when every counter ends at zero, because that means each letter was used equally often in both.\n\nSorting both strings and comparing them also works, at O(n log n).\n\n**Complexity:** O(n) time, O(1) extra space (26 counters).",
+  "signature": {
+    "kind": "function",
+    "name": "isAnagram",
+    "params": [{ "name": "s", "type": "string" }, { "name": "t", "type": "string" }],
+    "returns": "bool"
+  },
+  "examples": [
+    { "input": ["listen", "silent"], "explanation": "Both words use the letters e, i, l, n, s, t once each." },
+    { "input": ["apple", "paple"] },
+    { "input": ["rat", "tar"] },
+    { "input": ["hello", "hollo"], "explanation": "s contains two l's and one o, while t contains one l and two o's, so the counts differ." }
+  ]
+}

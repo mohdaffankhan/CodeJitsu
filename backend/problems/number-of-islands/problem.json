@@ -1,0 +1,22 @@
+{
+  "title": "Number of Islands",
+  "difficulty": "MEDIUM",
+  "tags": ["graph", "depth-first-search", "breadth-first-search", "matrix"],
+  "description": "You are given an `m x n` grid where `\"1\"` is land and `\"0\"` is water.\n\nAn **island** is a group of land cells connected horizontally or vertically (not diagonally). Everything outside the grid is water.\n\nReturn the number of islands.",
+  "constraints": ["1 <= m, n <= 300", "grid[i][j] is \"0\" or \"1\""],
+  "hints": [
+    "Scan the grid. When you meet land you have not seen before, how many new islands have you found?",
+    "After counting an island, make sure none of its other cells gets counted again. How do you reach every cell of the same island?"
+  ],
+  "editorial": "## Approach: flood fill\n\nScan every cell. When a `\"1\"` is found, that is a new island: increment the count, then flood-fill from it (DFS or BFS over the four neighbours), turning every connected land cell into `\"0\"` so it is never counted again.\n\nUse an explicit stack or queue on large grids to avoid deep recursion.\n\n**Complexity:** O(m·n) time; O(m·n) worst-case space for the stack or queue.",
+  "signature": {
+    "kind": "function",
+    "name": "numIslands",
+    "params": [{ "name": "grid", "type": "char[][]" }],
+    "returns": "int"
+  },
+  "examples": [
+    { "input": [[["1","1","1","1","0"],["1","1","0","1","0"],["1","1","0","0","0"],["0","0","0","0","0"]]] },
+    { "input": [[["1","1","0","0","0"],["1","1","0","0","0"],["0","0","1","0","0"],["0","0","0","1","1"]]], "explanation": "Three groups of connected land cells." }
+  ]
+}

@@ -1,0 +1,23 @@
+[
+  {
+    "title": "SQL Interview Essentials",
+    "description": "The 15 SQL questions worth knowing cold before an interview: anti-joins, ranking, first-per-group, pivots, running totals, gaps and islands.",
+    "problems": [
+      "customers-who-never-ordered",
+      "out-earning-the-boss",
+      "departments-without-staff",
+      "runner-up-salary",
+      "top-earner-per-department",
+      "each-customers-first-order",
+      "remove-duplicate-signups",
+      "order-status-by-month",
+      "running-account-balance",
+      "month-over-month-revenue-growth",
+      "top-three-pay-levels",
+      "median-salary-by-department",
+      "login-streaks",
+      "sessionize-click-stream",
+      "org-chart-reporting-chains"
+    ]
+  }
+]

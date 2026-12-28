@@ -1,0 +1,19 @@
+{
+  "title": "Monthly Delivered Revenue",
+  "difficulty": "MEDIUM",
+  "tags": [
+    "Dates",
+    "GROUP BY",
+    "to_char"
+  ],
+  "description": "Finance needs a month-by-month revenue report. Revenue is the sum of `quantity * unit_price` over the line items of **delivered** orders, and an order belongs to the month of its `order_date`.\n\nReturn these columns:\n\n- `month` — the month as text in the form `YYYY-MM` (for example `2024-03`)\n- `revenue` — that month's delivered revenue\n\nOnly include months that have at least one delivered order. Order by `month`.",
+  "hints": [
+    "`to_char(order_date, 'YYYY-MM')` turns a date into the month label you need.",
+    "Join `orders` to `order_items`, keep `status = 'delivered'`, then group by the month label.",
+    "Because `YYYY-MM` text sorts the same way as the dates do, `ORDER BY month` gives chronological order."
+  ],
+  "editorial": "Turn each order date into a month label and group on it:\n\n```sql\nSELECT to_char(o.order_date, 'YYYY-MM') AS month,\n       SUM(oi.quantity * oi.unit_price) AS revenue\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.id\nWHERE o.status = 'delivered'\nGROUP BY to_char(o.order_date, 'YYYY-MM')\nORDER BY month;\n```\n\n`to_char` with the pattern `'YYYY-MM'` produces a zero-padded label such as `2024-03`. Zero-padding matters: it makes alphabetical order match chronological order, so sorting the text is safe.\n\n**Alternative:** group by `date_trunc('month', order_date)` and format it at the end. That keeps a real date for sorting, which is handy when the label is something like `Mar 2024` that does *not* sort correctly as text.\n\n**Common mistake:** grouping by `EXTRACT(MONTH FROM order_date)` alone, which merges March 2024 with March 2025.",
+  "mode": "query",
+  "ordered": true,
+  "database": "shop"
+}

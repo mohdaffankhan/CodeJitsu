@@ -1,0 +1,22 @@
+{
+  "title": "Binary Search",
+  "difficulty": "EASY",
+  "tags": ["array", "binary-search"],
+  "description": "You are given an array `nums` of **distinct** integers sorted in increasing order, and an integer `target`.\n\nReturn the index of `target` in `nums`, or `-1` if it does not occur.\n\nYour algorithm should run in **O(log n)** time.",
+  "constraints": ["1 <= nums.length <= 10^4", "-10^4 <= nums[i], target <= 10^4", "All values in nums are distinct", "nums is sorted in increasing order"],
+  "hints": [
+    "Compare `target` with the middle element. What does the result tell you about the half that cannot contain it?",
+    "Keep an inclusive range `[lo, hi]` of positions that might still hold the target, and stop when it becomes empty."
+  ],
+  "editorial": "## Approach: halve the search range\n\nKeep the range `[lo, hi]` (inclusive) that could still contain `target`, starting with the whole array.\n\nWhile `lo <= hi`, look at `mid = lo + (hi - lo) / 2`:\n\n- `nums[mid] == target`: return `mid`.\n- `nums[mid] < target`: everything up to `mid` is too small, so set `lo = mid + 1`.\n- otherwise everything from `mid` onward is too large, so set `hi = mid - 1`.\n\nIf the range empties, the target is absent: return `-1`.\n\n**Why it works:** the array is sorted, so one comparison rules out half of the remaining range while never discarding the target. Writing `mid` as `lo + (hi - lo) / 2` avoids integer overflow in languages with fixed-size integers.\n\n**Complexity:** O(log n) time, O(1) extra space.",
+  "signature": {
+    "kind": "function",
+    "name": "search",
+    "params": [{ "name": "nums", "type": "int[]" }, { "name": "target", "type": "int" }],
+    "returns": "int"
+  },
+  "examples": [
+    { "input": [[-1, 0, 3, 5, 9, 12], 9], "explanation": "9 is at index 4." },
+    { "input": [[-1, 0, 3, 5, 9, 12], 2], "explanation": "2 is not in the array." }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "title": "Balanced Binary Tree",
+  "difficulty": "EASY",
+  "tags": ["tree", "depth-first-search"],
+  "description": "Given the `root` of a binary tree, decide whether it is **height-balanced**.\n\nA tree is height-balanced when, at **every** node, the heights of the left and right subtrees differ by at most one. An empty tree is balanced.\n\nTrees are written in level order, with `null` marking a missing child.",
+  "constraints": ["The number of nodes is in the range [0, 5000]", "-10^4 <= Node.val <= 10^4"],
+  "hints": [
+    "Checking only the root is not enough: both subtrees can have equal height while one of them is lopsided inside.",
+    "Calling a separate height function from every node repeats a lot of work. Can one post-order pass return the height and the verdict together?"
+  ],
+  "editorial": "## Approach: post-order height with an early-exit sentinel\n\nWrite a helper that returns the height of a subtree, or `-1` if that subtree is already known to be unbalanced.\n\n- For `null`, return 0.\n- Compute the left result; if it is `-1`, propagate `-1`. Do the same for the right.\n- If the two heights differ by more than one, return `-1`; otherwise return `1 + max(left, right)`.\n\nThe tree is balanced exactly when the helper does not return `-1` for the root. Each node is processed once, after its children, so the check at every node uses heights that were already computed.\n\nThe naive version calls `height()` from scratch at every node, which costs O(n log n) on balanced trees and O(n^2) on skewed ones.\n\n**Complexity:** O(n) time, O(h) stack space.",
+  "signature": {
+    "kind": "function",
+    "name": "isBalanced",
+    "params": [{ "name": "root", "type": "TreeNode" }],
+    "returns": "bool"
+  },
+  "examples": [
+    { "input": [[3, 9, 20, null, null, 15, 7]] },
+    { "input": [[1, 2, 2, 3, 3, null, null, 4, 4]], "explanation": "The left subtree of the root has height 3 while the right has height 1." },
+    { "input": [[]] }
+  ]
+}

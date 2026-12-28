@@ -1,0 +1,23 @@
+{
+  "title": "Redundant Connection",
+  "difficulty": "MEDIUM",
+  "tags": ["graph", "union-find", "depth-first-search"],
+  "description": "An undirected graph started out as a **tree** on the nodes `1` to `n`. Then exactly one extra edge was added between two different nodes that were not already directly linked.\n\nThe resulting graph is given as `edges`, where `edges[i] = [a, b]` is an undirected edge between `a` and `b`. There are exactly `n` edges.\n\nReturn an edge whose removal turns the graph back into a tree on all `n` nodes. Several edges may qualify; return the one that appears **last** in `edges`.",
+  "constraints": ["3 <= n <= 1000", "edges.length == n", "1 <= a < b <= n", "No edge is repeated", "The graph is connected"],
+  "hints": [
+    "Adding one edge to a tree creates exactly one cycle. Removing any edge on that cycle restores a tree.",
+    "Process the edges in order and keep track of which nodes are already connected. When does an edge stop being useful?",
+    "Union-find answers \"are these two nodes already connected?\" in near-constant time."
+  ],
+  "editorial": "## Approach: union-find in input order\n\nStart with every node in its own set and add the edges one at a time. Before adding `[a, b]`, check whether `a` and `b` already belong to the same set:\n\n- if not, merge the two sets;\n- if they do, then `a` and `b` are already joined by a path made of earlier edges, so `[a, b]` closes the cycle.\n\nWhy is that edge the right answer? The edges before it form a forest (no cycle has been closed yet), so every cycle edge other than `[a, b]` appears earlier in the list. Hence the first edge that joins two already-connected nodes is the **last cycle edge in input order**, which is exactly what is asked.\n\nUse path compression and union by size (or rank) to keep `find` fast.\n\n**Complexity:** O(n · α(n)) time, effectively linear; O(n) space.",
+  "signature": {
+    "kind": "function",
+    "name": "findRedundantConnection",
+    "params": [{ "name": "edges", "type": "int[][]" }],
+    "returns": "int[]"
+  },
+  "examples": [
+    { "input": [[[1, 2], [1, 3], [2, 3]]], "explanation": "All three edges lie on the cycle 1-2-3; [2, 3] comes last." },
+    { "input": [[[1, 2], [2, 3], [3, 4], [1, 4], [1, 5]]], "explanation": "The cycle is 1-2-3-4. Of its edges, [1, 4] appears last." }
+  ]
+}

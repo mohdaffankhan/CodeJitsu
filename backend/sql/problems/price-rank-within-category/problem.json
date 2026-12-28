@@ -1,0 +1,19 @@
+{
+  "title": "Price Ranking Within Each Category",
+  "difficulty": "EASY",
+  "tags": [
+    "Window Functions",
+    "DENSE_RANK",
+    "PARTITION BY"
+  ],
+  "description": "A **window function** computes a value for each row from a group of related rows, *without* collapsing them like `GROUP BY` does. `PARTITION BY` splits the rows into groups and `ORDER BY` sorts each group:\n\n```sql\nRANK() OVER (PARTITION BY team ORDER BY score DESC)\n```\n\nThere are three ranking functions, and they differ only on ties. For scores 90, 80, 80, 70:\n\n| function | result |\n|---|---|\n| `ROW_NUMBER()` | 1, 2, 3, 4 (ties broken arbitrarily) |\n| `RANK()` | 1, 2, 2, 4 (skips after a tie) |\n| `DENSE_RANK()` | 1, 2, 2, 3 (no gaps) |\n\nRank every product by price **within its category**, most expensive first. Products with the same price in the same category share a rank, and the next price gets the very next number (no gaps).\n\nColumns: `category` (the category's name), `product` (the product's name), `price`, `price_rank`. Order by `category`, then `price_rank`, then `product`.",
+  "hints": [
+    "Join `products` to `categories` to get the category name.",
+    "\"Share a rank, no gaps\" describes `DENSE_RANK()`.",
+    "`DENSE_RANK() OVER (PARTITION BY p.category_id ORDER BY p.price DESC) AS price_rank`"
+  ],
+  "editorial": "```sql\nSELECT c.name AS category,\n       p.name AS product,\n       p.price,\n       DENSE_RANK() OVER (PARTITION BY p.category_id ORDER BY p.price DESC) AS price_rank\nFROM products p\nJOIN categories c ON c.id = p.category_id\nORDER BY category, price_rank, product;\n```\n\n`PARTITION BY` restarts the ranking in every category, and `ORDER BY p.price DESC` makes the priciest product number 1. In Fiction two books cost the same, so `DENSE_RANK` gives both rank 1 and the cheaper book rank 2.\n\n**Common mistake:** using `ROW_NUMBER()`, which gives tied products different ranks in an unpredictable order, or `RANK()`, which would jump from 1 to 3 after a tie. Also note the window's `ORDER BY` decides the ranking, while the final `ORDER BY` only decides how the rows are displayed.",
+  "mode": "query",
+  "ordered": true,
+  "database": "shop"
+}

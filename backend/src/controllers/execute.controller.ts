@@ -1,57 +1,64 @@
 import { Response } from "express";
+import { StatusCodes } from "http-status-codes";
 import { authRequest } from "../middlewares/authMiddleware";
 import { asyncHandler } from "../utils/asyncHandler";
-import { StatusCodes } from "http-status-codes";
 import { ApiError } from "../utils/apiError";
-import {
-  getTestCasesByProblemId,
-  verifyRefSolutions,
-} from "../libs/judge0.lib";
 import { ApiResponse } from "../utils/apiResponse";
-import { JsonValue } from "@prisma/client/runtime/library";
+import { assertAuthenticated } from "../utils/auth";
+import { validateOrThrow } from "../utils/validation";
+import { validateRun } from "../validations/submission.validation";
+import { db } from "../libs/db";
+import { parseSignature } from "../problems/signature";
+import {
+  expectedOutputsFor,
+  judge,
+  parseCustomInput,
+  StoredTestCase,
+  toPublicResults,
+  verdictFor,
+} from "../services/execution.service";
 
-const runCode = asyncHandler(
-  async (req: authRequest, res: Response): Promise<any> => {
-    const { problemId } = req.params;
-    const { sourceCode, language, stdin, expectedOutput } = req.body;
-    const userId = req.user?.id;
+/**
+ * "Run" executes against the sample tests, or against custom inputs typed in the
+ * console. Custom inputs get their expected output from the reference solution.
+ * Nothing is persisted.
+ */
+const runCode = asyncHandler(async (req: authRequest, res: Response) => {
+  assertAuthenticated(req);
+  const { problemId, sourceCode, language, stdin, inputs, expectedOutput } = validateOrThrow(
+    validateRun({ ...req.body, problemId: req.params.problemId })
+  );
 
-    if (!problemId || !sourceCode || !language || !userId) {
-      throw new ApiError(
-        StatusCodes.BAD_REQUEST,
-        "Missing required fields: problemId, sourceCode, language, or userId."
-      );
-    }
+  const problem = await db.problem.findUnique({
+    where: { id: problemId },
+    select: { signature: true, referenceSolutions: true },
+  });
+  if (!problem) throw new ApiError(StatusCodes.NOT_FOUND, "Problem not found");
+  const sig = parseSignature(problem.signature);
 
-    type TestCase = {
-      input: JsonValue;
-      output: JsonValue;
-    };
-    let testCase: TestCase[] = [];
-
-    if (stdin && expectedOutput) {
-      testCase = [{ input: stdin, output: expectedOutput}];
-    } else {
-      testCase = await getTestCasesByProblemId(problemId);
-      if (!testCase || testCase.length === 0) {
-        return res
-          .status(404)
-          .json(
-            new ApiResponse(404, "Test cases related to this problem not found")
-          );
-      }
-    }
-
-    try {
-        const solutionCode: Record<string, string> = {
-            [language]: sourceCode,
-          };
-        const results = await verifyRefSolutions(solutionCode, testCase);
-        return res.status(200).json(new ApiResponse(200, "Code executed successfully", results));
-    } catch (error) {
-        throw new ApiError(StatusCodes.INTERNAL_SERVER_ERROR, "Error running code", error);
-    }
+  let tests: StoredTestCase[];
+  if (sig && inputs?.length) {
+    const normalised = inputs.map((raw) => parseCustomInput(sig, raw));
+    const expected = await expectedOutputsFor(problem, normalised);
+    tests = normalised.map((input, i) => ({ input, output: expected[i], isSample: true }));
+  } else if (!sig && stdin !== undefined) {
+    tests = [{ input: stdin, output: expectedOutput ?? "", isSample: true }];
+  } else {
+    tests = await db.testCase.findMany({
+      where: { problemId, isSample: true },
+      select: { input: true, output: true, isSample: true },
+      orderBy: { createdAt: "asc" },
+    });
+    if (tests.length === 0) throw new ApiError(StatusCodes.NOT_FOUND, "No sample test cases for this problem");
   }
-);
+
+  const results = await judge(problem, language, sourceCode, tests);
+  res.status(StatusCodes.OK).json(
+    new ApiResponse(StatusCodes.OK, "Code executed", {
+      status: verdictFor(results),
+      results: toPublicResults(results, tests),
+    })
+  );
+});
 
 export { runCode };

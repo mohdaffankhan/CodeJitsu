@@ -1,0 +1,72 @@
+[
+ {
+  "input": "\"12\"",
+  "output": "2",
+  "isSample": true
+ },
+ {
+  "input": "\"226\"",
+  "output": "3",
+  "isSample": true
+ },
+ {
+  "input": "\"06\"",
+  "output": "0",
+  "isSample": true
+ },
+ {
+  "input": "\"0\"",
+  "output": "0",
+  "isSample": false
+ },
+ {
+  "input": "\"10\"",
+  "output": "1",
+  "isSample": false
+ },
+ {
+  "input": "\"27\"",
+  "output": "1",
+  "isSample": false
+ },
+ {
+  "input": "\"100\"",
+  "output": "0",
+  "isSample": false
+ },
+ {
+  "input": "\"2101\"",
+  "output": "1",
+  "isSample": false
+ },
+ {
+  "input": "\"1201234\"",
+  "output": "3",
+  "isSample": false
+ },
+ {
+  "input": "\"301\"",
+  "output": "0",
+  "isSample": false
+ },
+ {
+  "input": "\"111111111111111111111111111111111111111111111\"",
+  "output": "1836311903",
+  "isSample": false
+ },
+ {
+  "input": "\"222222222222222222222222222222222222222222226\"",
+  "output": "1836311903",
+  "isSample": false
+ },
+ {
+  "input": "\"9999916192783146862146231133262095248123981233931992197299425212382232237311643212129171066175233132\"",
+  "output": "1074954240",
+  "isSample": false
+ },
+ {
+  "input": "\"4221422952274823353911320433762946421333123920117325343171743311111328211827511126411061391451391616\"",
+  "output": "431308800",
+  "isSample": false
+ }
+]

@@ -1,0 +1,22 @@
+{
+  "title": "Best Time to Buy and Sell Stock",
+  "difficulty": "EASY",
+  "tags": ["array", "dynamic-programming"],
+  "description": "`prices[i]` is the price of a stock on day `i`.\n\nYou may make at most **one** trade: buy one share on some day, then sell it on a **later** day. Return the largest profit you can make. If no trade makes money, return `0`.",
+  "constraints": ["1 <= prices.length <= 10^5", "0 <= prices[i] <= 10^4"],
+  "hints": [
+    "If you sell on day i, which buying day is the best choice?",
+    "While scanning left to right, keep the lowest price seen so far."
+  ],
+  "editorial": "## Approach: track the cheapest day so far\n\nFor a sale on day `i`, the best purchase is the minimum price among days `0..i-1`. Scan the prices once, keeping `lowest` (the minimum so far) and `best` (the best profit so far). At each day, update `best` with `price - lowest`, then update `lowest` with `price`.\n\nEvery possible sale day is tried with its best possible buy day, so the maximum found is the answer. Starting `best` at `0` covers the case where prices only fall.\n\n**Complexity:** O(n) time, O(1) extra space.",
+  "signature": {
+    "kind": "function",
+    "name": "maxProfit",
+    "params": [{ "name": "prices", "type": "int[]" }],
+    "returns": "int"
+  },
+  "examples": [
+    { "input": [[8, 2, 6, 1, 4, 7]], "explanation": "Buy at 1 (day 3) and sell at 7 (day 5) for a profit of 6." },
+    { "input": [[9, 7, 4, 3, 1]], "explanation": "The price only falls, so the best is not to trade." }
+  ]
+}

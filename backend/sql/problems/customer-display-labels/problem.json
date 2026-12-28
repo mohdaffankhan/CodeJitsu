@@ -1,0 +1,18 @@
+{
+  "title": "Tidy Customer Labels",
+  "difficulty": "EASY",
+  "tags": [
+    "COALESCE",
+    "String Functions"
+  ],
+  "description": "Postgres has many text helpers: `||` glues strings together, `UPPER`/`LOWER` change case and `LENGTH` counts characters. Beware: if any part of `||` is `NULL`, the whole result is `NULL`. `COALESCE(a, b, ...)` returns its first non-`NULL` argument, which makes it perfect for fallbacks:\n\n```sql\nSELECT first_name || ' ' || last_name AS full_name,\n       COALESCE(bonus_pct, 0) AS bonus\nFROM employees;\n```\n\nBuild shipping labels for every customer. Return:\n\n- `id`\n- `display_name` — the name in **upper case**\n- `location` — the city, a comma and a space, then the country (e.g. `Berlin, Germany`); when the city is `NULL` use `Unknown` instead (e.g. `Unknown, USA`)\n- `name_length` — the number of characters in the name",
+  "hints": [
+    "`UPPER(name)` and `LENGTH(name)` take care of two of the columns.",
+    "`city || ', ' || country` returns `NULL` for customers without a city.",
+    "Replace the city with `COALESCE(city, 'Unknown')` before concatenating."
+  ],
+  "editorial": "```sql\nSELECT id,\n       UPPER(name) AS display_name,\n       COALESCE(city, 'Unknown') || ', ' || country AS location,\n       LENGTH(name) AS name_length\nFROM customers;\n```\n\n`COALESCE` swaps a missing city for `'Unknown'` *before* the concatenation, so the label is never `NULL`. The usual mistake is writing `COALESCE(city || ', ' || country, 'Unknown')`, which throws away the country too. (`CONCAT` skips `NULL`s instead of propagating them, but it would still need the fallback word.)",
+  "mode": "query",
+  "ordered": false,
+  "database": "shop"
+}

@@ -1,0 +1,23 @@
+{
+  "title": "Koko Eating Bananas",
+  "difficulty": "MEDIUM",
+  "tags": ["array", "binary-search"],
+  "description": "There are `n` piles of bananas; pile `i` holds `piles[i]` bananas. Koko has `h` hours to finish all of them.\n\nShe picks an eating speed `k` (bananas per hour). Each hour she chooses one pile and eats `k` bananas from it; if the pile has fewer than `k` left, she finishes that pile and waits for the rest of the hour without starting another pile.\n\nReturn the **smallest integer speed `k`** that lets her eat every banana within `h` hours.",
+  "constraints": ["1 <= piles.length <= 10^4", "piles.length <= h <= 10^9", "1 <= piles[i] <= 10^9"],
+  "hints": [
+    "For a fixed speed `k`, how many hours does one pile of size `p` take? How many does the whole job take?",
+    "If speed `k` is fast enough, so is every speed above it. That monotonic yes/no property means you can binary search for the boundary."
+  ],
+  "editorial": "## Approach: binary search on the answer\n\nAt speed `k`, a pile of `p` bananas takes `ceil(p / k)` hours, so the total time is `T(k) = Σ ceil(p / k)`. `T` never increases as `k` grows, so the speeds that work form a suffix `[answer, ∞)`.\n\nThe answer lies in `[1, max(piles)]`: at speed `max(piles)` each pile takes one hour and `h >= n`.\n\nBinary search that range: if `T(mid) <= h`, the answer is `mid` or smaller (`hi = mid`); otherwise it is larger (`lo = mid + 1`). Stop when `lo == hi`.\n\nCompute `ceil(p / k)` as `(p + k - 1) / k` with integer arithmetic, and keep the total in a 64-bit integer: with tiny speeds it can exceed 2^31.\n\n**Complexity:** O(n log M) time where M = `max(piles)`, O(1) extra space.",
+  "signature": {
+    "kind": "function",
+    "name": "minEatingSpeed",
+    "params": [{ "name": "piles", "type": "int[]" }, { "name": "h", "type": "int" }],
+    "returns": "int"
+  },
+  "examples": [
+    { "input": [[3, 6, 7, 11], 8], "explanation": "At speed 4 the piles take 1 + 2 + 2 + 3 = 8 hours. Speed 3 would need 10 hours." },
+    { "input": [[30, 11, 23, 4, 20], 5], "explanation": "With one hour per pile she must eat the largest pile, 30, in one hour." },
+    { "input": [[30, 11, 23, 4, 20], 6] }
+  ]
+}

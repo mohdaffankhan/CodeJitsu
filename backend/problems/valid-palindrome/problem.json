@@ -1,0 +1,23 @@
+{
+  "title": "Valid Palindrome",
+  "difficulty": "EASY",
+  "tags": ["two-pointers", "string"],
+  "description": "Take the string `s`, convert every uppercase letter to lowercase, and throw away every character that is not a letter or a digit. If what remains reads the same forwards and backwards, `s` is a **palindrome**.\n\nReturn `true` if `s` is a palindrome under this rule, otherwise `false`. A string with no letters or digits counts as a palindrome.",
+  "constraints": ["1 <= s.length <= 2 * 10^5", "s consists of printable ASCII characters"],
+  "hints": [
+    "Building the cleaned string and comparing it with its reverse works, but uses O(n) extra memory.",
+    "Use two indices, one from each end. Skip characters that are not letters or digits, then compare the rest case-insensitively."
+  ],
+  "editorial": "## Approach: two pointers from both ends\n\nPlace `left` at the start and `right` at the end. Repeatedly:\n\n1. Move `left` forward past non-alphanumeric characters, and `right` backward likewise.\n2. If `left < right`, compare the lowercased characters. A mismatch means it is not a palindrome; otherwise step both pointers inward.\n\nWhen the pointers meet, every mirrored pair of kept characters matched, which is exactly the definition of a palindrome on the cleaned string.\n\n**Complexity:** O(n) time, O(1) extra space.",
+  "signature": {
+    "kind": "function",
+    "name": "isPalindrome",
+    "params": [{ "name": "s", "type": "string" }],
+    "returns": "bool"
+  },
+  "examples": [
+    { "input": ["Never odd or even."], "explanation": "Cleaned, it becomes \"neveroddoreven\", which reads the same both ways." },
+    { "input": ["race a car"], "explanation": "Cleaned, it becomes \"raceacar\"; reversed that is \"racaecar\"." },
+    { "input": [" ,.!"], "explanation": "Nothing is left after cleaning, and the empty string is a palindrome." }
+  ]
+}

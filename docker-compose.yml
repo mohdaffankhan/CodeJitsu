@@ -1,0 +1,94 @@
+# Local stack for CodeJitsu.
+#
+#   docker compose up -d                 # infra only: Postgres, Redis, Codebox (run apps with npm run dev)
+#   docker compose --profile app up -d   # also build and run the API in a container
+#
+# Codebox's worker sandboxes code with `isolate`, which needs a privileged container on a
+# Linux kernel with cgroup v2 (Docker Desktop on WSL2 works; so does any Linux VPS).
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: codejitsu
+      POSTGRES_PASSWORD: codejitsu
+      POSTGRES_DB: codejitsu
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U codejitsu"]
+      interval: 5s
+      retries: 10
+
+  # App Redis: tutor rate limits, spend counters, locks and response cache.
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+  # ---- Codebox: self-hosted, Judge0-compatible execution engine -------------------
+  codebox-api:
+    image: hiteshchoudhary/codebox-api:${CODEBOX_VERSION:-latest}
+    environment:
+      - NODE_ENV=production
+      - REDIS_URL=redis://codebox-redis:6379
+      - AUTH_TOKEN=${CODEBOX_AUTH_TOKEN:-dev-token}
+      - PORT=3000
+      # Codebox's only client is our API, which applies its own per-user limits; the
+      # default 100 req/min per IP would throttle every user at once.
+      - RATE_LIMIT_MAX_REQUESTS=${CODEBOX_RATE_LIMIT:-3000}
+    ports:
+      - "3000:3000"
+    depends_on:
+      - codebox-redis
+
+  codebox-worker:
+    image: hiteshchoudhary/codebox-worker:${CODEBOX_VERSION:-latest}
+    command: node src/queue/worker.js
+    privileged: true
+    cgroup: host
+    environment:
+      - NODE_ENV=production
+      - REDIS_URL=redis://codebox-redis:6379
+      - EXECUTOR_TYPE=isolate
+      - WORKER_CONCURRENCY=${CODEBOX_WORKER_CONCURRENCY:-4}
+    depends_on:
+      - codebox-redis
+
+  # Codebox keeps its own queue Redis (noeviction) separate from the app's.
+  codebox-redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes --maxmemory-policy noeviction
+    volumes:
+      - codebox_redis_data:/data
+
+  # ---- API (optional) ----------------------------------------------------------------
+  api:
+    profiles: ["app"]
+    build: ./backend
+    env_file: ./backend/.env
+    environment:
+      DATABASE_URL: postgresql://codejitsu:codejitsu@postgres:5432/codejitsu
+      DIRECT_URL: postgresql://codejitsu:codejitsu@postgres:5432/codejitsu
+      REDIS_URL: redis://redis:6379
+      CODEBOX_URL: http://codebox-api:3000
+      NODE_ENV: production
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      codebox-api:
+        condition: service_started
+
+volumes:
+  pg_data:
+  redis_data:
+  codebox_redis_data:

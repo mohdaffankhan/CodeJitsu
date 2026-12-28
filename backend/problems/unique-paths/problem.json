@@ -1,0 +1,23 @@
+{
+  "title": "Unique Paths",
+  "difficulty": "MEDIUM",
+  "tags": ["math", "dynamic-programming", "combinatorics"],
+  "description": "A robot stands on the top-left cell of an `m x n` grid and wants to reach the bottom-right cell. On every move it goes either **one cell down** or **one cell right**.\n\nReturn the number of distinct routes the robot can take.",
+  "constraints": ["1 <= m, n <= 100", "The answer is at most 2 * 10^9"],
+  "hints": [
+    "The robot reaches a cell either from the cell above it or from the cell to its left.",
+    "paths(r, c) = paths(r - 1, c) + paths(r, c - 1). Plain recursion on this repeats the same cells many times; fill a table row by row instead.",
+    "Alternatively, every route is a sequence of exactly m - 1 downs and n - 1 rights. How many such sequences are there?"
+  ],
+  "editorial": "## Approach: grid DP with one row\n\nThe only ways into cell `(r, c)` are from `(r - 1, c)` and `(r, c - 1)`, so\n\n`paths[r][c] = paths[r - 1][c] + paths[r][c - 1]`,\n\nwith every cell of the first row and first column equal to `1` (there is only one straight route to them).\n\nProcess the grid row by row. A single array `row` of length `n` suffices: before the update `row[c]` holds the value from the row above, and `row[c - 1]` already holds the current row's left neighbour, so `row[c] += row[c - 1]`.\n\nA recursive solution without memoisation visits each route separately, which is hopeless when there are billions of them.\n\n**Math alternative:** a route is an arrangement of `m - 1` down moves and `n - 1` right moves, so the answer is the binomial coefficient `C(m + n - 2, m - 1)`, computable in O(min(m, n)) multiplications (careful with overflow of intermediate values).\n\n**Complexity:** O(m · n) time, O(n) space.",
+  "signature": {
+    "kind": "function",
+    "name": "uniquePaths",
+    "params": [{ "name": "m", "type": "int" }, { "name": "n", "type": "int" }],
+    "returns": "int"
+  },
+  "examples": [
+    { "input": [3, 7] },
+    { "input": [3, 2], "explanation": "Right-Down-Down, Down-Right-Down and Down-Down-Right." }
+  ]
+}

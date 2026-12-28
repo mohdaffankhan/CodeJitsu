@@ -1,0 +1,24 @@
+{
+  "title": "Decode Ways",
+  "difficulty": "MEDIUM",
+  "tags": ["string", "dynamic-programming"],
+  "description": "A message of capital letters was encoded by replacing each letter with its position in the alphabet: `A -> \"1\"`, `B -> \"2\"`, ..., `Z -> \"26\"`, and concatenating the numbers.\n\nGiven the digit string `s`, return the number of different letter messages that encode to exactly `s`.\n\nEvery letter code is between `1` and `26` and has no leading zero, so a group such as `\"06\"` is not a valid code. If `s` cannot be decoded at all, return `0`.",
+  "constraints": ["1 <= s.length <= 100", "s consists of digits", "The answer fits in a 32-bit signed integer"],
+  "hints": [
+    "The first letter of the message uses either the first digit or the first two digits. When is each choice allowed?",
+    "Let ways(i) be the number of decodings of the first i digits. It depends only on ways(i - 1) and ways(i - 2).",
+    "Watch the zeros: a single '0' is never a code, and \"10\" and \"20\" are the only two-digit codes that end in 0."
+  ],
+  "editorial": "## Approach: DP over prefixes\n\nLet `ways[i]` be the number of decodings of the prefix `s[0..i)`, with `ways[0] = 1` (the empty prefix decodes in one way). The last letter of a decoding of that prefix uses either:\n\n- the single digit `s[i-1]`, allowed when it is not `'0'`: contributes `ways[i-1]`;\n- the two digits `s[i-2..i)`, allowed when they form a number from `10` to `26`: contributes `ways[i-2]`.\n\nThe two cases are disjoint and cover every decoding, so `ways[i]` is their sum, and the answer is `ways[n]`. A zero that cannot pair with the digit before it makes both terms zero, and that zero propagates to the end.\n\nOnly the last two values are needed. A plain recursion that tries both splits at every position without memoisation takes time proportional to the (exponentially large) number of decodings.\n\n**Complexity:** O(n) time, O(1) space.",
+  "signature": {
+    "kind": "function",
+    "name": "numDecodings",
+    "params": [{ "name": "s", "type": "string" }],
+    "returns": "int"
+  },
+  "examples": [
+    { "input": ["12"], "explanation": "\"AB\" (1 2) or \"L\" (12)." },
+    { "input": ["226"], "explanation": "\"BZ\" (2 26), \"VF\" (22 6) or \"BBF\" (2 2 6)." },
+    { "input": ["06"], "explanation": "\"06\" is not a valid code and \"0\" maps to no letter." }
+  ]
+}

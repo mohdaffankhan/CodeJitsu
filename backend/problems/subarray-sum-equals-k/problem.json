@@ -1,0 +1,23 @@
+{
+  "title": "Subarray Sum Equals K",
+  "difficulty": "MEDIUM",
+  "tags": ["array", "hash-table", "prefix-sum"],
+  "description": "Given an integer array `nums` and an integer `k`, count the **subarrays** whose elements add up to exactly `k`.\n\nA subarray is a contiguous, non-empty slice `nums[i..j]`. Two subarrays are different if they start or end at different positions, even when their values are the same.",
+  "constraints": ["1 <= nums.length <= 2 * 10^4", "-1000 <= nums[i] <= 1000", "-10^7 <= k <= 10^7"],
+  "hints": [
+    "With negative numbers, a sliding window does not work: growing the window can make the sum go down.",
+    "Let prefix[j] be the sum of the first j elements. The slice from i to j - 1 sums to k exactly when prefix[j] - prefix[i] = k.",
+    "While scanning, keep a count of how many times each prefix sum has occurred so far."
+  ],
+  "editorial": "## Approach: prefix sums + hash map\n\nDefine `P[0] = 0` and `P[j] = nums[0] + ... + nums[j-1]`. The subarray `nums[i..j-1]` sums to `k` exactly when `P[i] = P[j] - k`.\n\nScan the array keeping the running prefix sum and a map from each prefix value to how many times it has appeared (starting with `{0: 1}`). At each step, every earlier occurrence of `P[j] - k` marks one subarray ending here, so add that count to the answer, then record `P[j]`.\n\nA sliding window cannot replace this because negative values break the \"grow to increase, shrink to decrease\" property. Trying every pair `(i, j)` is O(n^2).\n\n**Complexity:** O(n) average time, O(n) extra space.",
+  "signature": {
+    "kind": "function",
+    "name": "subarraySum",
+    "params": [{ "name": "nums", "type": "int[]" }, { "name": "k", "type": "int" }],
+    "returns": "int"
+  },
+  "examples": [
+    { "input": [[1, 1, 1], 2], "explanation": "The slices [0..1] and [1..2] both sum to 2." },
+    { "input": [[3, 4, -7, 7, 2], 7], "explanation": "Three slices sum to 7: [3, 4], [7] and [3, 4, -7, 7]." }
+  ]
+}

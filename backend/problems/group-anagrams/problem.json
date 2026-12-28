@@ -1,0 +1,24 @@
+{
+  "title": "Group Anagrams",
+  "difficulty": "MEDIUM",
+  "tags": ["array", "hash-table", "string", "sorting"],
+  "description": "Given an array of strings `strs`, group together the words that are **anagrams** of each other: words that use exactly the same letters with the same counts, possibly in a different order.\n\nReturn the groups in **any order**; the words inside a group may also be in any order.",
+  "constraints": ["1 <= strs.length <= 10^4", "0 <= strs[i].length <= 100", "strs[i] contains only lowercase English letters"],
+  "hints": [
+    "Two words are anagrams exactly when some normalised form of them is equal. What could that form be?",
+    "Use the normalised form as a key in a hash map from key to list of words."
+  ],
+  "editorial": "## Approach: canonical key + hash map\n\nMap every word to a key shared by all of its anagrams, then bucket words by key.\n\n- **Sorted letters:** `\"eat\" → \"aet\"`. Costs O(k log k) per word of length k.\n- **Letter counts:** a 26-entry count vector turned into a string or tuple. Costs O(k) per word.\n\nThe buckets of the map are the answer.\n\n**Complexity:** O(n · k log k) with sorted keys (O(n · k) with counts), O(n · k) space.",
+  "signature": {
+    "kind": "function",
+    "name": "groupAnagrams",
+    "params": [{ "name": "strs", "type": "string[]" }],
+    "returns": "list<list<string>>",
+    "compare": "sorted_nested"
+  },
+  "examples": [
+    { "input": [["eat", "tea", "tan", "ate", "nat", "bat"]], "explanation": "\"eat\", \"tea\" and \"ate\" share letters; so do \"tan\" and \"nat\"; \"bat\" is alone." },
+    { "input": [[""]] },
+    { "input": [["a"]] }
+  ]
+}

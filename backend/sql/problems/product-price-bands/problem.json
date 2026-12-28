@@ -1,0 +1,16 @@
+{
+  "title": "Sorting Products Into Price Bands",
+  "difficulty": "EASY",
+  "tags": [
+    "CASE"
+  ],
+  "description": "`CASE` is SQL's if/else. It checks each `WHEN` in order and returns the value of the **first** one that is true, or the `ELSE` value if none are:\n\n```sql\nSELECT first_name,\n       CASE WHEN bonus_pct IS NULL THEN 'no' ELSE 'yes' END AS has_bonus\nFROM employees;\n```\n\nFor every product return `name`, `price` and `band`, where `band` is:\n\n- `'budget'` when the price is **below 25**\n- `'standard'` when it is **25 or more but below 100**\n- `'premium'` when it is **100 or more**",
+  "hints": [
+    "Start with `CASE WHEN price < 25 THEN 'budget' ...` and finish with `END AS band`.",
+    "Because the first matching `WHEN` wins, the second branch can simply be `WHEN price < 100`."
+  ],
+  "editorial": "```sql\nSELECT name, price,\n       CASE\n         WHEN price < 25 THEN 'budget'\n         WHEN price < 100 THEN 'standard'\n         ELSE 'premium'\n       END AS band\nFROM products;\n```\n\nThe branches are tested top to bottom, so a product reaching `WHEN price < 100` is already known to cost at least 25. A common mistake is ordering the branches the other way (`WHEN price < 100` first), which labels budget items as standard; another is forgetting `ELSE`, which returns `NULL` for premium products.",
+  "mode": "query",
+  "ordered": false,
+  "database": "shop"
+}

@@ -1,0 +1,25 @@
+{
+  "title": "Each Customer's First Order",
+  "difficulty": "MEDIUM",
+  "tags": [
+    "Window Functions",
+    "DISTINCT ON",
+    "ROW_NUMBER"
+  ],
+  "description": "For an onboarding study, find each customer's **first order**: the one with the earliest `order_date`. If a customer placed several orders on that earliest date, the first order is the one with the **lowest order `id`**. Orders of every status count.\n\nNote that order ids are not assigned in date order, so the lowest id is not necessarily the earliest order.\n\nReturn one row per customer who has at least one order, with these columns:\n\n- `customer_id`\n- `name` — the customer's name\n- `order_id` — the id of their first order\n- `order_date`\n\nOrder by `customer_id`.",
+  "hints": [
+    "You need to pick one whole row per customer, not just an aggregate like `MIN(order_date)`.",
+    "`ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date, id)` numbers each customer's orders from first to last; keep number 1.",
+    "In Postgres, `SELECT DISTINCT ON (customer_id) ... ORDER BY customer_id, order_date, id` does the same in one step."
+  ],
+  "editorial": "Number each customer's orders from earliest to latest, breaking date ties by id, and keep the first:\n\n```sql\nWITH ranked AS (\n  SELECT o.*, ROW_NUMBER() OVER (PARTITION BY o.customer_id ORDER BY o.order_date, o.id) AS rn\n  FROM orders o\n)\nSELECT r.customer_id, c.name, r.id AS order_id, r.order_date\nFROM ranked r\nJOIN customers c ON c.id = r.customer_id\nWHERE r.rn = 1\nORDER BY r.customer_id;\n```\n\n`PARTITION BY customer_id` restarts the numbering for each customer, and `ORDER BY order_date, id` decides which order gets number 1, including when two orders share a date. Customers without orders never appear in `orders`, so they are left out automatically.\n\n**Alternative (Postgres only):**\n\n```sql\nSELECT DISTINCT ON (o.customer_id)\n       o.customer_id, c.name, o.id AS order_id, o.order_date\nFROM orders o\nJOIN customers c ON c.id = o.customer_id\nORDER BY o.customer_id, o.order_date, o.id;\n```\n\n`DISTINCT ON` keeps the first row of each `customer_id` group according to the `ORDER BY`, so the sort must start with the `DISTINCT ON` column.\n\n**Common mistakes:** `MIN(id)` per customer (ids are not chronological), and `MIN(order_date)` joined back to `orders`, which returns two rows when two orders share the earliest date.",
+  "mode": "query",
+  "ordered": true,
+  "database": "shop",
+  "seeds": [
+    0,
+    1,
+    2,
+    27
+  ]
+}

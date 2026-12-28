@@ -1,0 +1,27 @@
+{
+  "title": "Time Based Key-Value Store",
+  "difficulty": "MEDIUM",
+  "tags": ["design", "hash-table", "binary-search", "string"],
+  "description": "Design a key-value store that keeps **every version** of each key, tagged with the time it was written, and can answer what a key held at any moment.\n\nImplement the `TimeMap` class:\n\n- `TimeMap()` creates an empty store.\n- `set(key, value, timestamp)` records that `key` was set to `value` at time `timestamp`.\n- `get(key, timestamp)` returns the value of the **latest** write to `key` whose time is `<= timestamp`. If `key` has no such write, return the empty string `\"\"`.\n\nThe timestamps passed to `set` are **strictly increasing** across all calls.\n\nThe input is a list of operations and a list of their arguments. The output is the result of each operation (`null` for the constructor and for `set`).",
+  "constraints": ["1 <= key.length, value.length <= 100", "key and value contain only lowercase English letters and digits", "1 <= timestamp <= 10^7", "Timestamps passed to set are strictly increasing", "At most 2 * 10^4 calls in total"],
+  "hints": [
+    "Store, for each key, the list of its writes. Because timestamps only grow, in what order does that list end up?",
+    "With a sorted list of timestamps, finding the last one that is `<= t` is a classic binary search."
+  ],
+  "editorial": "## Approach: per-key history + binary search\n\nKeep a hash map from each key to a list of `(timestamp, value)` pairs.\n\n- `set`: append the pair to the key's list. Timestamps are strictly increasing, so every list stays sorted by time without any extra work.\n- `get`: binary search the key's list for the **last** pair whose timestamp is `<= t` (an upper-bound search, then step back one). If there is none, or the key is unknown, return `\"\"`.\n\n**Why it works:** the list for a key holds every write to it in time order, so the latest write not after `t` is exactly the predecessor found by the search.\n\n**Complexity:** `set` is O(1); `get` is O(log w) where w is the number of writes to that key. Space is O(total writes).",
+  "signature": {
+    "kind": "design",
+    "className": "TimeMap",
+    "constructorParams": [],
+    "methods": [
+      { "name": "set", "params": [{ "name": "key", "type": "string" }, { "name": "value", "type": "string" }, { "name": "timestamp", "type": "int" }], "returns": "void" },
+      { "name": "get", "params": [{ "name": "key", "type": "string" }, { "name": "timestamp", "type": "int" }], "returns": "string" }
+    ]
+  },
+  "examples": [
+    {
+      "input": [["TimeMap", "set", "get", "get", "set", "get", "get"], [[], ["foo", "bar", 1], ["foo", 1], ["foo", 3], ["foo", "bar2", 4], ["foo", 4], ["foo", 5]]],
+      "explanation": "At time 3 the latest write to \"foo\" is still \"bar\" (time 1). After \"bar2\" is written at time 4, queries at 4 and 5 see it."
+    }
+  ]
+}

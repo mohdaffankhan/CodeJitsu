@@ -1,0 +1,23 @@
+{
+  "title": "Binary Tree Right Side View",
+  "difficulty": "MEDIUM",
+  "tags": ["tree", "breadth-first-search", "depth-first-search"],
+  "description": "Picture yourself standing to the right of a binary tree and looking at it. At each depth you can see only the rightmost node; everything else on that level is hidden behind it.\n\nGiven the `root`, return the values you can see, ordered from the top level to the bottom level.\n\nTrees are written in level order, with `null` marking a missing child.",
+  "constraints": ["The number of nodes is in the range [0, 10^4]", "-100 <= Node.val <= 100", "The tree height is at most 800"],
+  "hints": [
+    "The visible node on a level is not necessarily a right child. A node in the left subtree is visible if the right subtree does not reach that depth.",
+    "Traverse level by level and keep the last node of each level. Or traverse depth-first visiting the right child first, and record a node whenever you reach a depth for the first time."
+  ],
+  "editorial": "## Approach: breadth-first search, last node per level\n\nProcess the tree level by level with a queue (record the queue size at the start of each level). The last node popped in each level is the rightmost one at that depth, so append its value.\n\n## Alternative: right-first depth-first search\n\nVisit `node`, then `node.right`, then `node.left`, passing the depth. The first node reached at each depth is the rightmost one there, so append it when `depth == len(result)`.\n\nBoth approaches handle the case where a deep left branch sticks out below a shorter right branch, which is where looking only at right children fails.\n\n**Complexity:** O(n) time. BFS uses O(w) space for the widest level; DFS uses O(h) stack space.",
+  "signature": {
+    "kind": "function",
+    "name": "rightSideView",
+    "params": [{ "name": "root", "type": "TreeNode" }],
+    "returns": "list<int>"
+  },
+  "examples": [
+    { "input": [[1, 2, 3, null, 5, null, 4]] },
+    { "input": [[1, 2, 3, 4]], "explanation": "On the third level only node 4 exists, so it is visible even though it hangs on the left side." },
+    { "input": [[]] }
+  ]
+}
